@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>兴旺电玩城 · 真实物理推币机</title>
-  <meta name="description" content="高还原度童年电玩城推币机：真实双层阶梯推板、硬币叠层悬空倾覆、两侧吃币口、定时摇奖老虎机与真实破产结算。" />
+  <title>兴旺电玩城 · 爆爽推币机</title>
+  <meta name="description" content="高爽感童年电玩城推币机：前排摇摇欲坠金币塔、一键5连发、金币雪崩连击、777狂暴币雨、真实吃币口与破产结算。" />
   <style>
     * {
       box-sizing: border-box;
@@ -19,7 +19,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 10%, #2c1410 0%, #120908 65%, #070404 100%);
+      background: radial-gradient(circle at 50% 10%, #38130e 0%, #140807 65%, #070303 100%);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: #fef3c7;
       display: flex;
@@ -35,82 +35,62 @@
       max-height: 890px;
       display: flex;
       flex-direction: column;
-      background: #141110;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+      background: #14100e;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.92);
       overflow: hidden;
+    }
+
+    .cabinet.fever-glow {
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.65), 0 28px 80px rgba(0, 0, 0, 0.92);
     }
 
     @media (min-width: 460px) and (min-height: 700px) {
       .cabinet {
         height: min(96vh, 870px);
         border-radius: 22px;
-        border: 4px solid #92400e;
+        border: 4px solid #b45309;
       }
     }
 
-    /* Top Arcade Header */
     .marquee {
       padding: 7px 12px 6px;
-      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
-      border-bottom: 3px solid #d97706;
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%);
+      border-bottom: 3px solid #f59e0b;
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
       flex-shrink: 0;
       z-index: 6;
     }
 
-    .bulb-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
+    .bulb-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
     .bulb {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #fde047;
-      box-shadow: 0 0 5px #fde047;
-      opacity: 0.3;
-      transition: opacity 0.12s;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #fde047; box-shadow: 0 0 6px #fde047;
+      opacity: 0.28; transition: opacity 0.08s, transform 0.08s;
     }
-    .bulb.on { opacity: 1; }
-    .bulb.jackpot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .bulb.on { opacity: 1; transform: scale(1.22); }
+    .bulb.fever { background: #38bdf8; box-shadow: 0 0 10px #38bdf8, 0 0 18px #f43f5e; }
 
-    .header-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
+    .header-bar { display: flex; align-items: center; justify-content: space-between; }
     .header-bar h1 {
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      color: #fef08a;
-      text-shadow: 0 2px 0 #450a0a;
+      font-size: 15px; font-weight: 900; letter-spacing: 0.8px;
+      color: #fef08a; text-shadow: 0 2px 0 #450a0a;
     }
 
     .top-btns { display: flex; gap: 6px; }
-
     .pill-btn {
       background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(253, 224, 71, 0.5);
-      color: #fef3c7;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      cursor: pointer;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef3c7; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; cursor: pointer;
     }
     .pill-btn:active { transform: scale(0.94); }
 
-    /* LED Stats */
     .led-strip {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       padding: 6px 10px;
-      background: #1a1614;
+      background: #1a1513;
       border-bottom: 2px solid #3f3632;
       flex-shrink: 0;
     }
@@ -123,31 +103,22 @@
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
     }
 
-    .led-lbl {
-      font-size: 10px;
-      color: #a8a29e;
-      display: flex;
-      justify-content: space-between;
-    }
-
+    .led-lbl { font-size: 10px; color: #a8a29e; display: flex; justify-content: space-between; }
     .led-num {
-      font-size: 18px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-      margin-top: 1px;
-      color: #fbbf24;
-      text-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+      font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums;
+      line-height: 1.15; margin-top: 1px; color: #fbbf24;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+      transition: transform 0.1s;
     }
-    .led-num.green { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, 0.35); }
+    .led-num.pop { transform: scale(1.22); color: #fef08a; }
+    .led-num.green { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, 0.4); }
     .led-num.danger { color: #f87171; text-shadow: 0 0 8px rgba(248, 113, 113, 0.45); }
 
-    /* Stage */
     .stage-wrap {
       position: relative;
       flex: 1;
       min-height: 0;
-      background: #0d0b0a;
+      background: #0d0a09;
       overflow: hidden;
       cursor: pointer;
       touch-action: none;
@@ -155,13 +126,49 @@
 
     canvas#gameCanvas { display: block; width: 100%; height: 100%; }
 
+    /* Big Juicy Center Combo Banner */
+    .combo-banner {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      pointer-events: none;
+      opacity: 0;
+      text-align: center;
+      z-index: 15;
+      transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.2s;
+    }
+    .combo-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .combo-banner .big {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 0 #991b1b, 0 0 24px rgba(250, 204, 21, 0.9);
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+    .combo-banner .sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(185, 28, 28, 0.92);
+      padding: 2px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #fde047;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
     .toast {
       position: absolute;
       top: 8px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: rgba(20, 16, 14, 0.94);
-      border: 1.5px solid #d97706;
+      background: rgba(20, 14, 12, 0.94);
+      border: 1.5px solid #f59e0b;
       color: #fef08a;
       font-size: 12px;
       font-weight: 800;
@@ -178,11 +185,11 @@
 
     .guide-pill {
       position: absolute;
-      top: 118px;
+      top: 116px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.78);
-      border: 1.5px dashed #fbbf24;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1.5px dashed #fde047;
       color: #fef08a;
       font-size: 12px;
       font-weight: 800;
@@ -191,20 +198,19 @@
       pointer-events: none;
       white-space: nowrap;
       z-index: 9;
-      animation: pulseGuide 1.4s ease-in-out infinite;
+      animation: pulseGuide 1.3s ease-in-out infinite;
     }
     @keyframes pulseGuide {
       0%, 100% { transform: translateX(-50%) translateY(0); }
       50% { transform: translateX(-50%) translateY(4px); }
     }
 
-    /* Bottom Arcade Console */
     .console-deck {
-      background: linear-gradient(180deg, #29221e 0%, #171311 100%);
-      border-top: 3px solid #92400e;
+      background: linear-gradient(180deg, #29211d 0%, #161210 100%);
+      border-top: 3px solid #b45309;
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
       display: grid;
-      grid-template-columns: 0.9fr 1.3fr 0.95fr 0.95fr;
+      grid-template-columns: 0.85fr 1.15fr 1.15fr 0.85fr;
       gap: 7px;
       flex-shrink: 0;
       z-index: 6;
@@ -212,7 +218,7 @@
 
     .c-btn {
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 4px;
       font-family: inherit;
       font-weight: 800;
@@ -222,37 +228,37 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      transition: transform 0.08s;
+      transition: transform 0.06s;
     }
-    .c-btn:active:not(:disabled) { transform: translateY(3px); }
+    .c-btn:active:not(:disabled) { transform: translateY(3px) scale(0.97); }
     .c-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .c-shake {
-      background: linear-gradient(180deg, #ea580c, #9a3412);
+      background: linear-gradient(180deg, #f97316, #9a3412);
       color: #fff7ed;
-      box-shadow: 0 4px 0 #431407, inset 0 1px 2px rgba(255,255,255,0.3);
+      box-shadow: 0 4px 0 #431407, inset 0 1px 2px rgba(255,255,255,0.35);
     }
     .c-drop {
       background: linear-gradient(180deg, #fde047, #d97706);
       color: #451a03;
-      box-shadow: 0 4px 0 #78350f, inset 0 2px 3px rgba(255,255,255,0.65);
+      box-shadow: 0 4px 0 #78350f, inset 0 2px 3px rgba(255,255,255,0.7);
     }
-    .c-heavy {
-      background: linear-gradient(180deg, #dc2626, #991b1b);
+    .c-burst {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
       color: #fef08a;
-      box-shadow: 0 4px 0 #450a0a, inset 0 1px 2px rgba(255,255,255,0.3);
+      box-shadow: 0 4px 0 #450a0a, inset 0 2px 3px rgba(255,255,255,0.4);
     }
     .c-wall {
-      background: linear-gradient(180deg, #0284c7, #075985);
+      background: linear-gradient(180deg, #0ea5e9, #0369a1);
       color: #f0f9ff;
-      box-shadow: 0 4px 0 #082f49, inset 0 1px 2px rgba(255,255,255,0.3);
+      box-shadow: 0 4px 0 #082f49, inset 0 1px 2px rgba(255,255,255,0.35);
     }
 
     .c-title { font-size: 13px; line-height: 1.1; }
-    .c-drop .c-title { font-size: 15px; }
-    .c-sub { font-size: 10px; opacity: 0.9; font-weight: 600; }
+    .c-drop .c-title, .c-burst .c-title { font-size: 14px; }
+    .c-sub { font-size: 10px; opacity: 0.92; font-weight: 700; }
 
-    /* Modal (Game Over / Win / Receipt) */
+    /* Modal */
     .modal-bg {
       position: absolute;
       inset: 0;
@@ -274,9 +280,8 @@
       border-radius: 14px;
       padding: 16px 18px;
       border: 2px dashed #b45309;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
     }
-
     .receipt-head {
       text-align: center;
       border-bottom: 1.5px dashed #d6d3d1;
@@ -317,24 +322,19 @@
 
     .m-btns { display: flex; gap: 8px; }
     .m-btn {
-      flex: 1;
-      border: none;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+      flex: 1; border: none; border-radius: 10px; padding: 10px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .m-btn.primary { background: #dc2626; color: #fff; }
     .m-btn.secondary { background: #e7e5e4; color: #292524; }
   </style>
 </head>
 <body>
-  <main class="cabinet">
+  <main class="cabinet" id="cabinetEl">
     <header class="marquee">
       <div class="bulb-row" id="bulbRow"></div>
       <div class="header-bar">
-        <h1>🕹️ 兴旺电玩城 · 推币机</h1>
+        <h1>🕹️ 兴旺电玩城 · 爆爽推币机</h1>
         <div class="top-btns">
           <button class="pill-btn" id="btnSound" type="button">🔊 音效</button>
           <button class="pill-btn" id="btnReceipt" type="button">🧾 战绩</button>
@@ -344,8 +344,8 @@
 
     <section class="led-strip">
       <div class="led-cell">
-        <div class="led-lbl"><span>手头游戏币</span><span id="goalLabel" style="color:#a8a29e;">目标60</span></div>
-        <div class="led-num" id="valCoins">25</div>
+        <div class="led-lbl"><span>手头游戏币</span><span style="color:#a8a29e;">目标80</span></div>
+        <div class="led-num" id="valCoins">30</div>
       </div>
       <div class="led-cell">
         <div class="led-lbl"><span>推落收获</span></div>
@@ -359,8 +359,12 @@
 
     <section class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas"></canvas>
-      <div class="toast" id="toastEl">老板：别拍机器！</div>
-      <div class="guide-pill" id="guidePill">👆 滑动瞄准投币 · 小心两侧吃币口！</div>
+      <div class="combo-banner" id="comboBanner">
+        <div class="big" id="comboBig">哗啦啦！×8</div>
+        <div class="sub" id="comboSub">金币雪崩暴击！</div>
+      </div>
+      <div class="toast" id="toastEl">推倒前排金币塔触发雪崩！</div>
+      <div class="guide-pill" id="guidePill">👇 按住屏幕疯狂连投 · 推倒前排金币塔！</div>
     </section>
 
     <footer class="console-deck">
@@ -370,19 +374,18 @@
       </button>
       <button class="c-btn c-drop" id="btnDrop" type="button">
         <span class="c-title">🪙 投 1 币</span>
-        <span class="c-sub">看准推板时机</span>
+        <span class="c-sub">按住连射</span>
       </button>
-      <button class="c-btn c-heavy" id="btnHeavy" type="button">
-        <span class="c-title">💥 重铁币</span>
-        <span class="c-sub">花 3 币砸前排</span>
+      <button class="c-btn c-burst" id="btnBurst" type="button">
+        <span class="c-title">🔥 5 连发</span>
+        <span class="c-sub">横扫前排塔</span>
       </button>
       <button class="c-btn c-wall" id="btnWall" type="button">
         <span class="c-title">🛡️ 升护栏</span>
-        <span class="c-sub" id="wallSub">花 3 币防漏</span>
+        <span class="c-sub" id="wallSub">3币防吃币</span>
       </button>
     </footer>
 
-    <!-- Game Over / Win / Receipt Modal -->
     <div class="modal-bg" id="receiptModal">
       <div class="receipt">
         <div class="receipt-head">
@@ -393,15 +396,15 @@
         <div class="r-rows">
           <div class="r-row"><span>累计投入</span><strong id="rDropped">0 枚</strong></div>
           <div class="r-row"><span>推落收获</span><strong id="rWon">0 枚</strong></div>
-          <div class="r-row"><span>掉进两侧吃币口</span><strong id="rEaten" style="color:#dc2626;">0 枚</strong></div>
+          <div class="r-row"><span>掉进吃币口</span><strong id="rEaten" style="color:#dc2626;">0 枚</strong></div>
           <div class="r-row"><span>净盈亏</span><strong id="rNet">0 枚</strong></div>
+          <div class="r-row"><span>最高雪崩连落</span><strong id="rCombo">0 连</strong></div>
           <div class="r-row"><span>摇中老虎机</span><strong id="rSlots">0 次</strong></div>
-          <div class="r-row"><span>最高连落</span><strong id="rCombo">0 连</strong></div>
         </div>
-        <div class="r-note" id="rNote">投币看准时机，别往两边吃币口乱扔！</div>
+        <div class="r-note" id="rNote">把前排摇摇欲坠的金币塔顶下去，哗啦啦掉一地最爽！</div>
         <div class="m-btns">
           <button class="m-btn secondary" id="btnClose" type="button">继续看台面</button>
-          <button class="m-btn primary" id="btnReset" type="button">重新开局 (25币)</button>
+          <button class="m-btn primary" id="btnReset" type="button">重新开局 (30币)</button>
         </div>
       </div>
     </div>
@@ -410,8 +413,14 @@
   <script>
     (() => {
       // =========================================================
-      // 1. Web Audio Realistic Metallic Sound Synthesizer
+      // 1. High-Impact Arcade Metallic Audio + Haptics
       // =========================================================
+      function haptic(ms = 12) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
       class SoundFX {
         constructor() { this.ctx = null; this.on = true; this.lastClink = 0; }
         ensure() {
@@ -424,83 +433,84 @@
         playInsert() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
           const t = this.ctx.currentTime;
-          // Crisp coin-slot metallic drop
-          [1650, 2480].forEach((f, idx) => {
+          [1750, 2650].forEach((f, idx) => {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = idx === 0 ? 'triangle' : 'sine';
             o.frequency.setValueAtTime(f, t);
-            o.frequency.exponentialRampToValueAtTime(f * 1.15, t + 0.045);
-            g.gain.setValueAtTime(idx === 0 ? 0.1 : 0.05, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.085);
+            o.frequency.exponentialRampToValueAtTime(f * 1.18, t + 0.04);
+            g.gain.setValueAtTime(idx === 0 ? 0.12 : 0.06, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.08);
           });
         }
         playPeg() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
           const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(2200 + Math.random() * 600, t);
-          g.gain.setValueAtTime(0.045, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.045);
+          o.type = 'sine'; o.frequency.setValueAtTime(2300 + Math.random() * 650, t);
+          g.gain.setValueAtTime(0.045, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.04);
         }
-        playLand() {
-          if (!this.on) return; this.ensure(); if (!this.ctx) return;
-          const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(1150 + Math.random() * 250, t);
-          g.gain.setValueAtTime(0.055, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.05);
-        }
+        // Rising harmonic cascade chime — gets MORE euphoric as combo climbs!
         playWin(combo = 1) {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
-          const t = this.ctx.currentTime; if (t - this.lastClink < 0.032) return; this.lastClink = t;
-          const f = 1520 + Math.min(combo, 10) * 65 + Math.random() * 140;
-          [1, 1.52, 2.1].forEach((m, i) => {
+          const t = this.ctx.currentTime; if (t - this.lastClink < 0.024) return; this.lastClink = t;
+          const scale = [1318, 1480, 1661, 1760, 1975, 2217, 2489, 2637, 2960, 3136];
+          const base = scale[Math.min(combo - 1, scale.length - 1)] + (Math.random() - 0.5) * 40;
+          [1, 1.5, 2.02].forEach((m, i) => {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = i === 0 ? 'sine' : 'triangle';
-            o.frequency.setValueAtTime(f * m, t);
-            g.gain.setValueAtTime(i === 0 ? 0.12 : 0.04, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.17);
+            o.frequency.setValueAtTime(base * m, t);
+            o.frequency.exponentialRampToValueAtTime(base * m * 1.04, t + 0.14);
+            g.gain.setValueAtTime(i === 0 ? 0.15 : 0.055, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+            o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.2);
+          });
+        }
+        playTowerCrash() {
+          if (!this.on) return; this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          // Rapid metallic avalanche shimmer!
+          [880, 1174, 1396, 1760, 2093, 2637].forEach((f, idx) => {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, t + idx * 0.038);
+            g.gain.setValueAtTime(0.14, t + idx * 0.038);
+            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.038 + 0.22);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(t + idx * 0.038); o.stop(t + idx * 0.038 + 0.23);
           });
         }
         playEat() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
           const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(340, t);
-          o.frequency.exponentialRampToValueAtTime(140, t + 0.12);
-          g.gain.setValueAtTime(0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.14);
+          o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.11);
+          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.13);
         }
         playSlotTick() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
           const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'square'; o.frequency.setValueAtTime(680, t);
-          g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.035);
+          o.type = 'square'; o.frequency.setValueAtTime(720, t);
+          g.gain.setValueAtTime(0.035, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+          o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.03);
         }
         playJackpot() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
-          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5], t = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98], t = this.ctx.currentTime;
           notes.forEach((f, idx) => {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-            o.type = 'triangle'; o.frequency.setValueAtTime(f, t + idx * 0.065);
-            g.gain.setValueAtTime(0.11, t + idx * 0.065);
-            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.065 + 0.22);
+            o.type = 'triangle'; o.frequency.setValueAtTime(f, t + idx * 0.055);
+            g.gain.setValueAtTime(0.13, t + idx * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.055 + 0.24);
             o.connect(g); g.connect(this.ctx.destination);
-            o.start(t + idx * 0.065); o.stop(t + idx * 0.065 + 0.24);
+            o.start(t + idx * 0.055); o.stop(t + idx * 0.055 + 0.25);
           });
         }
         playThud() {
           if (!this.on) return; this.ensure(); if (!this.ctx) return;
           const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(115, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.24);
-          g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(32, t + 0.24);
+          g.gain.setValueAtTime(0.26, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
           o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.27);
         }
       }
@@ -508,8 +518,9 @@
       const sfx = new SoundFX();
 
       // =========================================================
-      // 2. DOM Elements
+      // 2. DOM Setup
       // =========================================================
+      const cabinetEl = document.getElementById('cabinetEl');
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const stageWrap = document.getElementById('stageWrap');
@@ -518,13 +529,16 @@
       const valLost = document.getElementById('valLost');
       const toastEl = document.getElementById('toastEl');
       const guidePill = document.getElementById('guidePill');
+      const comboBanner = document.getElementById('comboBanner');
+      const comboBig = document.getElementById('comboBig');
+      const comboSub = document.getElementById('comboSub');
 
       const btnSound = document.getElementById('btnSound');
       const btnReceipt = document.getElementById('btnReceipt');
       const btnShake = document.getElementById('btnShake');
       const shakeSub = document.getElementById('shakeSub');
       const btnDrop = document.getElementById('btnDrop');
-      const btnHeavy = document.getElementById('btnHeavy');
+      const btnBurst = document.getElementById('btnBurst');
       const btnWall = document.getElementById('btnWall');
       const wallSub = document.getElementById('wallSub');
 
@@ -542,11 +556,27 @@
       }
 
       let toastTimer = null;
-      function showToast(msg, ms = 2200) {
+      function showToast(msg, ms = 2100) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      let comboBannerTimer = null;
+      function showComboBanner(combo) {
+        if (combo < 3) return;
+        let title = `爽！×${combo}`;
+        let sub = '连落爆币！';
+        if (combo >= 12) { title = `老板心梗！×${combo}`; sub = '🔥 超级金币瀑布！！'; }
+        else if (combo >= 8) { title = `金币雪崩！×${combo}`; sub = '哗啦啦停不下来！'; }
+        else if (combo >= 5) { title = `哗啦啦！×${combo}`; sub = '推爽了！！'; }
+
+        comboBig.textContent = title;
+        comboSub.textContent = sub;
+        comboBanner.classList.add('show');
+        clearTimeout(comboBannerTimer);
+        comboBannerTimer = setTimeout(() => comboBanner.classList.remove('show'), 950);
       }
 
       // =========================================================
@@ -554,17 +584,15 @@
       // =========================================================
       const W = 360;
       const H = 600;
-
-      const DECK_BACK_Y = 200;
+      const DECK_BACK_Y = 196;
       const DECK_FRONT_Y = 486;
       const TRAY_BOTTOM_Y = 584;
-
-      const DECK_HALF_W_BACK = 108;
-      const DECK_HALF_W_FRONT = 148;
+      const DECK_HALF_W_BACK = 110;
+      const DECK_HALF_W_FRONT = 150;
 
       const SHELF_Z = 22;
       const PUSHER_MIN_V = 0.16;
-      const PUSHER_MAX_V = 0.42;
+      const PUSHER_MAX_V = 0.43;
 
       function project(u, v, z = 0) {
         const cv = Math.max(-0.2, Math.min(1.4, v));
@@ -578,48 +606,40 @@
         };
       }
 
-      // Pegboard pins on vertical glass backboard (30px clearance to side walls so coins never wedge)
+      // Pegboard pins (30px side clearance so coins never wedge!)
       const PEGS = [];
       [
-        { y: 112, xs: [-66, -33, 0, 33, 66] },
-        { y: 138, xs: [-50, -17, 17, 50] },
+        { y: 110, xs: [-66, -33, 0, 33, 66] },
+        { y: 135, xs: [-50, -17, 17, 50] },
       ].forEach(r => r.xs.forEach(dx => PEGS.push({ x: W / 2 + dx, y: r.y, r: 4.2, flash: 0 })));
 
       const SLOT_SYMBOLS = ['🪙', '⭐', '🎁', '🛡️', '7️⃣'];
       const TOKEN_STAMPS = ['游', '★', '兴', 'PLAY', '旺'];
 
-      // Realistic collectible tokens (modest, balanced payouts)
-      const PRIZES = [
-        { kind: 'capsule', label: '🥚', name: '扭蛋', value: 4, r: 0.11, c1: '#fde047', c2: '#ea580c', weight: 1.5 },
-        { kind: 'cat', label: '🐱', name: '招财猫', value: 6, r: 0.115, c1: '#fef2f2', c2: '#dc2626', weight: 1.7 },
-        { kind: 'trophy', label: '🏆', name: '金杯', value: 10, r: 0.12, c1: '#fef08a', c2: '#b45309', weight: 2.0 },
-      ];
-
       // =========================================================
-      // 4. Game State (Real Win / Loss Economy!)
+      // 4. Game State (High-Volatility: Big Dopamine Spikes + Real Loss!)
       // =========================================================
-      const START_COINS = 25;
-      const WIN_GOAL = 60;
+      const START_COINS = 30;
+      const WIN_GOAL = 80;
 
       const state = {
         coins: START_COINS,
         dropped: 0,
         won: 0,
-        eaten: 0,           // Coins eaten by left/right house gutters!
-        prizes: 0,
+        eaten: 0,
         slotsWon: 0,
-        shakesLeft: 2,      // Limited to 2 shakes per round (realistic!)
-        shakesUsed: 0,
+        shakesLeft: 2,
         combo: 0,
         maxCombo: 0,
         comboTimer: 0,
 
         gameOver: false,
         wonGoalReached: false,
-        settleIdleTime: 0,  // Waits 1.6s after coins hit 0 before declaring bankruptcy
+        settleIdleTime: 0,
 
-        jackpotTime: 0,
-        jackpotTick: 0,
+        feverTime: 0,
+        feverTick: 0,
+        flashAlpha: 0,        // Golden screen-edge flash on big hits!
 
         wallTime: 0,
         shakeCD: 0,
@@ -628,24 +648,19 @@
         pusherV: PUSHER_MIN_V,
         prevPusherV: PUSHER_MIN_V,
 
-        // Narrower moving SPIN gate (requires actual timing!)
         basketX: W / 2,
         basketDir: 1,
-        basketW: 38,
-        basketY: 168,
+        basketW: 44,
+        basketY: 164,
 
         aimX: W / 2,
         hasPlayed: false,
         screenShake: 0,
 
         slot: {
-          spinning: false,
-          timer: 0,
-          reels: ['🪙', '7️⃣', '⭐'],
-          targets: ['🪙', '⭐', '🎁'],
-          spinTick: 0,
-          bannerText: '投币进摇奖口 · 三连赢币雨',
-          bannerFlash: 0,
+          spinning: false, timer: 0,
+          reels: ['🪙', '7️⃣', '🪙'], targets: ['🪙', '⭐', '🎁'],
+          spinTick: 0, bannerText: '投币进摇奖口 · 777狂暴币雨', bannerFlash: 0,
         },
 
         backboardCoins: [],
@@ -658,31 +673,23 @@
 
       let uid = 1;
 
-      function makeCoin(u, v, tier = 0, variant = 'silver', stackLayer = 0) {
-        const isHeavy = variant === 'heavy';
+      function makeCoin(u, v, tier = 0, variant = 'silver', stackCount = 1) {
+        const isTower = variant === 'tower';
         const isGold = variant === 'gold';
+        const isEgg = variant === 'egg';
         return {
           id: uid++,
-          kind: variant, // 'silver' | 'gold' | 'heavy'
-          u, v,
-          vu: 0, vv: 0,
-          tier,          // 1 = upper sliding shelf, 0 = lower main deck
-          stackLayer,    // 0 = bottom, 1 = stacked on top (gives realistic overlapping 3D pile!)
-          z: (tier === 1 ? SHELF_Z : 0) + stackLayer * 3.8,
+          kind: variant, // 'silver' | 'gold' | 'tower' | 'egg'
+          u, v, vu: 0, vv: 0,
+          tier,
+          stackCount,    // Visually stacked height (tower = 4-coin stack that explodes into avalanche!)
+          z: tier === 1 ? SHELF_Z : 0,
           vz: 0,
-          r: isHeavy ? 0.132 : (isGold ? 0.098 : 0.088),
-          value: isHeavy ? 3 : (isGold ? 3 : 1),
-          weight: isHeavy ? 3.2 : (isGold ? 1.4 : 1.0),
-          stamp: isHeavy ? '重' : (isGold ? '3×' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)]),
-        };
-      }
-
-      function makePrize(u, v, def) {
-        return {
-          id: uid++,
-          kind: def.kind, label: def.label, name: def.name, c1: def.c1, c2: def.c2,
-          u, v, vu: 0, vv: 0, tier: 0, stackLayer: 0, z: 0, vz: 0,
-          r: def.r, value: def.value, weight: def.weight,
+          r: isEgg ? 0.125 : (isTower ? 0.112 : (isGold ? 0.098 : 0.088)),
+          value: isEgg ? 6 : (isTower ? 6 : (isGold ? 3 : 1)),
+          weight: isEgg ? 1.8 : (isTower ? 1.7 : (isGold ? 1.3 : 1.0)),
+          stamp: isTower ? '塔' : (isGold ? '3×' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)]),
+          wobble: 0,
         };
       }
 
@@ -694,14 +701,13 @@
         state.particles = [];
         state.popups = [];
 
-        // Upper shelf: 6 coins resting safely inside retracted shelf [0.095]
+        // Upper shelf: 6 coins resting in equilibrium
         for (let i = 0; i < 6; i++) {
           const u = -0.66 + (i / 5) * 1.32 + (Math.random() - 0.5) * 0.04;
-          state.tableItems.push(makeCoin(u, 0.092, 1, 'silver', 0));
+          state.tableItems.push(makeCoin(u, 0.092, 1, 'silver', 1));
         }
 
-        // Lower main deck: packed realistically from PUSHER_MAX_V (0.54) to front cliff (0.93)
-        // Plus a few stacked layer-1 coins on top for authentic fish-scale arcade pile look!
+        // Lower main deck: packed right up to the edge with TEMPTING COIN TOWERS & GOLDEN EGG!
         const rows = [
           { v: 0.54, n: 7 },
           { v: 0.66, n: 7 },
@@ -713,21 +719,20 @@
             const frac = row.n === 1 ? 0.5 : i / (row.n - 1);
             const u = -0.64 + frac * 1.28 + (Math.random() - 0.5) * 0.03;
             const v = row.v + (Math.random() - 0.5) * 0.012;
-            const isGold = (rIdx === 2 && i === 3) || (rIdx === 3 && i === 4);
-            state.tableItems.push(makeCoin(u, v, 0, isGold ? 'gold' : 'silver', 0));
+            const isGold = (rIdx === 2 && i === 2) || (rIdx === 3 && i === 4);
+            state.tableItems.push(makeCoin(u, v, 0, isGold ? 'gold' : 'silver', 1));
           }
         });
 
-        // 2 tempting prizes near the middle
-        state.tableItems.push(makePrize(-0.36, 0.72, PRIZES[0]));
-        state.tableItems.push(makePrize(0.34, 0.81, PRIZES[1]));
+        // Tempting front-row 4-high Coin Tower & Golden Fever Egg hanging near the cliff!
+        state.tableItems.push(makeCoin(-0.28, 0.88, 0, 'tower', 4));
+        state.tableItems.push(makeCoin(0.28, 0.84, 0, 'egg', 1));
 
-        // Settle in true equilibrium against PUSHER_MAX_V so 0 coins fall while idle!
+        // Settle in true equilibrium against PUSHER_MAX_V -> 0 coins fall while idle!
         state.pusherV = PUSHER_MAX_V;
         state.prevPusherV = PUSHER_MAX_V;
         for (let k = 0; k < 42; k++) solveTablePhysics(true);
 
-        // Trim any coin pushed past 0.945 during seeding so ZERO spring tension remains
         state.tableItems = state.tableItems.filter(it => it.tier === 1 || it.v <= 0.945);
         for (const it of state.tableItems) { it.vu = 0; it.vv = 0; }
 
@@ -737,19 +742,17 @@
       }
 
       // =========================================================
-      // 5. Actions & Real Arcade Economy
+      // 5. Actions: Fast Drop, 5x Burst, Fever, Slot Machine
       // =========================================================
       function dropCoin(screenX, free = false, variant = 'silver') {
         if (state.gameOver && !free) return false;
-        const cost = variant === 'heavy' ? 3 : 1;
-
         if (!free) {
-          if (state.coins < cost) {
-            showToast(cost > 1 ? `重铁币需要 ${cost} 枚游戏币！` : '手头没币了！等待台面结算...');
+          if (state.coins < 1) {
+            showToast('没游戏币了！等待台面最后落币...');
             return false;
           }
-          state.coins -= cost;
-          state.dropped += cost;
+          state.coins -= 1;
+          state.dropped += 1;
           state.settleIdleTime = 0;
         }
 
@@ -761,36 +764,48 @@
         const clampedX = Math.max(W / 2 - 90, Math.min(W / 2 + 90, screenX));
         state.aimX = clampedX;
 
+        // Snappy high-speed drop down the backboard!
         state.backboardCoins.push({
           id: uid++,
           x: clampedX,
-          y: 84,
-          vx: (Math.random() - 0.5) * 34,
-          vy: 58,
-          r: variant === 'heavy' ? 12.5 : (variant === 'gold' ? 10 : 8.8),
+          y: 82,
+          vx: (Math.random() - 0.5) * 42,
+          vy: 145, // Fast, punchy drop!
+          r: variant === 'gold' ? 10 : 8.8,
           variant,
-          stamp: variant === 'heavy' ? '重' : (variant === 'gold' ? '3×' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)]),
+          stamp: variant === 'gold' ? '3×' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)],
           hitBasket: false,
         });
 
         sfx.playInsert();
+        haptic(8);
         updateHUD();
         return true;
+      }
+
+      function triggerFever(seconds = 4.5, reason = '🔥 狂暴币雨！') {
+        state.feverTime = Math.max(state.feverTime, seconds);
+        state.feverTick = 0;
+        state.wallTime = Math.max(state.wallTime, seconds + 2);
+        state.flashAlpha = 0.55;
+        state.screenShake = 11;
+        sfx.playJackpot();
+        haptic([30, 30, 60]);
+        showToast(`${reason} 护栏开启 + 免费喷币！`, 2600);
       }
 
       function triggerSlotMachine() {
         if (state.slot.spinning) return;
         state.slot.spinning = true;
-        state.slot.timer = 1.55;
+        state.slot.timer = 1.25; // Snappier spin!
         state.slot.spinTick = 0;
-        state.slot.bannerText = '🎰 老虎机转动中...';
+        state.slot.bannerText = '🎰 老虎机狂转中...';
 
-        // Realistic arcade slot odds: ~32% hit, 68% miss!
         const roll = Math.random();
-        if (roll < 0.14) state.slot.targets = ['🪙', '🪙', '🪙'];
-        else if (roll < 0.22) state.slot.targets = ['🎁', '🎁', '🎁'];
-        else if (roll < 0.28) state.slot.targets = ['🛡️', '🛡️', '🛡️'];
-        else if (roll < 0.32) state.slot.targets = ['7️⃣', '7️⃣', '7️⃣'];
+        if (roll < 0.16) state.slot.targets = ['🪙', '🪙', '🪙'];
+        else if (roll < 0.25) state.slot.targets = ['🎁', '🎁', '🎁'];
+        else if (roll < 0.31) state.slot.targets = ['🛡️', '🛡️', '🛡️'];
+        else if (roll < 0.36) state.slot.targets = ['7️⃣', '7️⃣', '7️⃣'];
         else {
           const a = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
           let b = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
@@ -806,159 +821,131 @@
 
         if (a === b && b === c) {
           state.slotsWon += 1;
-          sfx.playJackpot();
-          state.screenShake = 8;
+          state.flashAlpha = 0.45;
           if (a === '🪙') {
-            state.slot.bannerText = '🎉 三连币！喷出 +5 枚！';
-            showToast('🎰 中奖！喷出 5 枚游戏币！');
-            for (let i = 0; i < 5; i++) {
-              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 110, true, 'silver'), i * 105);
-            }
+            state.slot.bannerText = '🎉 三连币！喷出 6 枚！';
+            sfx.playJackpot();
+            showToast('🎰 中奖！连喷 6 枚游戏币！');
+            for (let i = 0; i < 6; i++) setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 110, true, 'silver'), i * 75);
           } else if (a === '🎁') {
-            state.slot.bannerText = '🎁 三连盲盒！空投金杯！';
-            showToast('🎰 中奖！台面空投金杯大奖！');
-            const p = makePrize((Math.random() - 0.5) * 0.7, 0.56, PRIZES[2]);
-            p.z = 50; p.vz = -110;
-            state.tableItems.push(p);
+            state.slot.bannerText = '🗼 空投前排金币塔！';
+            sfx.playJackpot();
+            showToast('🎰 中奖！空投一座 4 层金币塔！');
+            const t = makeCoin((Math.random() - 0.5) * 0.6, 0.58, 0, 'tower', 4);
+            t.z = 55; t.vz = -140;
+            state.tableItems.push(t);
           } else if (a === '🛡️') {
-            state.slot.bannerText = '🛡️ 三连护栏！防吃币 12 秒！';
+            state.slot.bannerText = '🛡️ 护栏开启 12 秒！';
             state.wallTime = Math.max(state.wallTime, 12);
-            showToast('🎰 中奖！两侧吃币口已封闭 12 秒！');
+            sfx.playJackpot();
+            showToast('🎰 中奖！吃币口关闭 12 秒，趁现在猛推！');
           } else if (a === '7️⃣') {
-            state.slot.bannerText = '🔥 777 大奖！10 币狂欢雨！';
-            state.jackpotTime = 4.0;
-            state.jackpotTick = 0;
-            showToast('🔥 777 SUPER JACKPOT！天降 10 枚币雨！', 3000);
+            state.slot.bannerText = '🔥 777 狂暴币雨！！';
+            triggerFever(5.0, '🔥 777 SUPER JACKPOT！');
           }
         } else {
-          state.slot.bannerText = '😅 差一格！没摇中';
+          state.slot.bannerText = '😅 差一格！差点出 777！';
         }
       }
 
-      function addPopup(x, y, text, color = '#fde047') {
-        state.popups.push({ x, y, text, color, life: 1.0, vy: -42 });
+      function addPopup(x, y, text, color = '#fde047', big = false) {
+        state.popups.push({ x, y, text, color, life: 1.0, vy: big ? -56 : -44, big });
       }
 
-      function addSparkles(x, y, color = '#fde047', count = 8) {
+      function addSparkles(x, y, color = '#fde047', count = 10) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-          const spd = 40 + Math.random() * 85;
+          const spd = 55 + Math.random() * 110;
           state.particles.push({
-            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30,
-            r: 2 + Math.random() * 2.5, color, life: 0.6 + Math.random() * 0.3,
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45,
+            r: 2.2 + Math.random() * 3.2, color, life: 0.65 + Math.random() * 0.35,
           });
         }
       }
 
+      function popScoreUI() {
+        valCoins.classList.add('pop');
+        setTimeout(() => valCoins.classList.remove('pop'), 110);
+      }
+
       // =========================================================
-      // 6. Realistic Physics (Overlapping Pile + Deep Side Eat-Chutes!)
+      // 6. Physics Engine (Crisp Avalanche Chains + Real Side Eat-Chutes)
       // =========================================================
       function solveTablePhysics(isSeeding = false) {
         const items = state.tableItems;
         const n = items.length;
 
-        // 1) Circle-circle packing with realistic slight overlapping (fish-scale stacking!)
-        // When coins get jammed tightly, some ride slightly on top (stackLayer) instead of 100% rigid 1:1 pushing!
         for (let i = 0; i < n; i++) {
           const a = items[i];
-          const baseZA = (a.tier === 1 ? SHELF_Z : 0) + a.stackLayer * 3.8;
+          const baseZA = a.tier === 1 ? SHELF_Z : 0;
           if (a.z > baseZA + 7) continue;
 
           for (let j = i + 1; j < n; j++) {
             const b = items[j];
             if (a.tier !== b.tier) continue;
-            const baseZB = (b.tier === 1 ? SHELF_Z : 0) + b.stackLayer * 3.8;
+            const baseZB = b.tier === 1 ? SHELF_Z : 0;
             if (b.z > baseZB + 7) continue;
-
-            // Coins on different stack layers partially overlap like real stacked coins!
-            const layerDiff = Math.abs(a.stackLayer - b.stackLayer);
-            const overlapFactor = layerDiff > 0 ? 0.62 : 0.94;
 
             let du = b.u - a.u;
             let dv = (b.v - a.v) * 1.02;
-            const minD = (a.r + b.r) * overlapFactor;
+            const minD = (a.r + b.r) * 0.95;
             const dSq = du * du + dv * dv;
 
             if (dSq < minD * minD) {
               let dist = Math.sqrt(dSq);
-              if (dist < 0.0005) {
-                du = (Math.random() - 0.5) * 0.01;
-                dv = 0.01;
-                dist = Math.hypot(du, dv);
-              }
-              const nu = du / dist;
-              const nv = dv / dist;
-              const overlap = minD - dist;
+              if (dist < 0.0005) { du = (Math.random() - 0.5) * 0.01; dv = 0.01; dist = Math.hypot(du, dv); }
+              const nu = du / dist, nv = dv / dist, overlap = minD - dist;
+              const tw = a.weight + b.weight, rA = b.weight / tw, rB = a.weight / tw;
 
-              const tw = a.weight + b.weight;
-              const rA = b.weight / tw;
-              const rB = a.weight / tw;
-
-              // Real coin pushers have lateral spread (coins fan sideways toward the side gutters!)
-              const spreadU = nu * overlap * 1.18;
-              const spreadV = (nv * overlap * 0.92) / 1.02;
-
-              a.u -= spreadU * rA;
-              a.v -= spreadV * rA;
-              b.u += spreadU * rB;
-              b.v += spreadV * rB;
+              // Natural lateral spread toward side eat-chutes + crisp forward push!
+              a.u -= nu * overlap * 1.18 * rA;
+              a.v -= (nv * overlap * 0.96 * rA) / 1.02;
+              b.u += nu * overlap * 1.18 * rB;
+              b.v += (nv * overlap * 0.96 * rB) / 1.02;
 
               if (!isSeeding) {
                 const vn = (b.vu - a.vu) * nu + (b.vv - a.vv) * nv;
                 if (vn < 0) {
-                  const imp = -1.06 * vn;
-                  a.vu -= imp * nu * rA;
-                  a.vv -= imp * nv * rA;
-                  b.vu += imp * nu * rB;
-                  b.vv += imp * nv * rB;
+                  const imp = -1.12 * vn;
+                  a.vu -= imp * nu * rA; a.vv -= imp * nv * rA;
+                  b.vu += imp * nu * rB; b.vv += imp * nv * rB;
                 }
               }
             }
           }
         }
 
-        // 2) Walls, Pusher Box, and Real Side Eat-Chutes ("老板吃币口")
         const wallsOn = state.wallTime > 0;
         const pusherSpeedV = Math.max(0, (state.pusherV - state.prevPusherV) * 60);
 
         for (let i = 0; i < n; i++) {
           const it = items[i];
-          const baseZ = (it.tier === 1 ? SHELF_Z : 0) + it.stackLayer * 3.8;
+          const baseZ = it.tier === 1 ? SHELF_Z : 0;
           if (it.z > baseZ + 7) continue;
 
           if (it.tier === 1) {
-            if (it.v < 0.04 + it.r * 0.45) {
-              it.v = 0.04 + it.r * 0.45;
-              if (it.vv < 0) it.vv = 0;
-            }
+            if (it.v < 0.04 + it.r * 0.45) { it.v = 0.04 + it.r * 0.45; if (it.vv < 0) it.vv = 0; }
             if (it.u - it.r < -0.90) { it.u = -0.90 + it.r; it.vu = Math.abs(it.vu) * 0.25; }
             if (it.u + it.r > 0.90) { it.u = 0.90 - it.r; it.vu = -Math.abs(it.vu) * 0.25; }
-
             if (!isSeeding && it.v > state.pusherV - 0.012) {
               it.tier = 0;
-              // Sometimes lands slightly stacked on top of existing lower coins (authentic!)
-              it.stackLayer = Math.random() < 0.28 ? 1 : 0;
-              it.vv = Math.max(it.vv, 0.16);
-              it.vz = -45;
+              it.vv = Math.max(it.vv, 0.2);
+              it.vz = -50;
             }
           } else {
             const minV = state.pusherV + it.r * 0.72;
             if (it.v < minV) {
               it.v = minV;
-              if (!isSeeding && it.vv < pusherSpeedV * 0.78) {
-                it.vv = pusherSpeedV * 0.78;
-              }
+              if (!isSeeding && it.vv < pusherSpeedV * 0.85) it.vv = pusherSpeedV * 0.85;
             }
 
-            // Real arcade house edge: deep side eat-chutes start right below the pusher (v > 0.45)!
             const inEatChute = it.v > 0.45 && it.v < 0.99;
             if (wallsOn || !inEatChute || isSeeding) {
               if (it.u - it.r < -0.92) { it.u = -0.92 + it.r; if (it.vu < 0) it.vu *= -0.3; }
               if (it.u + it.r > 0.92) { it.u = 0.92 - it.r; if (it.vu > 0) it.vu *= -0.3; }
             } else {
-              // Real beveled edge: coins squeezed past ±0.76 slide into the side eat-chutes!
-              if (it.u < -0.76) it.vu -= 0.34 * (Math.abs(it.u) - 0.74);
-              if (it.u > 0.76) it.vu += 0.34 * (Math.abs(it.u) - 0.74);
+              if (it.u < -0.75) it.vu -= 0.36 * (Math.abs(it.u) - 0.73);
+              if (it.u > 0.75) it.vu += 0.36 * (Math.abs(it.u) - 0.73);
             }
           }
         }
@@ -973,55 +960,51 @@
         }
         if (state.wallTime > 0) state.wallTime = Math.max(0, state.wallTime - dt);
         if (state.shakeCD > 0) state.shakeCD = Math.max(0, state.shakeCD - dt);
-        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 32);
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 34);
+        if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
         if (state.slot.bannerFlash > 0) state.slot.bannerFlash = Math.max(0, state.slot.bannerFlash - dt);
 
-        if (state.jackpotTime > 0) {
-          state.jackpotTime = Math.max(0, state.jackpotTime - dt);
-          state.jackpotTick += dt;
-          if (state.jackpotTick >= 0.4) {
-            state.jackpotTick = 0;
-            dropCoin(W / 2 + (Math.random() - 0.5) * 140, true, 'silver');
+        cabinetEl.classList.toggle('fever-glow', state.feverTime > 0);
+
+        if (state.feverTime > 0) {
+          state.feverTime = Math.max(0, state.feverTime - dt);
+          state.feverTick += dt;
+          if (state.feverTick >= 0.36) {
+            state.feverTick = 0;
+            dropCoin(W / 2 + (Math.random() - 0.5) * 130, true, Math.random() < 0.2 ? 'gold' : 'silver');
           }
         }
 
         if (state.slot.spinning) {
-          state.slot.timer -= dt;
-          state.slot.spinTick += dt;
-          if (state.slot.spinTick >= 0.075) {
-            state.slot.spinTick = 0;
-            sfx.playSlotTick();
+          state.slot.timer -= dt; state.slot.spinTick += dt;
+          if (state.slot.spinTick >= 0.065) {
+            state.slot.spinTick = 0; sfx.playSlotTick();
             for (let r = 0; r < 3; r++) {
-              state.slot.reels[r] = state.slot.timer > (2 - r) * 0.4
+              state.slot.reels[r] = state.slot.timer > (2 - r) * 0.32
                 ? SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]
                 : state.slot.targets[r];
             }
           }
-          if (state.slot.timer <= 0) {
-            state.slot.spinning = false;
-            resolveSlotOutcome();
-          }
+          if (state.slot.timer <= 0) { state.slot.spinning = false; resolveSlotOutcome(); }
         }
 
-        // Pusher oscillation
+        // Pusher oscillation (faster & punchier during Fever!)
         state.prevPusherV = state.pusherV;
-        state.pusherPhase += dt * (state.jackpotTime > 0 ? 2.3 : 1.65);
+        state.pusherPhase += dt * (state.feverTime > 0 ? 2.6 : 1.85);
         state.pusherV = PUSHER_MIN_V + ((Math.sin(state.pusherPhase) + 1) * 0.5) * (PUSHER_MAX_V - PUSHER_MIN_V);
         const deltaPusherV = state.pusherV - state.prevPusherV;
 
         // Moving SPIN basket
-        state.basketX += state.basketDir * (state.jackpotTime > 0 ? 115 : 82) * dt;
+        state.basketX += state.basketDir * (state.feverTime > 0 ? 115 : 80) * dt;
         const bLim = 92 - state.basketW / 2;
         if (state.basketX < W / 2 - bLim) { state.basketX = W / 2 - bLim; state.basketDir = 1; }
         if (state.basketX > W / 2 + bLim) { state.basketX = W / 2 + bLim; state.basketDir = -1; }
-        PEGS.forEach(p => { if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 5); });
+        PEGS.forEach(p => { if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 6); });
 
-        // 1) Backboard pegboard coins
+        // 1) Backboard pegboard coins (snappy gravity 640!)
         for (let i = state.backboardCoins.length - 1; i >= 0; i--) {
           const c = state.backboardCoins[i];
-          c.vy += 430 * dt;
-          c.x += c.vx * dt;
-          c.y += c.vy * dt;
+          c.vy += 640 * dt; c.x += c.vx * dt; c.y += c.vy * dt;
 
           if (c.x - c.r < W / 2 - 98) { c.x = W / 2 - 98 + c.r; c.vx = Math.abs(c.vx) * 0.6; }
           if (c.x + c.r > W / 2 + 98) { c.x = W / 2 + 98 - c.r; c.vx = -Math.abs(c.vx) * 0.6; }
@@ -1033,16 +1016,16 @@
               c.x = peg.x + nx * minD; c.y = peg.y + ny * minD;
               const dot = c.vx * nx + c.vy * ny;
               if (dot < 0) {
-                c.vx -= 1.55 * dot * nx; c.vy -= 1.55 * dot * ny;
-                c.vx += (Math.abs(nx) < 0.2 ? (Math.random() < 0.5 ? -75 : 75) : (Math.random() - 0.5) * 42);
+                c.vx -= 1.5 * dot * nx; c.vy -= 1.5 * dot * ny;
+                c.vx += (Math.abs(nx) < 0.2 ? (Math.random() < 0.5 ? -80 : 80) : (Math.random() - 0.5) * 45);
                 peg.flash = 1; sfx.playPeg();
               }
             }
           }
 
-          if (!c.hitBasket && c.y >= state.basketY - 7 && c.y <= state.basketY + 13 && Math.abs(c.x - state.basketX) <= state.basketW / 2) {
+          if (!c.hitBasket && c.y >= state.basketY - 8 && c.y <= state.basketY + 14 && Math.abs(c.x - state.basketX) <= state.basketW / 2) {
             c.hitBasket = true;
-            addSparkles(c.x, state.basketY, '#38bdf8', 10);
+            addSparkles(c.x, state.basketY, '#38bdf8', 12);
             addPopup(c.x, state.basketY - 12, '🎰 摇奖!', '#38bdf8');
             triggerSlotMachine();
           }
@@ -1050,160 +1033,154 @@
           if (c.y >= DECK_BACK_Y + 6) {
             state.backboardCoins.splice(i, 1);
             const u = Math.max(-0.82, Math.min(0.82, (c.x - W / 2) / DECK_HALF_W_BACK));
-            // Real timing mechanic:
-            // If pusher is RETRACTED (v < 0.24), coin lands neatly behind/on the shelf and pushes well.
-            // If you spam while pusher is EXTENDED, coins stack awkwardly on layer 1!
-            const stacked = state.pusherV > 0.30 && Math.random() < 0.45 ? 1 : 0;
             const landV = Math.max(0.06, Math.min(state.pusherV - 0.05, 0.095));
-            const tc = makeCoin(u, landV, 1, c.variant, stacked);
-            tc.stamp = c.stamp;
-            tc.z = SHELF_Z + 18;
-            tc.vz = -115;
-            tc.vv = 0.14;
-            sfx.playLand();
-            if (c.variant === 'heavy') {
-              state.screenShake = 8;
-              sfx.playThud();
-              addPopup(c.x, DECK_BACK_Y + 24, '💥 重铁币砸落!', '#fde047');
-            }
+            const tc = makeCoin(u, landV, 1, c.variant, 1);
+            tc.stamp = c.stamp; tc.z = SHELF_Z + 16; tc.vz = -140; tc.vv = 0.18;
             state.tableItems.push(tc);
           }
         }
 
-        // 2) Table items integration
-        const friction = Math.pow(0.045, dt); // Higher metallic deck friction (more realistic!)
+        // 2) Table items
+        const friction = Math.pow(0.05, dt);
         for (let i = state.tableItems.length - 1; i >= 0; i--) {
           const it = state.tableItems[i];
-          const baseZ = (it.tier === 1 ? SHELF_Z : 0) + it.stackLayer * 3.8;
-
+          const baseZ = it.tier === 1 ? SHELF_Z : 0;
           if (it.z > baseZ) {
-            it.vz -= 440 * dt;
-            it.z += it.vz * dt;
+            it.vz -= 480 * dt; it.z += it.vz * dt;
             if (it.z <= baseZ) { it.z = baseZ; it.vz = 0; }
           }
-
-          // Upper shelf rides bidirectionally in true equilibrium
           if (it.tier === 1) it.v += deltaPusherV;
 
-          it.u += it.vu * dt;
-          it.v += it.vv * dt;
-          it.vu *= friction;
-          it.vv *= friction;
+          it.u += it.vu * dt; it.v += it.vv * dt;
+          it.vu *= friction; it.vv *= friction;
 
-          // Stack layer-1 coins gradually settle down to layer 0 when space opens up
-          if (it.stackLayer > 0 && Math.random() < 0.015) it.stackLayer = 0;
+          // Cliff-hanger visual wobble when hanging near the edge!
+          if (it.tier === 0 && it.v > 0.91 && (it.vv > 0.01 || deltaPusherV > 0.002)) {
+            it.wobble = Math.sin(performance.now() * 0.04 + it.id) * 2.2;
+          } else {
+            it.wobble *= 0.85;
+          }
 
-          // Only tip when center actually crosses the steel front cliff (v > 0.985)
-          if (it.tier === 0 && it.v > 0.985) it.vv += 1.05 * dt;
+          if (it.tier === 0 && it.v > 0.985) it.vv += 1.2 * dt;
         }
 
         for (let k = 0; k < 6; k++) solveTablePhysics(false);
 
-        // 3) Check Front Cliff Wins & Side Eat-Chute Losses
+        // 3) Check Cliff Wins (AVALANCHE JUICE!) & Side Eat-Chutes
         for (let i = state.tableItems.length - 1; i >= 0; i--) {
           const it = state.tableItems[i];
           if (it.tier !== 0) continue;
 
-          // WON! Tumbled off the front cliff into the return hopper
           if (it.v > 1.015) {
             state.tableItems.splice(i, 1);
-            const p = project(it.u, 1.0, it.z);
-            state.chuteItems.push({
-              ...it, sx: p.x, sy: p.y,
-              vx: it.vu * 80 + (Math.random() - 0.5) * 30,
-              vy: 85 + Math.random() * 45,
-              spin: Math.random() * 6, rotSpd: (Math.random() - 0.5) * 16,
-              won: true,
-            });
+            const p = project(it.u, 1.0, 0);
 
-            state.coins += it.value;
-            state.won += it.value;
-            state.combo += 1;
-            state.comboTimer = 1.5;
-            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-            state.settleIdleTime = 0;
-
-            const isPrize = it.kind !== 'silver' && it.kind !== 'gold' && it.kind !== 'heavy';
-            if (isPrize) {
-              state.prizes += 1;
-              sfx.playJackpot();
-              state.screenShake = 6;
-              addSparkles(p.x, p.y, it.c1, 14);
-              addPopup(p.x, p.y - 12, `${it.label} +${it.value}币`, '#fde047');
+            if (it.kind === 'tower') {
+              // COIN TOWER COLLAPSE! Explodes into 6 tumbling coins in the chute!
+              sfx.playTowerCrash();
+              haptic([25, 20, 40]);
+              state.screenShake = 12;
+              state.flashAlpha = 0.5;
+              state.coins += it.value;
+              state.won += it.value;
+              state.combo += 4;
+              state.comboTimer = 1.8;
+              if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+              addSparkles(p.x, p.y, '#fde047', 24);
+              addPopup(p.x, p.y - 16, `🗼 金币塔崩塌 +${it.value}!!`, '#fde047', true);
+              showComboBanner(state.combo);
+              popScoreUI();
+              for (let k = 0; k < 6; k++) {
+                state.chuteItems.push({
+                  kind: k === 0 ? 'gold' : 'silver', stamp: '★',
+                  sx: p.x + (Math.random() - 0.5) * 28, sy: p.y - k * 5,
+                  vx: (Math.random() - 0.5) * 90, vy: 60 + Math.random() * 70,
+                  spin: Math.random() * 6, rotSpd: (Math.random() - 0.5) * 20, won: true,
+                });
+              }
+            } else if (it.kind === 'egg') {
+              // GOLDEN FEVER EGG! Triggers instant Fever Coin Rain!
+              state.coins += it.value;
+              state.won += it.value;
+              state.combo += 3;
+              state.comboTimer = 1.8;
+              if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+              addSparkles(p.x, p.y, '#fde047', 26);
+              addPopup(p.x, p.y - 16, `👑 金蛋狂欢 +${it.value}!`, '#fde047', true);
+              triggerFever(4.0, '👑 推下金蛋！狂暴金币雨！');
+              popScoreUI();
+              state.chuteItems.push({ ...it, sx: p.x, sy: p.y, vx: 0, vy: 90, spin: 0, rotSpd: 10, won: true });
             } else {
+              state.chuteItems.push({
+                ...it, sx: p.x, sy: p.y,
+                vx: it.vu * 85 + (Math.random() - 0.5) * 35,
+                vy: 90 + Math.random() * 55,
+                spin: Math.random() * 6, rotSpd: (Math.random() - 0.5) * 18, won: true,
+              });
+              state.coins += it.value;
+              state.won += it.value;
+              state.combo += 1;
+              state.comboTimer = 1.7;
+              if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
               sfx.playWin(state.combo);
-              addSparkles(p.x, p.y, it.kind === 'silver' ? '#e5e7eb' : '#fde047', 6);
-              const cTxt = state.combo >= 4 ? ` ${state.combo}连!` : '';
-              addPopup(p.x, p.y - 10, `+${it.value}${cTxt}`, '#4ade80');
+              haptic(state.combo >= 4 ? 20 : 10);
+              addSparkles(p.x, p.y, it.kind === 'gold' ? '#fde047' : '#e5e7eb', it.kind === 'gold' ? 14 : 7);
+              addPopup(p.x, p.y - 10, `+${it.value}`, it.kind === 'gold' ? '#fde047' : '#4ade80', it.kind === 'gold');
+              popScoreUI();
+
+              if (state.combo >= 3) {
+                showComboBanner(state.combo);
+                state.screenShake = Math.min(10, 3 + state.combo * 0.65);
+                if (state.combo >= 6) state.flashAlpha = Math.max(state.flashAlpha, 0.3);
+              }
             }
 
-            // Check Win Goal Milestone!
+            state.settleIdleTime = 0;
+
             if (!state.wonGoalReached && state.coins >= WIN_GOAL) {
               state.wonGoalReached = true;
               sfx.playJackpot();
-              showToast(`🏆 赢麻了！你把 25 币推到了 ${WIN_GOAL} 币！`, 3500);
-              setTimeout(() => openModal('win'), 600);
+              showToast(`🏆 赢麻了！突破 ${WIN_GOAL} 枚游戏币！`, 3500);
+              setTimeout(() => openModal('win'), 650);
             }
             continue;
           }
 
-          // EATEN BY HOUSE SIDE CHUTES ("老板吃币口")!
+          // Side Eat-Chute Drain
           if (state.wallTime <= 0 && (it.u < -0.88 || it.u > 0.88) && it.v > 0.45) {
             state.tableItems.splice(i, 1);
-            const p = project(it.u, it.v, it.z);
-            state.chuteItems.push({
-              ...it, sx: p.x, sy: p.y,
-              vx: it.u < 0 ? -52 : 52,
-              vy: 135,
-              spin: 0, rotSpd: 10,
-              won: false,
-            });
+            const p = project(it.u, it.v, 0);
+            state.chuteItems.push({ ...it, sx: p.x, sy: p.y, vx: it.u < 0 ? -55 : 55, vy: 140, spin: 0, rotSpd: 10, won: false });
             state.eaten += it.value;
             sfx.playEat();
-            addPopup(it.u < 0 ? p.x + 18 : p.x - 18, p.y, '老板吃掉!', '#f87171');
+            addPopup(it.u < 0 ? p.x + 18 : p.x - 18, p.y, '被吃了!', '#f87171');
           }
         }
 
-        // 4) Tumbling chute coins -> land in visible bottom return hopper
+        // 4) Tumbling chute coins -> pile in return hopper
         for (let i = state.chuteItems.length - 1; i >= 0; i--) {
           const f = state.chuteItems[i];
-          f.vy += 680 * dt;
-          f.sx += f.vx * dt;
-          f.sy += f.vy * dt;
-          f.spin += f.rotSpd * dt;
-
+          f.vy += 740 * dt; f.sx += f.vx * dt; f.sy += f.vy * dt; f.spin += f.rotSpd * dt;
           if (f.won && f.sy >= TRAY_BOTTOM_Y - 12) {
             state.chuteItems.splice(i, 1);
             state.trayPile.push({
-              x: Math.max(50, Math.min(W - 50, f.sx)),
-              y: TRAY_BOTTOM_Y - 10 - Math.random() * 14,
-              kind: f.kind, label: f.label, life: 3.5,
+              x: Math.max(48, Math.min(W - 48, f.sx)),
+              y: TRAY_BOTTOM_Y - 10 - Math.random() * 16,
+              kind: f.kind, life: 4.0,
             });
-            if (state.trayPile.length > 26) state.trayPile.shift();
-          } else if (f.sy > H + 35) {
-            state.chuteItems.splice(i, 1);
-          }
+            if (state.trayPile.length > 34) state.trayPile.shift();
+          } else if (f.sy > H + 35) state.chuteItems.splice(i, 1);
         }
 
-        for (let i = state.trayPile.length - 1; i >= 0; i--) {
-          state.trayPile[i].life -= dt;
-          if (state.trayPile[i].life <= 0) state.trayPile.splice(i, 1);
-        }
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const p = state.particles[i];
-          p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-          if (p.life <= 0) state.particles.splice(i, 1);
-        }
-        for (let i = state.popups.length - 1; i >= 0; i--) {
-          const pop = state.popups[i];
-          pop.y += pop.vy * dt; pop.life -= dt * 1.1;
-          if (pop.life <= 0) state.popups.splice(i, 1);
-        }
+        for (let i = state.trayPile.length - 1; i >= 0; i--) { state.trayPile[i].life -= dt; if (state.trayPile[i].life <= 0) state.trayPile.splice(i, 1); }
+        for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.vy += 290 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) state.particles.splice(i, 1); }
+        for (let i = state.popups.length - 1; i >= 0; i--) { const pop = state.popups[i]; pop.y += pop.vy * dt; pop.life -= dt * 1.15; if (pop.life <= 0) state.popups.splice(i, 1); }
 
-        // 5) Real Bankruptcy / Loss Check!
-        if (!state.gameOver && state.coins <= 0 && state.backboardCoins.length === 0 && !state.slot.spinning && state.jackpotTime <= 0) {
+        // 5) Real Bankruptcy Check
+        if (!state.gameOver && state.coins <= 0 && state.backboardCoins.length === 0 && !state.slot.spinning && state.feverTime <= 0) {
           state.settleIdleTime += dt;
-          if (state.settleIdleTime >= 1.8) {
+          if (state.settleIdleTime >= 1.6) {
             state.gameOver = true;
             sfx.playThud();
             openModal('lose');
@@ -1216,157 +1193,94 @@
       }
 
       // =========================================================
-      // 7. High-Realism 3D Metallic Token & Arcade Cabinet Renderer
+      // 7. Renderer (3D Cabinet + Glowing Coin Towers + Golden Flash)
       // =========================================================
-      function drawRealisticToken(x, y, rx, ry, thickness, variant, stamp, tilt = 1) {
+      function drawToken(x, y, rx, ry, thickness, variant, stamp, tilt = 1) {
         const isSilver = variant === 'silver';
-        const isHeavy = variant === 'heavy';
-
         ctx.save();
         ctx.translate(x, y);
 
-        // Ambient contact shadow
-        ctx.beginPath();
-        ctx.ellipse(1.5, thickness + 2.4, rx * 1.02, ry * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(1.5, thickness + 2.4, rx * 1.02, ry * 0.95, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.fill();
 
-        // 3D Cylindrical Rim Bottom
-        ctx.beginPath();
-        ctx.ellipse(0, thickness, rx, ry * tilt, 0, 0, Math.PI * 2);
-        ctx.fillStyle = isSilver ? '#3f3f46' : (isHeavy ? '#7f1d1d' : '#78350f');
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, thickness, rx, ry * tilt, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSilver ? '#3f3f46' : '#78350f'; ctx.fill();
 
-        // Rim Side Wall with metallic shading
         const sideGrad = ctx.createLinearGradient(-rx, 0, rx, 0);
-        if (isSilver) {
-          sideGrad.addColorStop(0, '#52525b'); sideGrad.addColorStop(0.3, '#d4d4d8');
-          sideGrad.addColorStop(0.6, '#71717a'); sideGrad.addColorStop(1, '#3f3f46');
-        } else if (isHeavy) {
-          sideGrad.addColorStop(0, '#7f1d1d'); sideGrad.addColorStop(0.35, '#f87171'); sideGrad.addColorStop(1, '#450a0a');
-        } else {
-          sideGrad.addColorStop(0, '#92400e'); sideGrad.addColorStop(0.35, '#fde047'); sideGrad.addColorStop(1, '#78350f');
-        }
+        if (isSilver) { sideGrad.addColorStop(0, '#52525b'); sideGrad.addColorStop(0.32, '#e4e4e7'); sideGrad.addColorStop(1, '#3f3f46'); }
+        else { sideGrad.addColorStop(0, '#92400e'); sideGrad.addColorStop(0.35, '#fde047'); sideGrad.addColorStop(1, '#78350f'); }
         ctx.fillStyle = sideGrad;
         ctx.fillRect(-rx, 0, rx * 2, thickness);
 
-        // Subtle reeding (coin edge ridges)
-        ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-        ctx.lineWidth = 0.8;
-        for (let gx = -rx + 3; gx < rx - 2; gx += 3.5) {
-          ctx.beginPath(); ctx.moveTo(gx, 0.5); ctx.lineTo(gx, thickness + 1); ctx.stroke();
-        }
-
-        // Top Brushed Metallic Face
         const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 1, 0, 0, rx * 1.05);
-        if (isSilver) {
-          grad.addColorStop(0, '#ffffff');
-          grad.addColorStop(0.3, '#e4e4e7');
-          grad.addColorStop(0.72, '#a1a1aa');
-          grad.addColorStop(1, '#52525b');
-        } else if (isHeavy) {
-          grad.addColorStop(0, '#fef08a');
-          grad.addColorStop(0.42, '#ef4444');
-          grad.addColorStop(0.85, '#991b1b');
-          grad.addColorStop(1, '#450a0a');
-        } else {
-          grad.addColorStop(0, '#fef9c3');
-          grad.addColorStop(0.38, '#facc15');
-          grad.addColorStop(0.8, '#b45309');
-          grad.addColorStop(1, '#78350f');
-        }
+        if (isSilver) { grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.32, '#e4e4e7'); grad.addColorStop(0.75, '#a1a1aa'); grad.addColorStop(1, '#52525b'); }
+        else { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.38, '#fde047'); grad.addColorStop(0.8, '#d97706'); grad.addColorStop(1, '#78350f'); }
 
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry * tilt, 0, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry * tilt, 0, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.74, ry * 0.74 * tilt, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = isSilver ? 'rgba(63,63,70,0.42)' : 'rgba(120,53,15,0.45)'; ctx.lineWidth = 1; ctx.stroke();
 
-        // Outer raised bevel highlight
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.94, ry * 0.94 * tilt, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = isSilver ? 'rgba(255,255,255,0.6)' : 'rgba(254,249,195,0.65)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Inner stamped ring
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx * 0.72, ry * 0.72 * tilt, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = isSilver ? 'rgba(63,63,70,0.45)' : 'rgba(120,53,15,0.45)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Non-sensitive arcade token engraving
-        ctx.save();
-        ctx.scale(1, Math.max(0.42, (ry * tilt) / rx));
-        ctx.fillStyle = isSilver ? '#3f3f46' : (isHeavy ? '#fef08a' : '#78350f');
+        ctx.save(); ctx.scale(1, Math.max(0.42, (ry * tilt) / rx));
+        ctx.fillStyle = isSilver ? '#3f3f46' : '#78350f';
         const fs = stamp.length > 2 ? rx * 0.52 : rx * 0.88;
-        ctx.font = `900 ${Math.max(7, fs)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(stamp, 0, 0.8);
-        ctx.restore();
-
+        ctx.font = `900 ${Math.max(7, fs)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(stamp, 0, 0.8); ctx.restore();
         ctx.restore();
       }
 
-      function drawPrize(it, x, y, r) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.beginPath(); ctx.ellipse(2, 6, r * 1.04, r * 0.7, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fill();
-        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 2, 0, 0, r);
-        grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, it.c1); grad.addColorStop(1, it.c2);
-        ctx.beginPath(); ctx.arc(0, -3, r, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = '#fef9c3'; ctx.stroke();
-        ctx.font = `${Math.round(r * 1.15)}px sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(it.label, 0, -2);
-        ctx.restore();
+      function drawTower(x, y, rx, count, wobble) {
+        for (let k = 0; k < count; k++) {
+          const offsetX = Math.sin(k * 1.4) * 1.6 + wobble * (k / count);
+          drawToken(x + offsetX, y - k * 4.5, rx, rx * 0.65, 3.6, k === count - 1 ? 'gold' : 'silver', k === count - 1 ? '塔' : '★', 1);
+        }
+      }
+
+      function drawGoldenEgg(x, y, r, wobble) {
+        ctx.save(); ctx.translate(x + wobble, y - 5);
+        ctx.beginPath(); ctx.ellipse(2, 9, r * 1.05, r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 2, 0, 0, r * 1.1);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fde047'); g.addColorStop(0.8, '#f59e0b'); g.addColorStop(1, '#92400e');
+        ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 1.1, 0, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+        ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = '#fef9c3'; ctx.stroke();
+        ctx.font = `${Math.round(r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('👑', 0, 0); ctx.restore();
       }
 
       function render() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = stageWrap.getBoundingClientRect();
         if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-          canvas.width = Math.floor(rect.width * dpr);
-          canvas.height = Math.floor(rect.height * dpr);
+          canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
         }
-
-        ctx.save();
-        ctx.scale(dpr, dpr);
+        ctx.save(); ctx.scale(dpr, dpr);
         const scale = Math.min(rect.width / W, rect.height / H);
-        const ox = (rect.width - W * scale) / 2;
-        const oy = (rect.height - H * scale) / 2;
-
-        ctx.fillStyle = '#0d0a09';
-        ctx.fillRect(0, 0, rect.width, rect.height);
+        const ox = (rect.width - W * scale) / 2, oy = (rect.height - H * scale) / 2;
+        ctx.fillStyle = '#0d0a09'; ctx.fillRect(0, 0, rect.width, rect.height);
 
         let sx = 0, sy = 0;
-        if (state.screenShake > 0.2) {
-          sx = (Math.random() - 0.5) * state.screenShake;
-          sy = (Math.random() - 0.5) * state.screenShake;
-        }
-        ctx.translate(ox + sx, oy + sy);
-        ctx.scale(scale, scale);
+        if (state.screenShake > 0.2) { sx = (Math.random() - 0.5) * state.screenShake; sy = (Math.random() - 0.5) * state.screenShake; }
+        ctx.translate(ox + sx, oy + sy); ctx.scale(scale, scale);
 
         const backL = W / 2 - DECK_HALF_W_BACK, backR = W / 2 + DECK_HALF_W_BACK, backW = DECK_HALF_W_BACK * 2;
         const frontL = W / 2 - DECK_HALF_W_FRONT, frontR = W / 2 + DECK_HALF_W_FRONT;
 
-        // 1) Cabinet Backboard & Side Inner Walls
+        // Backboard
         const bbGrad = ctx.createLinearGradient(0, 0, 0, DECK_BACK_Y);
-        bbGrad.addColorStop(0, '#3b0909'); bbGrad.addColorStop(0.6, '#6e1616'); bbGrad.addColorStop(1, '#241414');
-        ctx.fillStyle = bbGrad;
-        ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
+        bbGrad.addColorStop(0, state.feverTime > 0 ? '#7f1d1d' : '#3b0909');
+        bbGrad.addColorStop(0.6, state.feverTime > 0 ? '#b91c1c' : '#6e1616');
+        bbGrad.addColorStop(1, '#241414');
+        ctx.fillStyle = bbGrad; ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
 
         ctx.fillStyle = '#1e1312';
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(backL, 0); ctx.lineTo(backL, DECK_BACK_Y); ctx.lineTo(frontL, DECK_FRONT_Y); ctx.lineTo(0, DECK_FRONT_Y); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(backR, 0); ctx.lineTo(backR, DECK_BACK_Y); ctx.lineTo(frontR, DECK_FRONT_Y); ctx.lineTo(W, DECK_FRONT_Y); ctx.closePath(); ctx.fill();
 
-        // 2) Embedded 3-Reel Slot Machine
-        const slotW = 158, slotH = 52, slotX = W / 2 - slotW / 2, slotY = 12;
-        ctx.fillStyle = '#181412'; ctx.strokeStyle = state.jackpotTime > 0 ? '#38bdf8' : '#d97706'; ctx.lineWidth = 2.4;
+        // Embedded 3-Reel Slot Machine
+        const slotW = 158, slotH = 52, slotX = W / 2 - slotW / 2, slotY = 10;
+        ctx.fillStyle = '#181412'; ctx.strokeStyle = state.feverTime > 0 ? '#38bdf8' : '#f59e0b'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.roundRect(slotX, slotY, slotW, slotH, 9); ctx.fill(); ctx.stroke();
-
         for (let r = 0; r < 3; r++) {
           const rx = slotX + 11 + r * 47, ry = slotY + 6;
           ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(rx, ry, 41, 29, 5); ctx.fill();
@@ -1378,194 +1292,142 @@
         ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(state.slot.bannerText, W / 2, slotY + 45);
 
-        // 3) Top Metal Coin Slot Rail & Sliding Dropper
-        ctx.fillStyle = '#27272a'; ctx.fillRect(backL + 6, 72, backW - 12, 8);
-        ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 72, backW - 12, 8);
-
-        ctx.save(); ctx.translate(state.aimX, 77);
-        ctx.fillStyle = '#d4d4d8'; ctx.strokeStyle = '#3f3f46'; ctx.lineWidth = 1.6;
+        // Top Coin Rail & Sliding Dropper
+        ctx.fillStyle = '#27272a'; ctx.fillRect(backL + 6, 70, backW - 12, 8);
+        ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 70, backW - 12, 8);
+        ctx.save(); ctx.translate(state.aimX, 75);
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(11, -7); ctx.lineTo(6, 10); ctx.lineTo(-6, 10); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Coin slit line
-        ctx.fillStyle = '#18181b'; ctx.fillRect(-1.5, -4, 3, 10);
-        ctx.restore();
+        ctx.fill(); ctx.stroke(); ctx.restore();
 
-        // 4) Pegboard Pins
+        // Pegs
         for (const peg of PEGS) {
           ctx.beginPath(); ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
-          ctx.fillStyle = peg.flash > 0 ? '#38bdf8' : '#e4e4e7'; ctx.fill();
+          ctx.fillStyle = peg.flash > 0 ? '#fde047' : '#e4e4e7'; ctx.fill();
           ctx.strokeStyle = '#52525b'; ctx.lineWidth = 1.2; ctx.stroke();
         }
 
-        // 5) Moving SPIN Sensor Gate
+        // Moving SPIN Gate
         ctx.save();
         const bx = state.basketX - state.basketW / 2;
-        ctx.fillStyle = state.jackpotTime > 0 ? '#f43f5e' : '#0284c7';
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8;
+        ctx.fillStyle = state.feverTime > 0 ? '#f43f5e' : '#0284c7';
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(bx, state.basketY - 9, state.basketW, 18, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('🎰 摇奖', state.basketX, state.basketY + 0.5);
-        ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🎰 摇奖', state.basketX, state.basketY + 0.5); ctx.restore();
 
-        for (const c of state.backboardCoins) {
-          drawRealisticToken(c.x, c.y, c.r, c.r * 0.92, 2.4, c.variant, c.stamp, 1);
-        }
+        for (const c of state.backboardCoins) drawToken(c.x, c.y, c.r, c.r * 0.92, 2.4, c.variant, c.stamp, 1);
 
-        // 6) 3D Trapezoidal Lower Main Deck + VISIBLE SIDE EAT-CHUTES ("老板吃币口")!
+        // Main Deck + Side Eat-Chutes
         const pBL = project(-1, 0, 0), pBR = project(1, 0, 0), pFL = project(-1, 1, 0), pFR = project(1, 1, 0);
-
-        // Deep dark side eat-chutes on left & right (visible slots where coins fall!)
         const eStartL = project(-0.88, 0.45, 0), eEndL = project(-0.88, 1, 0);
         const eStartR = project(0.88, 0.45, 0), eEndR = project(0.88, 1, 0);
 
-        // Main steel deck surface (narrower on lower half because of side eat-chutes!)
         const deckGrad = ctx.createLinearGradient(0, DECK_BACK_Y, 0, DECK_FRONT_Y);
         deckGrad.addColorStop(0, '#272322'); deckGrad.addColorStop(0.5, '#3b3330'); deckGrad.addColorStop(1, '#524642');
-        ctx.beginPath();
-        ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(pBR.x, pBR.y);
-        ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pFL.x, pFL.y);
-        ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath();
         ctx.fillStyle = deckGrad; ctx.fill();
 
-        // Draw dark red/black side eat-chute zones clearly labeled "吃币口" so player sees the danger!
-        ctx.fillStyle = 'rgba(10, 6, 6, 0.85)';
-        ctx.beginPath();
-        ctx.moveTo(pBL.x, eStartL.y); ctx.lineTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.lineTo(pFL.x, pFL.y);
-        ctx.closePath(); ctx.fill();
+        // Dark Side Eat-Chutes
+        ctx.fillStyle = 'rgba(10, 5, 5, 0.88)';
+        ctx.beginPath(); ctx.moveTo(pBL.x, eStartL.y); ctx.lineTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(pBR.x, eStartR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.closePath(); ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(pBR.x, eStartR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(eEndR.x, eEndR.y);
-        ctx.closePath(); ctx.fill();
-
-        // Danger hazard stripes along eat-chutes
-        ctx.strokeStyle = state.wallTime > 0 ? '#38bdf8' : 'rgba(239, 68, 68, 0.55)';
-        ctx.lineWidth = state.wallTime > 0 ? 4 : 2;
+        ctx.strokeStyle = state.wallTime > 0 ? '#38bdf8' : 'rgba(239, 68, 68, 0.6)';
+        ctx.lineWidth = state.wallTime > 0 ? 4.5 : 2;
         ctx.beginPath(); ctx.moveTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.stroke();
 
-        // Labels inside eat-chutes
-        ctx.fillStyle = 'rgba(248, 113, 113, 0.55)';
-        ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.55)'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center';
         const lMid = project(-0.96, 0.76, 0), rMid = project(0.96, 0.76, 0);
         ctx.fillText('吃', lMid.x, lMid.y - 10); ctx.fillText('币', lMid.x, lMid.y + 2); ctx.fillText('口', lMid.x, lMid.y + 14);
         ctx.fillText('吃', rMid.x, rMid.y - 10); ctx.fillText('币', rMid.x, rMid.y + 2); ctx.fillText('口', rMid.x, rMid.y + 14);
 
-        // Subtle brushed-steel perspective lines on main deck
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'; ctx.lineWidth = 1.2;
-        [-0.45, 0, 0.45].forEach(u => {
-          const a = project(u, 0, 0), b = project(u, 1, 0);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        });
-
-        // Thick 3D Front Steel Cliff Lip
+        // Front Steel Cliff Lip
         const lipGrad = ctx.createLinearGradient(0, DECK_FRONT_Y, 0, DECK_FRONT_Y + 18);
-        lipGrad.addColorStop(0, '#e4e4e7'); lipGrad.addColorStop(0.35, '#a1a1aa'); lipGrad.addColorStop(1, '#27272a');
+        lipGrad.addColorStop(0, '#fde047'); lipGrad.addColorStop(0.4, '#b45309'); lipGrad.addColorStop(1, '#27272a');
         ctx.fillStyle = lipGrad;
-        ctx.beginPath();
-        ctx.moveTo(eEndL.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x, DECK_FRONT_Y);
-        ctx.lineTo(eEndR.x + 2, DECK_FRONT_Y + 16); ctx.lineTo(eEndL.x - 2, DECK_FRONT_Y + 16);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(eEndL.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x + 2, DECK_FRONT_Y + 16); ctx.lineTo(eEndL.x - 2, DECK_FRONT_Y + 16); ctx.closePath(); ctx.fill();
 
-        // 7) 3D Sliding Upper Pusher Box (Thick Brushed Steel + Brass Front Push-Bar)
+        // 3D Sliding Pusher Box
         const sBL = project(-0.94, 0, SHELF_Z), sBR = project(0.94, 0, SHELF_Z);
         const sFL = project(-0.94, state.pusherV, SHELF_Z), sFR = project(0.94, state.pusherV, SHELF_Z);
         const sFL_bot = project(-0.94, state.pusherV, 0), sFR_bot = project(0.94, state.pusherV, 0);
 
-        // Real drop shadow under pusher front face
         ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-        ctx.beginPath();
-        ctx.moveTo(sFL_bot.x, sFL_bot.y); ctx.lineTo(sFR_bot.x, sFR_bot.y);
-        ctx.lineTo(sFR_bot.x + 2, sFR_bot.y + 13); ctx.lineTo(sFL_bot.x - 2, sFL_bot.y + 13);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(sFL_bot.x, sFL_bot.y); ctx.lineTo(sFR_bot.x, sFR_bot.y); ctx.lineTo(sFR_bot.x + 2, sFR_bot.y + 13); ctx.lineTo(sFL_bot.x - 2, sFL_bot.y + 13); ctx.closePath(); ctx.fill();
 
-        // Upper metallic shelf top face
         const topShelf = ctx.createLinearGradient(0, sBL.y, 0, sFL.y);
         topShelf.addColorStop(0, '#52525b'); topShelf.addColorStop(0.6, '#a1a1aa'); topShelf.addColorStop(1, '#e4e4e7');
         ctx.fillStyle = topShelf;
         ctx.beginPath(); ctx.moveTo(sBL.x, sBL.y); ctx.lineTo(sBR.x, sBR.y); ctx.lineTo(sFR.x, sFR.y); ctx.lineTo(sFL.x, sFL.y); ctx.closePath(); ctx.fill();
 
-        // Vertical front push-wall
         const pushFace = ctx.createLinearGradient(0, sFL.y, 0, sFL_bot.y);
         pushFace.addColorStop(0, '#fde047'); pushFace.addColorStop(0.55, '#d97706'); pushFace.addColorStop(1, '#78350f');
         ctx.fillStyle = pushFace;
         ctx.beginPath(); ctx.moveTo(sFL.x, sFL.y); ctx.lineTo(sFR.x, sFR.y); ctx.lineTo(sFR_bot.x, sFR_bot.y); ctx.lineTo(sFL_bot.x, sFL_bot.y); ctx.closePath(); ctx.fill();
 
-        // Vertical ribs on pusher wall
-        ctx.strokeStyle = 'rgba(69, 26, 3, 0.4)'; ctx.lineWidth = 1.8;
-        for (let u = -0.8; u <= 0.8; u += 0.2) {
-          const tp = project(u, state.pusherV, SHELF_Z), bp = project(u, state.pusherV, 0);
-          ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
-        }
-
-        // 8) Draw Coins & Prizes sorted back-to-front & bottom-to-top (real 3D stacking!)
+        // Draw Table Coins, Towers & Golden Egg
         const sorted = [...state.tableItems].sort((a, b) => (a.v - b.v) || (a.z - b.z));
         for (const it of sorted) {
           const p = project(it.u, it.v, it.z);
           const rx = it.r * p.halfW;
-          const isPrize = it.kind !== 'silver' && it.kind !== 'gold' && it.kind !== 'heavy';
-          if (isPrize) {
-            drawPrize(it, p.x, p.y, rx * 0.95);
-          } else {
+          if (it.kind === 'tower') drawTower(p.x, p.y, rx * 0.92, it.stackCount, it.wobble);
+          else if (it.kind === 'egg') drawGoldenEgg(p.x, p.y, rx * 0.92, it.wobble);
+          else {
             const overhang = it.tier === 0 ? Math.max(0, (it.v - 0.92) / 0.1) : 0;
-            const tilt = Math.max(0.72, 1 - overhang * 0.26);
-            const thick = it.kind === 'heavy' ? 5.2 : 3.2;
-            drawRealisticToken(p.x, p.y, rx, rx * 0.65, thick, it.kind, it.stamp, tilt);
+            drawToken(p.x + it.wobble, p.y, rx, rx * 0.65, 3.2, it.kind, it.stamp, Math.max(0.72, 1 - overhang * 0.25));
           }
         }
 
-        // 9) Bottom Metal Coin Return Hopper
+        // Bottom Return Hopper
         const chuteGrad = ctx.createLinearGradient(0, DECK_FRONT_Y + 16, 0, H);
         chuteGrad.addColorStop(0, '#090706'); chuteGrad.addColorStop(0.55, '#1c1917'); chuteGrad.addColorStop(1, '#3f3f46');
-        ctx.fillStyle = chuteGrad;
-        ctx.fillRect(0, DECK_FRONT_Y + 16, W, H - (DECK_FRONT_Y + 16));
+        ctx.fillStyle = chuteGrad; ctx.fillRect(0, DECK_FRONT_Y + 16, W, H - (DECK_FRONT_Y + 16));
 
         ctx.fillStyle = '#27272a'; ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(28, TRAY_BOTTOM_Y - 34, W - 56, 38, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(26, TRAY_BOTTOM_Y - 34, W - 52, 38, 10); ctx.fill(); ctx.stroke();
 
         for (const tp of state.trayPile) {
           ctx.globalAlpha = Math.min(1, tp.life);
-          if (tp.label) { ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tp.label, tp.x, tp.y); }
-          else drawRealisticToken(tp.x, tp.y, 9.5, 6, 2.4, tp.kind, '★', 1);
+          if (tp.kind === 'egg') { ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', tp.x, tp.y); }
+          else drawToken(tp.x, tp.y, 9.5, 6, 2.4, tp.kind === 'gold' ? 'gold' : 'silver', '★', 1);
         }
         ctx.globalAlpha = 1;
 
         ctx.fillStyle = 'rgba(253, 224, 71, 0.35)'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('出币槽 · 推落这里归你所有', W / 2, TRAY_BOTTOM_Y - 3);
+        ctx.fillText('出币槽 · 哗啦啦掉这里全是你的！', W / 2, TRAY_BOTTOM_Y - 3);
 
         for (const f of state.chuteItems) {
-          const isPrize = f.kind !== 'silver' && f.kind !== 'gold' && f.kind !== 'heavy';
-          if (isPrize) drawPrize(f, f.sx, f.sy, 14);
-          else {
-            const rx = f.kind === 'heavy' ? 16 : 12.5;
-            drawRealisticToken(f.sx, f.sy, rx, rx * 0.72, 3, f.kind, f.stamp, Math.max(0.28, Math.abs(Math.cos(f.spin))));
-          }
+          if (f.kind === 'egg') drawGoldenEgg(f.sx, f.sy, 14, 0);
+          else drawToken(f.sx, f.sy, 12.5, 9, 3, f.kind === 'gold' ? 'gold' : 'silver', f.stamp || '★', Math.max(0.28, Math.abs(Math.cos(f.spin))));
         }
 
-        // Front Glass Cabinet Reflection Streak
-        ctx.save(); ctx.globalAlpha = 0.055; ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(78, 0); ctx.lineTo(22, 230); ctx.lineTo(0, 230); ctx.closePath(); ctx.fill();
-        ctx.restore();
-
-        for (const p of state.particles) {
-          ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        // Golden Screen-Edge Flash on Big Cascades / Fever!
+        if (state.flashAlpha > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${state.flashAlpha})`;
+          ctx.lineWidth = 18;
+          ctx.strokeRect(0, 0, W, H);
+          ctx.restore();
         }
+
+        for (const p of state.particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalAlpha = 1;
 
         for (const pop of state.popups) {
           ctx.save(); ctx.globalAlpha = Math.max(0, pop.life);
-          ctx.font = '900 13.5px sans-serif'; ctx.textAlign = 'center';
-          ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(0,0,0,0.88)';
+          ctx.font = `900 ${pop.big ? 17 : 14}px sans-serif`; ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,0.9)';
           ctx.strokeText(pop.text, pop.x, pop.y);
-          ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
-          ctx.restore();
+          ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y); ctx.restore();
         }
 
         ctx.restore();
       }
 
       // =========================================================
-      // 8. HUD, Controls & Real Win/Loss Modal
+      // 8. Controls & Modals
       // =========================================================
       function updateHUD() {
         valCoins.textContent = state.coins;
@@ -1573,26 +1435,14 @@
         valLost.textContent = state.eaten;
 
         btnDrop.disabled = state.gameOver || state.coins < 1;
-        btnHeavy.disabled = state.gameOver || state.coins < 3;
+        btnBurst.disabled = state.gameOver || state.coins < 5;
 
-        if (state.shakesLeft <= 0) {
-          btnShake.disabled = true;
-          shakeSub.textContent = '保安盯着呢';
-        } else if (state.shakeCD > 0) {
-          btnShake.disabled = true;
-          shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCD)}s`;
-        } else {
-          btnShake.disabled = state.gameOver;
-          shakeSub.textContent = `剩 ${state.shakesLeft} 次`;
-        }
+        if (state.shakesLeft <= 0) { btnShake.disabled = true; shakeSub.textContent = '保安盯着呢'; }
+        else if (state.shakeCD > 0) { btnShake.disabled = true; shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCD)}s`; }
+        else { btnShake.disabled = state.gameOver; shakeSub.textContent = `剩 ${state.shakesLeft} 次`; }
 
-        if (state.wallTime > 0) {
-          btnWall.disabled = true;
-          wallSub.textContent = `护栏 ${Math.ceil(state.wallTime)}s`;
-        } else {
-          btnWall.disabled = state.gameOver || state.coins < 3;
-          wallSub.textContent = '花 3 币防漏';
-        }
+        if (state.wallTime > 0) { btnWall.disabled = true; wallSub.textContent = `护栏 ${Math.ceil(state.wallTime)}s`; }
+        else { btnWall.disabled = state.gameOver || state.coins < 3; wallSub.textContent = '3币防吃币'; }
       }
 
       function openModal(mode = 'stats') {
@@ -1604,28 +1454,27 @@
         const netEl = document.getElementById('rNet');
         netEl.textContent = `${net >= 0 ? '+' : ''}${net} 枚`;
         netEl.style.color = net >= 0 ? '#15803d' : '#dc2626';
-        document.getElementById('rSlots').textContent = `${state.slotsWon} 次`;
         document.getElementById('rCombo').textContent = `${state.maxCombo} 连`;
+        document.getElementById('rSlots').textContent = `${state.slotsWon} 次`;
 
         let rank = '🕹️ 电玩城玩家';
-        let note = '诀窍：等推板缩回时投中间，别往两侧吃币口浪费币！';
+        let note = '诀窍：先开 3 币护栏再按「🔥 5连发」，把前排金币塔一波推塌最爽！';
         mTitle.classList.remove('win');
 
         if (mode === 'lose') {
           mTitle.textContent = '💸 输光了！彻底破产';
-          rank = '😭 老板最爱大客户';
-          note = `你的 ${START_COINS} 枚游戏币全部阵亡，其中 ${state.eaten} 枚被两侧吃币口吞掉了！老板笑着问：要不要再来一局翻本？`;
+          rank = '😭 老板最爱VIP';
+          note = `30 枚游戏币全部阵亡，其中 ${state.eaten} 枚被两侧吃币口吞掉了！敢不敢再来一局把老板推哭？`;
           btnClose.style.display = 'none';
         } else if (mode === 'win') {
-          mTitle.textContent = '🏆 赢麻了！突破 60 币！';
+          mTitle.textContent = `🏆 赢麻了！冲破 ${WIN_GOAL} 币！`;
           mTitle.classList.add('win');
-          rank = '👑 电玩城推币战神';
-          note = '老板脸色铁青地站在你身后：小伙子，今天这台机子快被你推空了！';
+          rank = '👑 推币机雪崩战神';
+          note = `最高打出 ${state.maxCombo} 连雪崩！老板已经在后台偷偷拔电源了！`;
           btnClose.style.display = '';
         } else {
           mTitle.textContent = '推币机当前战报';
-          if (net > 10) { rank = '🪙 盈利小能手'; note = '手气正旺！继续瞄准移动摇奖口冲 60 币目标！'; }
-          else if (net < -8) { rank = '🙏 慈善送财童子'; note = '两侧吃币口太狠了，记得花 3 币升护栏再猛推！'; }
+          if (state.maxCombo >= 8) { rank = '⚡ 币瀑制造机'; note = `单波 ${state.maxCombo} 连落！继续冲 ${WIN_GOAL} 币目标！`; }
           btnClose.style.display = '';
         }
 
@@ -1635,28 +1484,13 @@
       }
 
       function resetGame() {
-        state.coins = START_COINS;
-        state.dropped = 0;
-        state.won = 0;
-        state.eaten = 0;
-        state.prizes = 0;
-        state.slotsWon = 0;
-        state.shakesLeft = 2;
-        state.shakesUsed = 0;
-        state.combo = 0;
-        state.maxCombo = 0;
-        state.gameOver = false;
-        state.wonGoalReached = false;
-        state.settleIdleTime = 0;
-        state.jackpotTime = 0;
-        state.wallTime = 0;
-        state.shakeCD = 0;
-        state.slot.spinning = false;
-        state.slot.bannerText = '投币进摇奖口 · 三连赢币雨';
-        seedBoard();
-        updateHUD();
-        receiptModal.classList.remove('open');
-        showToast('新开一局！25 枚游戏币，目标推到 60 枚！');
+        state.coins = START_COINS; state.dropped = 0; state.won = 0; state.eaten = 0;
+        state.slotsWon = 0; state.shakesLeft = 2; state.combo = 0; state.maxCombo = 0;
+        state.gameOver = false; state.wonGoalReached = false; state.settleIdleTime = 0;
+        state.feverTime = 0; state.wallTime = 0; state.shakeCD = 0; state.flashAlpha = 0;
+        state.slot.spinning = false; state.slot.bannerText = '投币进摇奖口 · 777狂暴币雨';
+        seedBoard(); updateHUD(); receiptModal.classList.remove('open');
+        showToast('满血新机！30 币挑战推到 80 币！');
       }
 
       function clientToStageX(clientX) {
@@ -1665,54 +1499,67 @@
         return (clientX - rect.left - (rect.width - W * scale) / 2) / scale;
       }
 
+      // Hold-to-rapid-fire on canvas!
+      let holding = false, holdIv = null;
       stageWrap.addEventListener('pointerdown', (e) => {
         if (state.gameOver) return;
+        holding = true;
         state.aimX = Math.max(W / 2 - 90, Math.min(W / 2 + 90, clientToStageX(e.clientX)));
         dropCoin(state.aimX, false, 'silver');
+        clearInterval(holdIv);
+        holdIv = setInterval(() => { if (holding && !state.gameOver) dropCoin(state.aimX, false, 'silver'); }, 145);
       });
-
       stageWrap.addEventListener('pointermove', (e) => {
         state.aimX = Math.max(W / 2 - 90, Math.min(W / 2 + 90, clientToStageX(e.clientX)));
       });
+      const stopHold = () => { holding = false; clearInterval(holdIv); };
+      window.addEventListener('pointerup', stopHold);
+      window.addEventListener('pointercancel', stopHold);
 
-      btnDrop.addEventListener('click', () => {
-        dropCoin(state.aimX + (Math.random() - 0.5) * 18, false, 'silver');
+      // Hold-to-fire on Drop button
+      let btnIv = null;
+      btnDrop.addEventListener('pointerdown', () => {
+        dropCoin(state.aimX + (Math.random() - 0.5) * 20, false, 'silver');
+        clearInterval(btnIv);
+        btnIv = setInterval(() => dropCoin(state.aimX + (Math.random() - 0.5) * 26, false, 'silver'), 140);
+      });
+      const stopBtn = () => clearInterval(btnIv);
+      btnDrop.addEventListener('pointerup', stopBtn);
+      btnDrop.addEventListener('pointerleave', stopBtn);
+      btnDrop.addEventListener('pointercancel', stopBtn);
+
+      // 5x Rapid Burst!
+      btnBurst.addEventListener('click', () => {
+        if (state.gameOver || state.coins < 5) return;
+        const spread = [-48, -24, 0, 24, 48];
+        spread.forEach((dx, idx) => {
+          setTimeout(() => dropCoin(W / 2 + dx, false, 'silver'), idx * 55);
+        });
       });
 
-      btnHeavy.addEventListener('click', () => {
-        dropCoin(state.aimX, false, 'heavy');
-      });
-
+      // Shake machine (2 uses)
       btnShake.addEventListener('click', () => {
         if (state.gameOver || state.shakesLeft <= 0 || state.shakeCD > 0) return;
-        state.shakesLeft -= 1;
-        state.shakesUsed += 1;
-        state.shakeCD = 12;
-        state.screenShake = 14;
-        sfx.playThud();
+        state.shakesLeft -= 1; state.shakeCD = 12; state.screenShake = 16;
+        sfx.playThud(); haptic([30, 20, 40]);
         for (const it of state.tableItems) {
-          it.vv += 0.28 + Math.random() * 0.16;
-          it.vu += (Math.random() - 0.5) * 0.26;
+          it.vv += 0.32 + Math.random() * 0.18;
+          it.vu += (Math.random() - 0.5) * 0.25;
         }
-        showToast(state.shakesLeft === 0 ? '🚨 老板：再拍一下保安请你出去！' : '👋 老板：别拍机子！监控看着呢！');
+        showToast(state.shakesLeft === 0 ? '🚨 老板：再拍机器拉闸赶人了！' : '👋 猛拍机台！全场硬币往前颠！');
         updateHUD();
       });
 
+      // Wall Shield (costs 3 coins)
       btnWall.addEventListener('click', () => {
         if (state.gameOver || state.wallTime > 0 || state.coins < 3) return;
-        state.coins -= 3;
-        state.dropped += 3;
-        state.wallTime = 10;
+        state.coins -= 3; state.dropped += 3; state.wallTime = 10;
         sfx.playJackpot();
-        showToast('🛡️ 花 3 币升起护栏！10 秒封闭两侧吃币口！');
+        showToast('🛡️ 花 3 币封闭吃币口 10 秒！趁现在按 5 连发！');
         updateHUD();
       });
 
-      btnSound.addEventListener('click', () => {
-        sfx.on = !sfx.on;
-        btnSound.textContent = sfx.on ? '🔊 音效' : '🔇 静音';
-      });
-
+      btnSound.addEventListener('click', () => { sfx.on = !sfx.on; btnSound.textContent = sfx.on ? '🔊 音效' : '🔇 静音'; });
       btnReceipt.addEventListener('click', () => openModal('stats'));
       btnClose.addEventListener('click', () => receiptModal.classList.remove('open'));
       btnReset.addEventListener('click', resetGame);
@@ -1723,22 +1570,13 @@
       seedBoard();
       updateHUD();
 
-      let last = performance.now();
-      let bulbTick = 0;
+      let last = performance.now(), bulbTick = 0;
       function frame(now) {
-        const dt = (now - last) / 1000;
-        last = now;
-
-        bulbTick += dt * (state.jackpotTime > 0 ? 14 : 4.2);
+        const dt = (now - last) / 1000; last = now;
+        bulbTick += dt * (state.feverTime > 0 ? 18 : 5);
         const phase = Math.floor(bulbTick) % 2;
-        bulbs.forEach((b, i) => {
-          b.classList.toggle('on', i % 2 === phase);
-          b.classList.toggle('jackpot', state.jackpotTime > 0);
-        });
-
-        update(dt);
-        render();
-        requestAnimationFrame(frame);
+        bulbs.forEach((b, i) => { b.classList.toggle('on', i % 2 === phase); b.classList.toggle('fever', state.feverTime > 0); });
+        update(dt); render(); requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     })();
