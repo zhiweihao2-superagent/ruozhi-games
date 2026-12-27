@@ -1522,7 +1522,7 @@
           ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4; ctx.stroke();
         }
 
-        // 5) Sleek Generated Ruby-Red & Gold Moving Coin-Catcher Trough ("摇奖口")!
+        // 5) Sleek Generated Ruby-Red & Gold Moving Coin-Catcher Trough!
         ctx.save();
         if (ART.spinGate) {
           const gw = 68, gh = Math.round(gw * (70 / 260)); // 68 x 18 sleek horizontal trough!
@@ -1530,10 +1530,6 @@
           ctx.shadowBlur = state.feverTime > 0 ? 14 : 6;
           ctx.drawImage(ART.spinGate, state.basketX - gw / 2, state.basketY - gh / 2, gw, gh);
           ctx.shadowBlur = 0;
-          ctx.fillStyle = '#fef08a';
-          ctx.font = '900 8.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
-          ctx.fillText('摇奖', state.basketX, state.basketY + 3);
         } else {
           const bx = state.basketX - state.basketW / 2;
           ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
