@@ -1193,59 +1193,81 @@
       }
 
       // =========================================================
-      // 7. Renderer (3D Cabinet + Glowing Coin Towers + Golden Flash)
+      // 7. Renderer (Bespoke AI-Generated Arcade Art + 3D Compositing)
       // =========================================================
+      const ART = {};
+      function loadArt(key, src) {
+        if (typeof Image === 'undefined') return;
+        const img = new Image();
+        img.onload = () => { ART[key] = img; };
+        img.src = src;
+      }
+      loadArt('bg', './assets/cabinet-bg.jpg');
+      loadArt('silver', './assets/token-silver.png');
+      loadArt('gold', './assets/token-gold.png');
+      loadArt('egg', './assets/golden-egg.png');
+
       function drawToken(x, y, rx, ry, thickness, variant, stamp, tilt = 1) {
         const isSilver = variant === 'silver';
+        const sprite = isSilver ? ART.silver : ART.gold;
         ctx.save();
         ctx.translate(x, y);
 
-        ctx.beginPath(); ctx.ellipse(1.5, thickness + 2.4, rx * 1.02, ry * 0.95, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'; ctx.fill();
+        // Soft ambient drop shadow
+        ctx.beginPath(); ctx.ellipse(1.5, thickness + 2.6, rx * 1.04, ry * 0.96, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.52)'; ctx.fill();
 
+        // 3D Cylindrical Metal Rim Bottom
         ctx.beginPath(); ctx.ellipse(0, thickness, rx, ry * tilt, 0, 0, Math.PI * 2);
         ctx.fillStyle = isSilver ? '#3f3f46' : '#78350f'; ctx.fill();
 
+        // Rim Side Wall with brushed metallic shading
         const sideGrad = ctx.createLinearGradient(-rx, 0, rx, 0);
-        if (isSilver) { sideGrad.addColorStop(0, '#52525b'); sideGrad.addColorStop(0.32, '#e4e4e7'); sideGrad.addColorStop(1, '#3f3f46'); }
-        else { sideGrad.addColorStop(0, '#92400e'); sideGrad.addColorStop(0.35, '#fde047'); sideGrad.addColorStop(1, '#78350f'); }
+        if (isSilver) { sideGrad.addColorStop(0, '#52525b'); sideGrad.addColorStop(0.32, '#e4e4e7'); sideGrad.addColorStop(0.7, '#71717a'); sideGrad.addColorStop(1, '#3f3f46'); }
+        else { sideGrad.addColorStop(0, '#92400e'); sideGrad.addColorStop(0.35, '#fde047'); sideGrad.addColorStop(0.7, '#b45309'); sideGrad.addColorStop(1, '#78350f'); }
         ctx.fillStyle = sideGrad;
         ctx.fillRect(-rx, 0, rx * 2, thickness);
 
-        const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 1, 0, 0, rx * 1.05);
-        if (isSilver) { grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.32, '#e4e4e7'); grad.addColorStop(0.75, '#a1a1aa'); grad.addColorStop(1, '#52525b'); }
-        else { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.38, '#fde047'); grad.addColorStop(0.8, '#d97706'); grad.addColorStop(1, '#78350f'); }
-
-        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry * tilt, 0, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
-        ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.74, ry * 0.74 * tilt, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = isSilver ? 'rgba(63,63,70,0.42)' : 'rgba(120,53,15,0.45)'; ctx.lineWidth = 1; ctx.stroke();
-
-        ctx.save(); ctx.scale(1, Math.max(0.42, (ry * tilt) / rx));
-        ctx.fillStyle = isSilver ? '#3f3f46' : '#78350f';
-        const fs = stamp.length > 2 ? rx * 0.52 : rx * 0.88;
-        ctx.font = `900 ${Math.max(7, fs)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(stamp, 0, 0.8); ctx.restore();
+        // Top Face: Photorealistic generated metallic token sprite (with procedural fallback)
+        if (sprite) {
+          ctx.drawImage(sprite, -rx, -ry * tilt, rx * 2, ry * 2 * tilt);
+        } else {
+          const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 1, 0, 0, rx * 1.05);
+          if (isSilver) { grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.32, '#e4e4e7'); grad.addColorStop(0.75, '#a1a1aa'); grad.addColorStop(1, '#52525b'); }
+          else { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.38, '#fde047'); grad.addColorStop(0.8, '#d97706'); grad.addColorStop(1, '#78350f'); }
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry * tilt, 0, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+        }
         ctx.restore();
       }
 
       function drawTower(x, y, rx, count, wobble) {
         for (let k = 0; k < count; k++) {
           const offsetX = Math.sin(k * 1.4) * 1.6 + wobble * (k / count);
-          drawToken(x + offsetX, y - k * 4.5, rx, rx * 0.65, 3.6, k === count - 1 ? 'gold' : 'silver', k === count - 1 ? '塔' : '★', 1);
+          drawToken(x + offsetX, y - k * 4.8, rx, rx * 0.65, 3.8, k === count - 1 ? 'gold' : 'silver', k === count - 1 ? '塔' : '★', 1);
         }
       }
 
       function drawGoldenEgg(x, y, r, wobble) {
-        ctx.save(); ctx.translate(x + wobble, y - 5);
-        ctx.beginPath(); ctx.ellipse(2, 9, r * 1.05, r * 0.65, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
-        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 2, 0, 0, r * 1.1);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fde047'); g.addColorStop(0.8, '#f59e0b'); g.addColorStop(1, '#92400e');
-        ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 1.1, 0, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-        ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = '#fef9c3'; ctx.stroke();
-        ctx.font = `${Math.round(r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('👑', 0, 0); ctx.restore();
+        ctx.save(); ctx.translate(x + wobble, y - 6);
+        ctx.beginPath(); ctx.ellipse(2, 10, r * 1.05, r * 0.62, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fill();
+
+        if (ART.egg) {
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 14;
+          const sz = r * 2.55;
+          ctx.drawImage(ART.egg, -sz / 2, -sz * 0.58, sz, sz);
+          ctx.shadowBlur = 0;
+        } else {
+          const g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 2, 0, 0, r * 1.1);
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fde047'); g.addColorStop(0.8, '#f59e0b'); g.addColorStop(1, '#92400e');
+          ctx.shadowColor = '#fde047'; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 1.1, 0, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+          ctx.shadowBlur = 0; ctx.lineWidth = 2; ctx.strokeStyle = '#fef9c3'; ctx.stroke();
+          ctx.font = `${Math.round(r * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('👑', 0, 0);
+        }
+        ctx.restore();
       }
 
       function render() {
@@ -1266,21 +1288,28 @@
         const backL = W / 2 - DECK_HALF_W_BACK, backR = W / 2 + DECK_HALF_W_BACK, backW = DECK_HALF_W_BACK * 2;
         const frontL = W / 2 - DECK_HALF_W_FRONT, frontR = W / 2 + DECK_HALF_W_FRONT;
 
-        // Backboard
-        const bbGrad = ctx.createLinearGradient(0, 0, 0, DECK_BACK_Y);
-        bbGrad.addColorStop(0, state.feverTime > 0 ? '#7f1d1d' : '#3b0909');
-        bbGrad.addColorStop(0.6, state.feverTime > 0 ? '#b91c1c' : '#6e1616');
-        bbGrad.addColorStop(1, '#241414');
-        ctx.fillStyle = bbGrad; ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
+        // 1) Full-bleed Generated Nostalgic Arcade Cabinet Artwork!
+        if (ART.bg) {
+          ctx.drawImage(ART.bg, 0, 0, W, H);
+          if (state.feverTime > 0) {
+            ctx.fillStyle = `rgba(250, 204, 21, ${0.12 + Math.sin(performance.now() * 0.02) * 0.06})`;
+            ctx.fillRect(0, 0, W, DECK_FRONT_Y);
+          }
+        } else {
+          const bbGrad = ctx.createLinearGradient(0, 0, 0, DECK_BACK_Y);
+          bbGrad.addColorStop(0, '#3b0909'); bbGrad.addColorStop(0.6, '#6e1616'); bbGrad.addColorStop(1, '#241414');
+          ctx.fillStyle = bbGrad; ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
+        }
 
-        ctx.fillStyle = '#1e1312';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(backL, 0); ctx.lineTo(backL, DECK_BACK_Y); ctx.lineTo(frontL, DECK_FRONT_Y); ctx.lineTo(0, DECK_FRONT_Y); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(backR, 0); ctx.lineTo(backR, DECK_BACK_Y); ctx.lineTo(frontR, DECK_FRONT_Y); ctx.lineTo(W, DECK_FRONT_Y); ctx.closePath(); ctx.fill();
-
-        // Embedded 3-Reel Slot Machine
-        const slotW = 158, slotH = 52, slotX = W / 2 - slotW / 2, slotY = 10;
-        ctx.fillStyle = '#181412'; ctx.strokeStyle = state.feverTime > 0 ? '#38bdf8' : '#f59e0b'; ctx.lineWidth = 2.4;
+        // 2) Embedded 3-Reel Slot Machine (Antique Brass Frame over the illustrated backboard)
+        const slotW = 158, slotH = 52, slotX = W / 2 - slotW / 2, slotY = 12;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10;
+        ctx.fillStyle = 'rgba(24, 16, 12, 0.92)';
+        ctx.strokeStyle = state.feverTime > 0 ? '#38bdf8' : '#f59e0b';
+        ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.roundRect(slotX, slotY, slotW, slotH, 9); ctx.fill(); ctx.stroke();
+        ctx.restore();
         for (let r = 0; r < 3; r++) {
           const rx = slotX + 11 + r * 47, ry = slotY + 6;
           ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(rx, ry, 41, 29, 5); ctx.fill();
@@ -1288,119 +1317,123 @@
           ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(state.slot.reels[r], rx + 20.5, ry + 15.5);
         }
-        ctx.fillStyle = state.slot.bannerFlash > 0 ? '#fde047' : '#d6d3d1';
+        ctx.fillStyle = state.slot.bannerFlash > 0 ? '#fde047' : '#fef3c7';
         ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(state.slot.bannerText, W / 2, slotY + 45);
 
-        // Top Coin Rail & Sliding Dropper
-        ctx.fillStyle = '#27272a'; ctx.fillRect(backL + 6, 70, backW - 12, 8);
-        ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 70, backW - 12, 8);
-        ctx.save(); ctx.translate(state.aimX, 75);
+        // 3) Top Coin Rail & Brass Sliding Dropper
+        ctx.fillStyle = 'rgba(24, 20, 18, 0.85)'; ctx.fillRect(backL + 6, 72, backW - 12, 8);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 72, backW - 12, 8);
+        ctx.save(); ctx.translate(state.aimX, 77);
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(11, -7); ctx.lineTo(6, 10); ctx.lineTo(-6, 10); ctx.closePath();
         ctx.fill(); ctx.stroke(); ctx.restore();
 
-        // Pegs
+        // 4) Chrome Pegboard Pins with glow
         for (const peg of PEGS) {
           ctx.beginPath(); ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
-          ctx.fillStyle = peg.flash > 0 ? '#fde047' : '#e4e4e7'; ctx.fill();
-          ctx.strokeStyle = '#52525b'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = peg.flash > 0 ? '#fde047' : '#f4f4f5'; ctx.fill();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4; ctx.stroke();
         }
 
-        // Moving SPIN Gate
+        // 5) Moving SPIN Gate
         ctx.save();
         const bx = state.basketX - state.basketW / 2;
-        ctx.fillStyle = state.feverTime > 0 ? '#f43f5e' : '#0284c7';
+        ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
+        ctx.fillStyle = state.feverTime > 0 ? '#e11d48' : '#0284c7';
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(bx, state.basketY - 9, state.basketW, 18, 6); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
         ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('🎰 摇奖', state.basketX, state.basketY + 0.5); ctx.restore();
 
         for (const c of state.backboardCoins) drawToken(c.x, c.y, c.r, c.r * 0.92, 2.4, c.variant, c.stamp, 1);
 
-        // Main Deck + Side Eat-Chutes
+        // 6) Translucent Brushed-Steel Main Playfield (lets the generated brass/velvet cabinet frame shine!)
         const pBL = project(-1, 0, 0), pBR = project(1, 0, 0), pFL = project(-1, 1, 0), pFR = project(1, 1, 0);
         const eStartL = project(-0.88, 0.45, 0), eEndL = project(-0.88, 1, 0);
         const eStartR = project(0.88, 0.45, 0), eEndR = project(0.88, 1, 0);
 
         const deckGrad = ctx.createLinearGradient(0, DECK_BACK_Y, 0, DECK_FRONT_Y);
-        deckGrad.addColorStop(0, '#272322'); deckGrad.addColorStop(0.5, '#3b3330'); deckGrad.addColorStop(1, '#524642');
+        deckGrad.addColorStop(0, 'rgba(26, 22, 20, 0.72)');
+        deckGrad.addColorStop(0.5, 'rgba(42, 34, 30, 0.68)');
+        deckGrad.addColorStop(1, 'rgba(58, 46, 40, 0.76)');
         ctx.beginPath(); ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath();
         ctx.fillStyle = deckGrad; ctx.fill();
 
-        // Dark Side Eat-Chutes
-        ctx.fillStyle = 'rgba(10, 5, 5, 0.88)';
+        // Dark Side Eat-Chutes ("吃币口")
+        ctx.fillStyle = 'rgba(8, 4, 4, 0.88)';
         ctx.beginPath(); ctx.moveTo(pBL.x, eStartL.y); ctx.lineTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(pBR.x, eStartR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = state.wallTime > 0 ? '#38bdf8' : 'rgba(239, 68, 68, 0.6)';
+        ctx.strokeStyle = state.wallTime > 0 ? '#38bdf8' : 'rgba(239, 68, 68, 0.68)';
         ctx.lineWidth = state.wallTime > 0 ? 4.5 : 2;
         ctx.beginPath(); ctx.moveTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.stroke();
 
-        ctx.fillStyle = 'rgba(248, 113, 113, 0.55)'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.68)'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center';
         const lMid = project(-0.96, 0.76, 0), rMid = project(0.96, 0.76, 0);
         ctx.fillText('吃', lMid.x, lMid.y - 10); ctx.fillText('币', lMid.x, lMid.y + 2); ctx.fillText('口', lMid.x, lMid.y + 14);
         ctx.fillText('吃', rMid.x, rMid.y - 10); ctx.fillText('币', rMid.x, rMid.y + 2); ctx.fillText('口', rMid.x, rMid.y + 14);
 
-        // Front Steel Cliff Lip
+        // Front Brass Cliff Lip
         const lipGrad = ctx.createLinearGradient(0, DECK_FRONT_Y, 0, DECK_FRONT_Y + 18);
-        lipGrad.addColorStop(0, '#fde047'); lipGrad.addColorStop(0.4, '#b45309'); lipGrad.addColorStop(1, '#27272a');
+        lipGrad.addColorStop(0, '#fde047'); lipGrad.addColorStop(0.45, '#b45309'); lipGrad.addColorStop(1, '#27272a');
         ctx.fillStyle = lipGrad;
-        ctx.beginPath(); ctx.moveTo(eEndL.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x + 2, DECK_FRONT_Y + 16); ctx.lineTo(eEndL.x - 2, DECK_FRONT_Y + 16); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(eEndL.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x, DECK_FRONT_Y); ctx.lineTo(eEndR.x + 2, DECK_FRONT_Y + 15); ctx.lineTo(eEndL.x - 2, DECK_FRONT_Y + 15); ctx.closePath(); ctx.fill();
 
-        // 3D Sliding Pusher Box
+        // 7) 3D Sliding Brushed-Steel Pusher Box
         const sBL = project(-0.94, 0, SHELF_Z), sBR = project(0.94, 0, SHELF_Z);
         const sFL = project(-0.94, state.pusherV, SHELF_Z), sFR = project(0.94, state.pusherV, SHELF_Z);
         const sFL_bot = project(-0.94, state.pusherV, 0), sFR_bot = project(0.94, state.pusherV, 0);
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.beginPath(); ctx.moveTo(sFL_bot.x, sFL_bot.y); ctx.lineTo(sFR_bot.x, sFR_bot.y); ctx.lineTo(sFR_bot.x + 2, sFR_bot.y + 13); ctx.lineTo(sFL_bot.x - 2, sFL_bot.y + 13); ctx.closePath(); ctx.fill();
 
         const topShelf = ctx.createLinearGradient(0, sBL.y, 0, sFL.y);
-        topShelf.addColorStop(0, '#52525b'); topShelf.addColorStop(0.6, '#a1a1aa'); topShelf.addColorStop(1, '#e4e4e7');
+        topShelf.addColorStop(0, '#3f3f46'); topShelf.addColorStop(0.55, '#a1a1aa'); topShelf.addColorStop(0.9, '#e4e4e7'); topShelf.addColorStop(1, '#a1a1aa');
         ctx.fillStyle = topShelf;
         ctx.beginPath(); ctx.moveTo(sBL.x, sBL.y); ctx.lineTo(sBR.x, sBR.y); ctx.lineTo(sFR.x, sFR.y); ctx.lineTo(sFL.x, sFL.y); ctx.closePath(); ctx.fill();
 
         const pushFace = ctx.createLinearGradient(0, sFL.y, 0, sFL_bot.y);
-        pushFace.addColorStop(0, '#fde047'); pushFace.addColorStop(0.55, '#d97706'); pushFace.addColorStop(1, '#78350f');
+        pushFace.addColorStop(0, '#fef08a'); pushFace.addColorStop(0.45, '#d97706'); pushFace.addColorStop(1, '#78350f');
         ctx.fillStyle = pushFace;
         ctx.beginPath(); ctx.moveTo(sFL.x, sFL.y); ctx.lineTo(sFR.x, sFR.y); ctx.lineTo(sFR_bot.x, sFR_bot.y); ctx.lineTo(sFL_bot.x, sFL_bot.y); ctx.closePath(); ctx.fill();
 
-        // Draw Table Coins, Towers & Golden Egg
+        // 8) Draw Photorealistic Coins, Coin Towers & Golden Fever Egg
         const sorted = [...state.tableItems].sort((a, b) => (a.v - b.v) || (a.z - b.z));
         for (const it of sorted) {
           const p = project(it.u, it.v, it.z);
           const rx = it.r * p.halfW;
-          if (it.kind === 'tower') drawTower(p.x, p.y, rx * 0.92, it.stackCount, it.wobble);
-          else if (it.kind === 'egg') drawGoldenEgg(p.x, p.y, rx * 0.92, it.wobble);
+          if (it.kind === 'tower') drawTower(p.x, p.y, rx * 0.94, it.stackCount, it.wobble);
+          else if (it.kind === 'egg') drawGoldenEgg(p.x, p.y, rx * 0.94, it.wobble);
           else {
             const overhang = it.tier === 0 ? Math.max(0, (it.v - 0.92) / 0.1) : 0;
-            drawToken(p.x + it.wobble, p.y, rx, rx * 0.65, 3.2, it.kind, it.stamp, Math.max(0.72, 1 - overhang * 0.25));
+            drawToken(p.x + it.wobble, p.y, rx, rx * 0.65, 3.3, it.kind, it.stamp, Math.max(0.72, 1 - overhang * 0.25));
           }
         }
 
-        // Bottom Return Hopper
-        const chuteGrad = ctx.createLinearGradient(0, DECK_FRONT_Y + 16, 0, H);
-        chuteGrad.addColorStop(0, '#090706'); chuteGrad.addColorStop(0.55, '#1c1917'); chuteGrad.addColorStop(1, '#3f3f46');
-        ctx.fillStyle = chuteGrad; ctx.fillRect(0, DECK_FRONT_Y + 16, W, H - (DECK_FRONT_Y + 16));
+        // 9) Bottom Return Hopper (integrated with cabinet bottom brass bar)
+        const chuteGrad = ctx.createLinearGradient(0, DECK_FRONT_Y + 15, 0, H);
+        chuteGrad.addColorStop(0, 'rgba(9, 6, 5, 0.92)'); chuteGrad.addColorStop(0.6, 'rgba(26, 20, 18, 0.94)'); chuteGrad.addColorStop(1, 'rgba(48, 38, 34, 0.96)');
+        ctx.fillStyle = chuteGrad; ctx.fillRect(0, DECK_FRONT_Y + 15, W, H - (DECK_FRONT_Y + 15));
 
-        ctx.fillStyle = '#27272a'; ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 2;
+        ctx.fillStyle = '#201c1a'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(26, TRAY_BOTTOM_Y - 34, W - 52, 38, 10); ctx.fill(); ctx.stroke();
 
         for (const tp of state.trayPile) {
           ctx.globalAlpha = Math.min(1, tp.life);
-          if (tp.kind === 'egg') { ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', tp.x, tp.y); }
-          else drawToken(tp.x, tp.y, 9.5, 6, 2.4, tp.kind === 'gold' ? 'gold' : 'silver', '★', 1);
+          if (tp.kind === 'egg') drawGoldenEgg(tp.x, tp.y + 4, 11, 0);
+          else drawToken(tp.x, tp.y, 9.8, 6.2, 2.4, tp.kind === 'gold' ? 'gold' : 'silver', '★', 1);
         }
         ctx.globalAlpha = 1;
 
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.42)'; ctx.font = '800 10.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('出币槽 · 哗啦啦掉这里全是你的！', W / 2, TRAY_BOTTOM_Y - 3);
 
         for (const f of state.chuteItems) {
           if (f.kind === 'egg') drawGoldenEgg(f.sx, f.sy, 14, 0);
-          else drawToken(f.sx, f.sy, 12.5, 9, 3, f.kind === 'gold' ? 'gold' : 'silver', f.stamp || '★', Math.max(0.28, Math.abs(Math.cos(f.spin))));
+          else drawToken(f.sx, f.sy, 12.8, 9.2, 3, f.kind === 'gold' ? 'gold' : 'silver', f.stamp || '★', Math.max(0.28, Math.abs(Math.cos(f.spin))));
         }
 
         // Golden Screen-Edge Flash on Big Cascades / Fever!
