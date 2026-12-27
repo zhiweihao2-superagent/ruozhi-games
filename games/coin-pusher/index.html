@@ -3,21 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>童年电玩城推币机 · 弱智小游戏</title>
-  <meta name="description" content="还原童年电玩城推币机！点击投币、拍机器玄学、升护栏、金币雨狂欢，停不下来的魔性小游戏。" />
+  <title>童年电玩城推币机 · 3D 怀旧街机版</title>
+  <meta name="description" content="高还原度童年电玩城推币机！3D双层阶梯推板、钉子阵落币、内置三连老虎机、金属游戏币、巨无霸推土币、拍机器玄学。" />
   <style>
-    :root {
-      --cabinet-red: #b91c1c;
-      --cabinet-red-dark: #7f1d1d;
-      --cabinet-gold: #f59e0b;
-      --cabinet-gold-light: #fde68a;
-      --cabinet-cream: #fffbeb;
-      --cabinet-dark: #1c1917;
-      --panel-bg: #292524;
-      --text-main: #fef3c7;
-      --text-muted: #d6d3d1;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -31,172 +19,150 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #3b1414 0%, #170a0a 70%, #0c0606 100%);
+      background: radial-gradient(circle at 50% 15%, #3d1212 0%, #160707 65%, #090404 100%);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      color: var(--text-main);
+      color: #fef3c7;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
-    .arcade-shell {
+    .cabinet {
       position: relative;
       width: 100%;
       max-width: 440px;
       height: 100%;
-      max-height: 860px;
+      max-height: 880px;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 12%, #292524 14%, #1c1917 100%);
-      border-left: 3px solid #78350f;
-      border-right: 3px solid #78350f;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 10%, #1c1917 12%, #110f0e 100%);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
       overflow: hidden;
     }
 
     @media (min-width: 460px) and (min-height: 700px) {
-      .arcade-shell {
-        height: min(96vh, 840px);
-        border-radius: 22px;
+      .cabinet {
+        height: min(96vh, 860px);
+        border-radius: 24px;
         border: 4px solid #b45309;
       }
     }
 
-    /* Top Marquee Header */
+    /* Top Arcade Lightbox Header */
     .marquee {
       position: relative;
-      padding: 10px 12px 8px;
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      padding: 8px 12px 7px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 70%, #7f1d1d 100%);
       border-bottom: 3px solid #f59e0b;
-      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.4);
-      z-index: 5;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.25), 0 4px 14px rgba(0, 0, 0, 0.5);
       flex-shrink: 0;
+      z-index: 6;
     }
 
-    .marquee-lights {
+    .bulb-row {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
-      padding: 0 2px;
+      margin-bottom: 5px;
     }
 
     .bulb {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #fde047;
       box-shadow: 0 0 6px #fde047, 0 0 12px #f59e0b;
-      opacity: 0.45;
-      transition: opacity 0.15s, transform 0.15s;
+      opacity: 0.35;
+      transition: opacity 0.12s, transform 0.12s;
     }
 
-    .bulb.on {
-      opacity: 1;
-      transform: scale(1.15);
-    }
+    .bulb.on { opacity: 1; transform: scale(1.18); }
+    .bulb.jackpot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8, 0 0 14px #f43f5e; }
 
-    .bulb.fever {
-      background: #38bdf8;
-      box-shadow: 0 0 8px #38bdf8, 0 0 16px #f43f5e;
-    }
-
-    .header-row {
+    .header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .brand {
+    .title-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    .brand h1 {
-      font-size: 16px;
+    .title-wrap h1 {
+      font-size: 15px;
       font-weight: 900;
       letter-spacing: 1px;
       color: #fef08a;
-      text-shadow: 0 2px 0 #7f1d1d, 0 0 10px rgba(253, 224, 71, 0.4);
+      text-shadow: 0 2px 0 #7f1d1d, 0 0 10px rgba(253, 224, 71, 0.45);
       white-space: nowrap;
     }
 
-    .header-actions {
+    .top-btns {
       display: flex;
-      align-items: center;
       gap: 6px;
     }
 
-    .icon-btn {
-      background: rgba(0, 0, 0, 0.35);
+    .pill-btn {
+      background: rgba(0, 0, 0, 0.38);
       border: 1.5px solid rgba(253, 224, 71, 0.55);
       color: #fef3c7;
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      transition: transform 0.1s, background 0.15s;
     }
 
-    .icon-btn:active {
-      transform: scale(0.93);
-      background: rgba(0, 0, 0, 0.55);
-    }
+    .pill-btn:active { transform: scale(0.94); }
 
-    /* LED Stats Strip */
-    .hud-strip {
+    /* Compact LED Counter Bar */
+    .led-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr;
+      grid-template-columns: 1fr 1fr 1.1fr;
       gap: 6px;
-      padding: 8px 10px;
-      background: #1c1917;
+      padding: 6px 10px;
+      background: #181412;
       border-bottom: 2px solid #44403c;
       flex-shrink: 0;
-      z-index: 4;
+      z-index: 5;
     }
 
-    .led-box {
-      background: #0c0a09;
+    .led-cell {
+      background: #0a0908;
       border: 1.5px solid #57534e;
       border-radius: 8px;
-      padding: 5px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+      padding: 4px 8px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
-    .led-label {
-      font-size: 11px;
+    .led-lbl {
+      font-size: 10px;
       color: #a8a29e;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .led-val {
-      font-size: 19px;
+    .led-num {
+      font-size: 18px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-top: 1px;
       color: #fbbf24;
       text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
-      line-height: 1.2;
-      margin-top: 1px;
     }
 
-    .led-val.score {
+    .led-num.green {
       color: #4ade80;
-      text-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+      text-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
     }
 
-    .fever-track {
-      width: 100%;
-      height: 10px;
+    .mega-track {
+      height: 8px;
       background: #292524;
       border-radius: 999px;
       overflow: hidden;
@@ -204,31 +170,31 @@
       border: 1px solid #44403c;
     }
 
-    .fever-fill {
+    .mega-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #f59e0b 0%, #ef4444 60%, #facc15 100%);
+      background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
       border-radius: 999px;
       transition: width 0.18s ease-out;
     }
 
-    .fever-fill.active {
+    .mega-fill.ready {
       background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8, #fde047);
       background-size: 200% 100%;
-      animation: feverShimmer 0.6s linear infinite;
+      animation: shimmer 0.65s linear infinite;
     }
 
-    @keyframes feverShimmer {
+    @keyframes shimmer {
       0% { background-position: 0% 0%; }
       100% { background-position: 200% 0%; }
     }
 
-    /* Main Canvas Stage */
+    /* 3D Arcade Stage Canvas */
     .stage-wrap {
       position: relative;
       flex: 1;
       min-height: 0;
-      background: #141210;
+      background: #0f0d0c;
       overflow: hidden;
       cursor: pointer;
       touch-action: none;
@@ -240,73 +206,103 @@
       height: 100%;
     }
 
-    /* Toast / Boss Danmaku Banner */
-    .boss-toast {
+    /* Toast banner */
+    .toast {
       position: absolute;
-      top: 10px;
+      top: 8px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: rgba(28, 25, 23, 0.92);
+      background: rgba(24, 18, 16, 0.94);
       border: 1.5px solid #f59e0b;
       color: #fef08a;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       padding: 6px 14px;
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 10;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.2s, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 12;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
     }
 
-    .boss-toast.show {
+    .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Tap hint overlay */
-    .tap-hint {
+    /* First-time onboarding overlay hint */
+    .guide-pill {
       position: absolute;
-      top: 56px;
+      top: 124px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.72);
+      border: 1.5px dashed #fde047;
       color: #fef08a;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 5px 12px;
       border-radius: 999px;
-      border: 1px dashed rgba(253, 224, 71, 0.65);
       pointer-events: none;
-      animation: hintPulse 1.4s ease-in-out infinite;
-      z-index: 6;
       white-space: nowrap;
+      z-index: 8;
+      animation: bounceHint 1.4s ease-in-out infinite;
     }
 
-    @keyframes hintPulse {
-      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.95; }
-      50% { transform: translateX(-50%) translateY(4px); opacity: 0.65; }
+    @keyframes bounceHint {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(4px); }
     }
 
-    /* Bottom Arcade Control Deck */
-    .controls-deck {
-      background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
-      border-top: 3px solid #b45309;
-      padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-      display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
+    /* Bankrupt Bailout */
+    .bailout {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
       gap: 8px;
-      flex-shrink: 0;
-      z-index: 5;
+      background: rgba(153, 27, 27, 0.96);
+      border: 2px solid #fde047;
+      padding: 7px 14px;
+      border-radius: 999px;
+      z-index: 16;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
     }
 
-    .arcade-btn {
-      position: relative;
+    .bailout.show { display: flex; }
+
+    .bailout button {
+      background: #fde047;
+      color: #451a03;
       border: none;
-      border-radius: 12px;
-      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Bottom Arcade Control Console */
+    .console-deck {
+      background: linear-gradient(180deg, #2b2421 0%, #1a1513 100%);
+      border-top: 3px solid #b45309;
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: 0.9fr 1.25fr 0.9fr 0.9fr;
+      gap: 7px;
+      flex-shrink: 0;
+      z-index: 6;
+    }
+
+    .c-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 4px;
       font-family: inherit;
       font-weight: 800;
       cursor: pointer;
@@ -315,147 +311,115 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      transition: transform 0.08s, filter 0.15s;
-      overflow: hidden;
+      transition: transform 0.08s;
     }
 
-    .arcade-btn:active:not(:disabled) {
-      transform: translateY(3px);
-    }
+    .c-btn:active:not(:disabled) { transform: translateY(3px); }
+    .c-btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
-    .arcade-btn:disabled {
-      opacity: 0.52;
-      cursor: not-allowed;
-    }
-
-    .btn-shake {
-      background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+    .c-shake {
+      background: linear-gradient(180deg, #f97316, #c2410c);
       color: #fff7ed;
-      box-shadow: 0 4px 0 #7c2d12, inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 0 #7c2d12, inset 0 1px 2px rgba(255,255,255,0.35);
     }
 
-    .btn-drop {
-      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+    .c-drop {
+      background: linear-gradient(180deg, #fde047, #d97706);
       color: #451a03;
-      box-shadow: 0 5px 0 #78350f, inset 0 2px 3px rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 0 #78350f, inset 0 2px 3px rgba(255,255,255,0.65);
     }
 
-    .btn-wall {
-      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+    .c-mega {
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      color: #fef08a;
+      box-shadow: 0 4px 0 #450a0a, inset 0 1px 2px rgba(255,255,255,0.35);
+    }
+
+    .c-mega.ready {
+      animation: pulseBtn 0.9s ease-in-out infinite;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.25); }
+    }
+
+    .c-wall {
+      background: linear-gradient(180deg, #0ea5e9, #0369a1);
       color: #f0f9ff;
-      box-shadow: 0 4px 0 #0c4a6e, inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 0 #0c4a6e, inset 0 1px 2px rgba(255,255,255,0.35);
     }
 
-    .btn-title {
-      font-size: 14px;
-      line-height: 1.1;
-    }
+    .c-title { font-size: 13px; line-height: 1.1; }
+    .c-drop .c-title { font-size: 15px; }
+    .c-sub { font-size: 10px; opacity: 0.92; font-weight: 600; }
 
-    .btn-drop .btn-title {
-      font-size: 16px;
-    }
-
-    .btn-sub {
-      font-size: 11px;
-      opacity: 0.9;
-      font-weight: 600;
-    }
-
-    /* Receipt / Score Modal */
-    .modal-backdrop {
+    /* Receipt Modal */
+    .modal-bg {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.74);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 30;
     }
+    .modal-bg.open { display: flex; }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .receipt-card {
+    .receipt {
       width: 100%;
-      max-width: 340px;
+      max-width: 336px;
       background: #fffbeb;
       color: #1c1917;
       border-radius: 14px;
-      padding: 18px 18px 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      padding: 16px 18px;
       border: 2px dashed #b45309;
-      position: relative;
-      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    @keyframes popIn {
-      from { transform: scale(0.9); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .receipt-header {
+    .receipt-head {
       text-align: center;
       border-bottom: 1.5px dashed #d6d3d1;
       padding-bottom: 10px;
       margin-bottom: 12px;
     }
 
-    .receipt-header .shop-name {
-      font-size: 12px;
-      color: #78716c;
-      letter-spacing: 2px;
-      font-weight: 700;
-    }
+    .receipt-head .shop { font-size: 11px; color: #78716c; letter-spacing: 2px; font-weight: 700; }
+    .receipt-head h2 { font-size: 19px; font-weight: 900; color: #991b1b; margin-top: 4px; }
 
-    .receipt-header h2 {
-      font-size: 20px;
-      font-weight: 900;
-      color: #991b1b;
-      margin-top: 4px;
-    }
-
-    .rank-badge {
+    .rank-tag {
       display: inline-block;
-      margin-top: 8px;
+      margin-top: 7px;
       background: #fef3c7;
       border: 1.5px solid #d97706;
       color: #92400e;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 4px 12px;
+      padding: 3px 12px;
       border-radius: 999px;
     }
 
-    .receipt-rows {
+    .r-rows {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       font-size: 13px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .receipt-row {
+    .r-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       border-bottom: 1px dotted #e7e5e4;
-      padding-bottom: 5px;
+      padding-bottom: 4px;
     }
 
-    .receipt-row span:first-child {
-      color: #57534e;
-    }
+    .r-row span { color: #57534e; }
+    .r-row strong { font-weight: 800; font-variant-numeric: tabular-nums; }
 
-    .receipt-row strong {
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #1c1917;
-    }
-
-    .receipt-comment {
+    .r-note {
       background: #fef2f2;
       border-left: 3px solid #dc2626;
       padding: 8px 10px;
@@ -463,15 +427,11 @@
       font-size: 12px;
       color: #7f1d1d;
       line-height: 1.45;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .modal-btn {
+    .m-btns { display: flex; gap: 8px; }
+    .m-btn {
       flex: 1;
       border: none;
       border-radius: 10px;
@@ -480,139 +440,99 @@
       font-weight: 800;
       cursor: pointer;
     }
-
-    .modal-btn.primary {
-      background: #dc2626;
-      color: #fff;
-    }
-
-    .modal-btn.secondary {
-      background: #e7e5e4;
-      color: #292524;
-    }
-
-    /* Bankrupt Quick Overlay */
-    .bailout-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: rgba(153, 27, 27, 0.96);
-      border: 2px solid #fde047;
-      padding: 8px 14px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      z-index: 15;
-      white-space: nowrap;
-      animation: popIn 0.2s ease-out;
-    }
-
-    .bailout-bar.show {
-      display: flex;
-    }
-
-    .bailout-btn {
-      background: #fde047;
-      color: #451a03;
-      border: none;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
+    .m-btn.primary { background: #dc2626; color: #fff; }
+    .m-btn.secondary { background: #e7e5e4; color: #292524; }
   </style>
 </head>
 <body>
-  <main class="arcade-shell" id="arcadeShell">
-    <!-- Top Marquee -->
+  <main class="cabinet">
+    <!-- Arcade Lightbox Header -->
     <header class="marquee">
-      <div class="marquee-lights" id="marqueeLights"></div>
-      <div class="header-row">
-        <div class="brand">
-          <h1>🪙 童年电玩城推币机</h1>
+      <div class="bulb-row" id="bulbRow"></div>
+      <div class="header-bar">
+        <div class="title-wrap">
+          <h1>🕹️ 兴旺电玩城 · 推币机</h1>
         </div>
-        <div class="header-actions">
-          <button class="icon-btn" id="btnSound" type="button" aria-label="开关音效">🔊 音效</button>
-          <button class="icon-btn" id="btnReceipt" type="button">🧾 战绩</button>
+        <div class="top-btns">
+          <button class="pill-btn" id="btnSound" type="button">🔊 音效</button>
+          <button class="pill-btn" id="btnReceipt" type="button">🧾 战绩</button>
         </div>
       </div>
     </header>
 
     <!-- LED Stats -->
-    <section class="hud-strip">
-      <div class="led-box">
-        <div class="led-label"><span>我的游戏币</span></div>
-        <div class="led-val" id="valCoins">50</div>
+    <section class="led-strip">
+      <div class="led-cell">
+        <div class="led-lbl"><span>手头游戏币</span></div>
+        <div class="led-num" id="valCoins">60</div>
       </div>
-      <div class="led-box">
-        <div class="led-label"><span>累计掉币</span></div>
-        <div class="led-val score" id="valWon">0</div>
+      <div class="led-cell">
+        <div class="led-lbl"><span>落槽收获</span></div>
+        <div class="led-num green" id="valWon">0</div>
       </div>
-      <div class="led-box">
-        <div class="led-label">
-          <span>金币雨充能</span>
-          <span id="valFeverPct" style="color:#fde047;font-weight:700;">0%</span>
+      <div class="led-cell">
+        <div class="led-lbl">
+          <span>推土巨币充能</span>
+          <span id="valMegaText" style="color:#fde047;font-weight:800;">0/8</span>
         </div>
-        <div class="fever-track">
-          <div class="fever-fill" id="feverFill"></div>
+        <div class="mega-track">
+          <div class="mega-fill" id="megaFill"></div>
         </div>
       </div>
     </section>
 
-    <!-- Main Playfield Canvas -->
+    <!-- 3D Perspective Arcade Stage -->
     <section class="stage-wrap" id="stageWrap">
       <canvas id="gameCanvas"></canvas>
-      <div class="boss-toast" id="bossToast">老板：别拍机器！监控看着呢！</div>
-      <div class="tap-hint" id="tapHint">👇 点击屏幕上方任意位置投币</div>
-      <div class="bailout-bar" id="bailoutBar">
-        <span style="font-size:13px;font-weight:700;">币光了！</span>
-        <button class="bailout-btn" id="btnBailout" type="button">赊账 +30 币</button>
+      <div class="toast" id="toastEl">老板：别拍机器！监控看着呢！</div>
+      <div class="guide-pill" id="guidePill">👆 点玻璃上方投币 · 进移动门摇老虎机！</div>
+      <div class="bailout" id="bailoutBar">
+        <span style="font-size:12px;font-weight:700;">没游戏币啦！</span>
+        <button id="btnBailout" type="button">向老板赊账 +30 币</button>
       </div>
     </section>
 
-    <!-- Bottom Arcade Controls -->
-    <footer class="controls-deck">
-      <button class="arcade-btn btn-shake" id="btnShake" type="button">
-        <span class="btn-title">👋 拍机器</span>
-        <span class="btn-sub" id="shakeSub">玄学震一下</span>
+    <!-- Bottom Console Deck -->
+    <footer class="console-deck">
+      <button class="c-btn c-shake" id="btnShake" type="button">
+        <span class="c-title">👋 拍机器</span>
+        <span class="c-sub" id="shakeSub">玄学震一下</span>
       </button>
-      <button class="arcade-btn btn-drop" id="btnDrop" type="button">
-        <span class="btn-title">🪙 疯狂投币</span>
-        <span class="btn-sub">点击/长按连投</span>
+      <button class="c-btn c-drop" id="btnDrop" type="button">
+        <span class="c-title">🪙 投游戏币</span>
+        <span class="c-sub">点击/长按连投</span>
       </button>
-      <button class="arcade-btn btn-wall" id="btnWall" type="button">
-        <span class="btn-title">🛡️ 升护栏</span>
-        <span class="btn-sub" id="wallSub">防侧漏 10s</span>
+      <button class="c-btn c-mega" id="btnMega" type="button" disabled>
+        <span class="c-title">💥 巨无霸</span>
+        <span class="c-sub" id="megaSub">差8币解锁</span>
+      </button>
+      <button class="c-btn c-wall" id="btnWall" type="button">
+        <span class="c-title">🛡️ 升护栏</span>
+        <span class="c-sub" id="wallSub">防侧漏 12s</span>
       </button>
     </footer>
 
-    <!-- Shareable Receipt Modal -->
-    <div class="modal-backdrop" id="receiptModal">
-      <div class="receipt-card">
-        <div class="receipt-header">
-          <div class="shop-name">★ 兴旺童年电玩城 · 战绩小票 ★</div>
-          <h2>推币机今日战报</h2>
-          <div class="rank-badge" id="receiptRank">电玩城新人</div>
+    <!-- Receipt Modal -->
+    <div class="modal-bg" id="receiptModal">
+      <div class="receipt">
+        <div class="receipt-head">
+          <div class="shop">★ 兴旺童年电玩城 · 游戏币小票 ★</div>
+          <h2>推币机战绩单</h2>
+          <div class="rank-tag" id="rRank">电玩城新人</div>
         </div>
-        <div class="receipt-rows">
-          <div class="receipt-row"><span>累计投币数</span><strong id="rDropped">0 枚</strong></div>
-          <div class="receipt-row"><span>累计收获币数</span><strong id="rWon">0 枚</strong></div>
-          <div class="receipt-row"><span>净赚 / 亏损</span><strong id="rNet">0 枚</strong></div>
-          <div class="receipt-row"><span>斩获大奖数</span><strong id="rPrizes">0 件</strong></div>
-          <div class="receipt-row"><span>最高连掉记录</span><strong id="rCombo">0 连击</strong></div>
-          <div class="receipt-row"><span>偷拍机器次数</span><strong id="rShakes">0 次</strong></div>
-          <div class="receipt-row"><span>向老板赊账次数</span><strong id="rBailouts">0 次</strong></div>
+        <div class="r-rows">
+          <div class="r-row"><span>累计投入游戏币</span><strong id="rDropped">0 枚</strong></div>
+          <div class="r-row"><span>推落收获游戏币</span><strong id="rWon">0 枚</strong></div>
+          <div class="r-row"><span>净赚 / 净亏</span><strong id="rNet">0 枚</strong></div>
+          <div class="r-row"><span>摇中老虎机次数</span><strong id="rSlots">0 次</strong></div>
+          <div class="r-row"><span>斩获扭蛋/盲盒</span><strong id="rPrizes">0 件</strong></div>
+          <div class="r-row"><span>最高连落记录</span><strong id="rCombo">0 连落</strong></div>
+          <div class="r-row"><span>偷拍机器次数</span><strong id="rShakes">0 次</strong></div>
         </div>
-        <div class="receipt-comment" id="receiptComment">
-          刚上机手还没热，赶紧多投几枚试试水！
-        </div>
-        <div class="modal-actions">
-          <button class="modal-btn secondary" id="btnResetGame" type="button">重开一局</button>
-          <button class="modal-btn primary" id="btnCloseModal" type="button">继续推币</button>
+        <div class="r-note" id="rNote">刚上机手还没热，赶紧投几枚币试试看！</div>
+        <div class="m-btns">
+          <button class="m-btn secondary" id="btnReset" type="button">换一台新机</button>
+          <button class="m-btn primary" id="btnClose" type="button">继续推币</button>
         </div>
       </div>
     </div>
@@ -620,710 +540,900 @@
 
   <script>
     (() => {
-      // ==========================================
-      // 1. Web Audio Synthesizer (Zero External Assets)
-      // ==========================================
-      class ArcadeAudio {
+      // =========================================================
+      // 1. Web Audio Arcade Synthesizer (Zero External Assets)
+      // =========================================================
+      class SoundFX {
         constructor() {
           this.ctx = null;
-          this.enabled = true;
-          this.lastClinkTime = 0;
+          this.on = true;
+          this.lastClink = 0;
         }
-        init() {
+        ensure() {
           if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
+            const C = window.AudioContext || window.webkitAudioContext;
+            if (C) this.ctx = new C();
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         }
-        playDrop() {
-          if (!this.enabled) return;
-          this.init();
+        playInsert() {
+          if (!this.on) return;
+          this.ensure();
           if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(920, now);
-          osc.frequency.exponentialRampToValueAtTime(1480, now + 0.055);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.095);
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(1100, t);
+          o.frequency.exponentialRampToValueAtTime(1650, t + 0.05);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + 0.085);
         }
-        playWinCoin(combo = 1) {
-          if (!this.enabled) return;
-          this.init();
+        playPegHit() {
+          if (!this.on) return;
+          this.ensure();
           if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          if (now - this.lastClinkTime < 0.035) return;
-          this.lastClinkTime = now;
-
-          const base = 1350 + Math.min(combo, 12) * 75 + Math.random() * 90;
-          [1, 1.5].forEach((mult, idx) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = idx === 0 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(base * mult, now);
-            osc.frequency.exponentialRampToValueAtTime(base * mult * 1.06, now + 0.14);
-            gain.gain.setValueAtTime(idx === 0 ? 0.14 : 0.06, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.19);
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(1900 + Math.random() * 500, t);
+          g.gain.setValueAtTime(0.05, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + 0.05);
+        }
+        playWinClink(combo = 1) {
+          if (!this.on) return;
+          this.ensure();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          if (t - this.lastClink < 0.032) return;
+          this.lastClink = t;
+          const f = 1400 + Math.min(combo, 12) * 70 + Math.random() * 110;
+          [1, 1.48].forEach((m, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = i === 0 ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(f * m, t);
+            o.frequency.exponentialRampToValueAtTime(f * m * 1.05, t + 0.13);
+            g.gain.setValueAtTime(i === 0 ? 0.14 : 0.06, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(t); o.stop(t + 0.18);
           });
         }
-        playPrize() {
-          if (!this.enabled) return;
-          this.init();
+        playSlotSpin() {
+          if (!this.on) return;
+          this.ensure();
           if (!this.ctx) return;
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          const now = this.ctx.currentTime;
-          notes.forEach((freq, i) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(freq, now + i * 0.07);
-            gain.gain.setValueAtTime(0.08, now + i * 0.07);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.2);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now + i * 0.07);
-            osc.stop(now + i * 0.07 + 0.21);
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'square';
+          o.frequency.setValueAtTime(640, t);
+          g.gain.setValueAtTime(0.04, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + 0.04);
+        }
+        playJackpot() {
+          if (!this.on) return;
+          this.ensure();
+          if (!this.ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          const t = this.ctx.currentTime;
+          notes.forEach((f, idx) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, t + idx * 0.065);
+            g.gain.setValueAtTime(0.11, t + idx * 0.065);
+            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.065 + 0.22);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(t + idx * 0.065); o.stop(t + idx * 0.065 + 0.24);
           });
         }
-        playShake() {
-          if (!this.enabled) return;
-          this.init();
+        playThud() {
+          if (!this.on) return;
+          this.ensure();
           if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(115, now);
-          osc.frequency.exponentialRampToValueAtTime(38, now + 0.22);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        }
-        playSlotHit() {
-          if (!this.enabled) return;
-          this.init();
-          if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          [880, 1174.66, 1567.98].forEach((f, i) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f, now + i * 0.055);
-            gain.gain.setValueAtTime(0.11, now + i * 0.055);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.14);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now + i * 0.055);
-            osc.stop(now + i * 0.055 + 0.15);
-          });
+          const t = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(125, t);
+          o.frequency.exponentialRampToValueAtTime(36, t + 0.22);
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(t); o.stop(t + 0.26);
         }
       }
 
-      const audio = new ArcadeAudio();
+      const sfx = new SoundFX();
 
-      // ==========================================
-      // 2. DOM References & Marquee Bulbs
-      // ==========================================
+      // =========================================================
+      // 2. DOM Setup
+      // =========================================================
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const stageWrap = document.getElementById('stageWrap');
       const valCoins = document.getElementById('valCoins');
       const valWon = document.getElementById('valWon');
-      const valFeverPct = document.getElementById('valFeverPct');
-      const feverFill = document.getElementById('feverFill');
-      const bossToast = document.getElementById('bossToast');
-      const tapHint = document.getElementById('tapHint');
+      const valMegaText = document.getElementById('valMegaText');
+      const megaFill = document.getElementById('megaFill');
+      const toastEl = document.getElementById('toastEl');
+      const guidePill = document.getElementById('guidePill');
       const bailoutBar = document.getElementById('bailoutBar');
+
       const btnSound = document.getElementById('btnSound');
       const btnReceipt = document.getElementById('btnReceipt');
       const btnShake = document.getElementById('btnShake');
       const shakeSub = document.getElementById('shakeSub');
       const btnDrop = document.getElementById('btnDrop');
+      const btnMega = document.getElementById('btnMega');
+      const megaSub = document.getElementById('megaSub');
       const btnWall = document.getElementById('btnWall');
       const wallSub = document.getElementById('wallSub');
       const btnBailout = document.getElementById('btnBailout');
-      const receiptModal = document.getElementById('receiptModal');
-      const btnCloseModal = document.getElementById('btnCloseModal');
-      const btnResetGame = document.getElementById('btnResetGame');
 
-      // Build marquee bulbs
-      const marqueeLights = document.getElementById('marqueeLights');
+      const receiptModal = document.getElementById('receiptModal');
+      const btnClose = document.getElementById('btnClose');
+      const btnReset = document.getElementById('btnReset');
+
+      // Marquee bulbs
+      const bulbRow = document.getElementById('bulbRow');
       const bulbs = [];
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 16; i++) {
         const b = document.createElement('span');
         b.className = 'bulb';
-        marqueeLights.appendChild(b);
+        bulbRow.appendChild(b);
         bulbs.push(b);
       }
 
       let toastTimer = null;
-      function showToast(msg, duration = 2200) {
-        bossToast.textContent = msg;
-        bossToast.classList.add('show');
+      function showToast(msg, ms = 2400) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => bossToast.classList.remove('show'), duration);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
       }
 
-      // ==========================================
-      // 3. Game State & Virtual Coordinates
-      // ==========================================
-      // Logical coordinate space: 360 x 560 (scales cleanly to any mobile/desktop viewport)
+      // =========================================================
+      // 3. 3D-Perspective Arcade Cabinet Geometry
+      // =========================================================
+      // Logical canvas space: 360 x 590
       const W = 360;
-      const H = 560;
-      const BOARD_LEFT = 28;
-      const BOARD_RIGHT = 332;
-      const BOARD_W = BOARD_RIGHT - BOARD_LEFT;
+      const H = 590;
 
-      const DROP_Y = 72;           // Where coins spawn from dropper
-      const PUSHER_MIN_Y = 128;    // Pusher fully retracted front edge
-      const PUSHER_MAX_Y = 238;    // Pusher fully extended front edge
-      const LEDGE_Y = 442;         // Front drop-off cliff
-      const CHUTE_BOTTOM = 545;    // Bottom catch tray
+      // Vertical layout of the real arcade machine:
+      // 0 .. 185   : Vertical glass backboard (Slot machine + Pegboard + Moving SPIN chute)
+      // 185 .. 488 : 3D Trapezoidal Coin Deck (Upper sliding pusher shelf + Lower main deck)
+      // 488 .. 590 : Front cliff drop + Metallic coin return chute & transparent catch tray
+      const BACK_TOP_Y = 24;
+      const DECK_BACK_Y = 196;     // Back edge of 3D table (v = 0)
+      const DECK_FRONT_Y = 482;    // Front cliff edge of 3D table (v = 1)
+      const TRAY_BOTTOM_Y = 576;
 
-      const PRIZE_DEFS = [
-        { kind: 'gem', label: '💎', value: 8, radius: 19, color: '#38bdf8', rim: '#0284c7', weight: 1.5, name: '蓝宝石' },
-        { kind: 'redpacket', label: '🧧', value: 10, radius: 20, color: '#ef4444', rim: '#991b1b', weight: 1.6, name: '幸运红包' },
-        { kind: 'box', label: '🎁', value: 12, radius: 21, color: '#f59e0b', rim: '#b45309', weight: 1.8, name: '神秘盲盒' },
-        { kind: 'crown', label: '👑', value: 20, radius: 22, color: '#fde047', rim: '#ca8a04', weight: 2.1, name: '黄金皇冠' },
+      // Trapezoid half-widths for authentic 3D perspective!
+      const DECK_HALF_W_BACK = 114;   // Top of table: 228px wide
+      const DECK_HALF_W_FRONT = 152;  // Front edge: 304px wide
+
+      // Project normalized table coords (u in [-1, 1], v in [0, 1], z height in px) -> screen (sx, sy, scale)
+      function project(u, v, z = 0) {
+        const clampedV = Math.max(-0.2, Math.min(1.4, v));
+        // Slight perspective ease so front feels closer
+        const pv = Math.pow(Math.max(0, clampedV), 1.08);
+        const halfW = DECK_HALF_W_BACK + (DECK_HALF_W_FRONT - DECK_HALF_W_BACK) * pv;
+        const sx = W / 2 + u * halfW;
+        const sy = DECK_BACK_Y + (DECK_FRONT_Y - DECK_BACK_Y) * pv - z;
+        const scale = 0.78 + 0.34 * pv; // Coins appear noticeably bigger as they approach the front cliff!
+        return { x: sx, y: sy, s: scale, halfW };
+      }
+
+      // Convert normalized physics space (px in [-1, 1], py in [0, 1])
+      // Upper sliding pusher shelf occupies py in [0, pusherV] at elevation z = SHELF_Z
+      // Lower main deck occupies py in [0, 1] at elevation z = 0
+      const SHELF_Z = 20;           // Visible 3D step height of the sliding pusher box!
+      const PUSHER_MIN_V = 0.17;    // Retracted
+      const PUSHER_MAX_V = 0.44;    // Extended
+
+      // Pegboard pins on the upper glass backboard (screen coordinates)
+      const PEGS = [];
+      const pegRows = [
+        { y: 112, xs: [-82, -41, 0, 41, 82] },
+        { y: 138, xs: [-62, -21, 21, 62] },
+      ];
+      pegRows.forEach(r => {
+        r.xs.forEach(dx => PEGS.push({ x: W / 2 + dx, y: r.y, r: 4.5, flash: 0 }));
+      });
+
+      // Slot machine symbols
+      const SLOT_SYMBOLS = ['🪙', '⭐', '🎁', '🛡️', '7️⃣'];
+
+      // Collectible prizes on the lower deck
+      const PRIZES = [
+        { kind: 'capsule', label: '🥚', name: '童年扭蛋', value: 8, r: 0.115, c1: '#fde047', c2: '#ea580c', weight: 1.5 },
+        { kind: 'cat', label: '🐱', name: '招财猫挂件', value: 12, r: 0.12, c1: '#fef2f2', c2: '#dc2626', weight: 1.7 },
+        { kind: 'box', label: '🎁', name: '幸运盲盒', value: 15, r: 0.125, c1: '#38bdf8', c2: '#0369a1', weight: 1.9 },
+        { kind: 'trophy', label: '🏆', name: '街机金杯', value: 25, r: 0.13, c1: '#fef08a', c2: '#b45309', weight: 2.2 },
       ];
 
-      const BOSS_LINES = [
-        '老板：别拍机器！监控看着呢！',
-        '老板：再拍一下赔我两百块修机费！',
-        '隔壁小孩：哇这人居然拍机器！！',
-        '老板：这台机子刚调过，拍不下来的~',
-        '机器发出悲鸣：别打了，我吐币还不行吗！',
+      // Non-sensitive arcade token stamps (real Chinese arcade vibe!)
+      const TOKEN_STAMPS = ['游', '★', '发', 'PLAY', '爽'];
+
+      const BOSS_QUIPS = [
+        '老板：喂！别拍机子！玻璃拍碎了算你的！',
+        '老板：监控高清拍着呢，再拍拉闸了啊！',
+        '旁边小学生：哇塞，这招真的有用吗？！',
+        '老板：我这机子刚保养完，拍不下来的~',
+        '推币机抗议：别拍了别拍了，给你吐两个还不行吗！',
       ];
 
+      // =========================================================
+      // 4. Game State
+      // =========================================================
       const state = {
-        coinsLeft: 50,
-        totalDropped: 0,
-        totalWon: 0,
-        prizesWon: 0,
-        shakesUsed: 0,
-        bailoutsUsed: 0,
+        coins: 60,
+        dropped: 0,
+        won: 0,
+        prizes: 0,
+        slotsWon: 0,
+        shakes: 0,
         combo: 0,
         maxCombo: 0,
         comboTimer: 0,
 
-        fever: 0,           // 0..100
-        feverTime: 0,       // seconds remaining in fever mode
-        feverRainTick: 0,
+        megaCharge: 0,        // 0..8 drops to unlock Giant Bulldozer Coin
+        megaMax: 8,
 
-        wallTime: 0,        // seconds remaining for side bumpers
-        wallCooldown: 0,
-        shakeCooldown: 0,
+        jackpotTime: 0,       // Fever / Jackpot rain remaining seconds
+        jackpotTick: 0,
+
+        wallTime: 0,          // Side guards active seconds
+        wallCD: 0,
+        shakeCD: 0,
 
         pusherPhase: 0,
-        pusherY: PUSHER_MIN_Y,
-        prevPusherY: PUSHER_MIN_Y,
+        pusherV: PUSHER_MIN_V,
+        prevPusherV: PUSHER_MIN_V,
 
-        // Moving bonus gate at top
-        gateX: W / 2,
-        gateDir: 1,
-        gateWidth: 66,
-        gateY: 96,
+        // Moving SPIN sensor basket at bottom of pegboard (y = 166)
+        basketX: W / 2,
+        basketDir: 1,
+        basketW: 54,
+        basketY: 165,
 
-        // Pointer / dropper aim X
+        // Top sliding coin nozzle
         aimX: W / 2,
-        hasDroppedOnce: false,
-
-        // Screen shake
+        hasPlayed: false,
         screenShake: 0,
 
-        // Entities
-        items: [],      // Coins & prizes on the table
-        falling: [],    // Coins tumbling into win/gutter chute
-        particles: [],  // Sparkles & bursts
-        popups: [],     // Floating +1 / +10 text
+        // Embedded 3-reel slot machine on the backboard
+        slot: {
+          spinning: false,
+          timer: 0,
+          reels: ['🪙', '7️⃣', '🪙'],
+          targets: ['🪙', '🪙', '🪙'],
+          spinTick: 0,
+          bannerText: '投币进移动槽 · 触发三连老虎机',
+          bannerFlash: 0,
+        },
+
+        // Entities:
+        // 1) backboardCoins: coins bouncing down the vertical pegboard before landing on shelf
+        backboardCoins: [],
+        // 2) tableItems: coins & prizes resting on upper shelf (tier=1) or lower deck (tier=0)
+        tableItems: [],
+        // 3) chuteItems: coins tumbling off the front cliff or side gutters into the bottom tray
+        chuteItems: [],
+        // 4) trayPile: visual coins resting briefly in the bottom metal coin return tray
+        trayPile: [],
+        // 5) particles & floating popups
+        particles: [],
+        popups: [],
       };
 
-      let nextId = 1;
+      let uid = 1;
 
-      function createCoin(x, y, isBig = false, fromDrop = false) {
+      function makeTableCoin(u, v, tier = 0, variant = 'silver') {
+        const isMega = variant === 'mega';
+        const isGold = variant === 'gold';
         return {
-          id: nextId++,
-          kind: isBig ? 'big_coin' : 'coin',
-          x,
-          y,
-          vx: (Math.random() - 0.5) * 18,
-          vy: fromDrop ? 165 : 0,
-          r: isBig ? 18.5 : 14.5,
-          value: isBig ? 5 : 1,
-          weight: isBig ? 1.5 : 1.0,
-          dropZ: fromDrop ? 28 : 0,  // Visual height when falling onto table
-          vz: fromDrop ? -90 : 0,
-          spin: Math.random() * Math.PI * 2,
-          hitGate: false,
+          id: uid++,
+          kind: variant, // 'silver' | 'gold' | 'mega' | prize kind
+          u,
+          v,
+          vu: 0,
+          vv: 0,
+          tier,          // 1 = on upper sliding pusher shelf, 0 = on lower main deck
+          z: tier === 1 ? SHELF_Z : 0,
+          vz: 0,
+          r: isMega ? 0.148 : (isGold ? 0.105 : 0.088),
+          value: isMega ? 10 : (isGold ? 5 : 1),
+          weight: isMega ? 3.8 : (isGold ? 1.5 : 1.0),
+          stamp: isMega ? '霸' : (isGold ? '王' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)]),
         };
       }
 
-      function createPrize(x, y, def) {
+      function makeTablePrize(u, v, def) {
         return {
-          id: nextId++,
+          id: uid++,
           kind: def.kind,
           label: def.label,
           name: def.name,
-          color: def.color,
-          rim: def.rim,
-          x,
-          y,
-          vx: 0,
-          vy: 0,
-          r: def.radius,
+          c1: def.c1,
+          c2: def.c2,
+          u,
+          v,
+          vu: 0,
+          vv: 0,
+          tier: 0,
+          z: 0,
+          vz: 0,
+          r: def.r,
           value: def.value,
           weight: def.weight,
-          dropZ: 0,
-          vz: 0,
-          spin: 0,
-          hitGate: true,
         };
       }
 
-      function seedInitialBoard() {
-        state.items = [];
-        state.falling = [];
+      function seedBoard() {
+        state.backboardCoins = [];
+        state.tableItems = [];
+        state.chuteItems = [];
+        state.trayPile = [];
         state.particles = [];
         state.popups = [];
 
-        // Fill the main deck densely with coins so the VERY FIRST drop pushes coins!
+        // Upper pusher shelf coins (tier = 1) — visibly riding on the moving shelf!
+        for (let i = 0; i < 11; i++) {
+          const u = -0.78 + (i / 10) * 1.56 + (Math.random() - 0.5) * 0.08;
+          const v = 0.08 + Math.random() * 0.16;
+          state.tableItems.push(makeTableCoin(u, v, 1, Math.random() < 0.15 ? 'gold' : 'silver'));
+        }
+
+        // Lower main deck packed densely from pusher edge right to the front cliff (v = 0.96)!
         const rows = [
-          { y: 205, count: 7 },
-          { y: 236, count: 8 },
-          { y: 268, count: 8 },
-          { y: 300, count: 8 },
-          { y: 332, count: 8 },
-          { y: 364, count: 8 },
-          { y: 396, count: 8 },
-          { y: 424, count: 7 }, // Teetering right on the edge!
+          { v: 0.44, n: 8 },
+          { v: 0.53, n: 9 },
+          { v: 0.62, n: 9 },
+          { v: 0.71, n: 9 },
+          { v: 0.80, n: 9 },
+          { v: 0.89, n: 9 },
+          { v: 0.96, n: 7 }, // Hanging right on the front lip!
         ];
 
         rows.forEach((row, rIdx) => {
-          const margin = 24;
-          const span = BOARD_W - margin * 2;
-          for (let i = 0; i < row.count; i++) {
-            const frac = row.count === 1 ? 0.5 : i / (row.count - 1);
-            const jitterX = (Math.random() - 0.5) * 10;
-            const jitterY = (Math.random() - 0.5) * 7;
-            const x = BOARD_LEFT + margin + frac * span + jitterX;
-            const y = row.y + jitterY;
-            const isBig = (rIdx === 4 && i === 3) || (rIdx === 6 && i === 5);
-            state.items.push(createCoin(x, y, isBig, false));
+          for (let i = 0; i < row.n; i++) {
+            const frac = row.n === 1 ? 0.5 : i / (row.n - 1);
+            const u = -0.82 + frac * 1.64 + (Math.random() - 0.5) * 0.07;
+            const v = row.v + (Math.random() - 0.5) * 0.025;
+            const isGold = (rIdx === 3 && i === 4) || (rIdx === 5 && i === 2) || (rIdx === 6 && i === 5);
+            state.tableItems.push(makeTableCoin(u, v, 0, isGold ? 'gold' : 'silver'));
           }
         });
 
-        // Place 3 tempting prizes near the middle-front!
-        state.items.push(createPrize(BOARD_LEFT + 95, 348, PRIZE_DEFS[0]));
-        state.items.push(createPrize(BOARD_LEFT + 195, 382, PRIZE_DEFS[1]));
-        state.items.push(createPrize(BOARD_LEFT + 148, 285, PRIZE_DEFS[2]));
+        // Tempting prizes sitting on the main deck
+        state.tableItems.push(makeTablePrize(-0.42, 0.74, PRIZES[0]));
+        state.tableItems.push(makeTablePrize(0.38, 0.83, PRIZES[1]));
+        state.tableItems.push(makeTablePrize(0.02, 0.61, PRIZES[2]));
 
-        // Run a few settle iterations so initial bed doesn't overlap
-        for (let k = 0; k < 25; k++) {
-          resolveCollisions(true);
-        }
+        // Settle overlaps
+        for (let k = 0; k < 28; k++) solveTablePhysics(true);
       }
 
-      function spawnPrizeIfLow() {
-        const prizeCount = state.items.filter(it => it.kind !== 'coin' && it.kind !== 'big_coin').length;
-        if (prizeCount < 3 && Math.random() < 0.32) {
-          const def = PRIZE_DEFS[Math.floor(Math.random() * PRIZE_DEFS.length)];
-          const x = BOARD_LEFT + 55 + Math.random() * (BOARD_W - 110);
-          const p = createPrize(x, PUSHER_MIN_Y + 26, def);
-          p.dropZ = 34;
-          p.vz = -100;
-          state.items.push(p);
-          addPopup(x, PUSHER_MIN_Y + 20, `✨ ${def.name}掉落!`, '#fde047');
-        }
-      }
-
-      function dropCoinAt(x, free = false) {
+      // =========================================================
+      // 5. Actions: Drop Coin, Mega Coin, Slot Machine, Skills
+      // =========================================================
+      function dropCoin(screenX, free = false, variant = 'silver') {
         if (!free) {
-          if (state.coinsLeft <= 0) {
+          if (state.coins <= 0) {
             bailoutBar.classList.add('show');
-            showToast('没币啦！点下方“赊账 +30 币”继续白嫖！');
+            showToast('没游戏币啦！点下方“赊账 +30 币”继续白嫖！');
             return false;
           }
-          state.coinsLeft -= 1;
-          state.totalDropped += 1;
+          state.coins -= 1;
+          state.dropped += 1;
+          if (state.megaCharge < state.megaMax) {
+            state.megaCharge += 1;
+          }
         }
 
-        if (!state.hasDroppedOnce) {
-          state.hasDroppedOnce = true;
-          tapHint.style.display = 'none';
+        if (!state.hasPlayed) {
+          state.hasPlayed = true;
+          guidePill.style.display = 'none';
         }
 
-        const clampedX = Math.max(BOARD_LEFT + 22, Math.min(BOARD_RIGHT - 22, x));
+        const clampedX = Math.max(W / 2 - 96, Math.min(W / 2 + 96, screenX));
         state.aimX = clampedX;
 
-        const isBig = free && Math.random() < 0.2;
-        const coin = createCoin(clampedX, DROP_Y, isBig, true);
-        state.items.push(coin);
-        audio.playDrop();
+        // Spawn on the upper glass backboard so it visibly bounces through the pegs!
+        state.backboardCoins.push({
+          id: uid++,
+          x: clampedX,
+          y: 86,
+          vx: (Math.random() - 0.5) * 38,
+          vy: 60,
+          r: variant === 'mega' ? 14 : (variant === 'gold' ? 10.5 : 9),
+          variant,
+          stamp: variant === 'mega' ? '霸' : (variant === 'gold' ? '王' : TOKEN_STAMPS[Math.floor(Math.random() * TOKEN_STAMPS.length)]),
+          hitBasket: false,
+        });
 
-        if (!free) {
-          addFever(3.5);
-        }
+        sfx.playInsert();
         updateHUD();
         return true;
       }
 
-      function addFever(amount) {
-        if (state.feverTime > 0) return;
-        state.fever = Math.min(100, state.fever + amount);
-        if (state.fever >= 100) {
-          state.fever = 100;
-          state.feverTime = 8.0;
-          state.feverRainTick = 0;
-          audio.playPrize();
-          showToast('🔥 狂暴金币雨！免费疯狂掉币 8 秒！', 3000);
-          state.screenShake = 10;
+      function triggerSlotMachine() {
+        if (state.slot.spinning) return;
+        state.slot.spinning = true;
+        state.slot.timer = 1.65;
+        state.slot.spinTick = 0;
+        state.slot.bannerText = '🎰 老虎机转动中...';
+
+        // Pick outcome with generous fun odds
+        const roll = Math.random();
+        if (roll < 0.24) {
+          state.slot.targets = ['🪙', '🪙', '🪙'];
+        } else if (roll < 0.44) {
+          state.slot.targets = ['🎁', '🎁', '🎁'];
+        } else if (roll < 0.62) {
+          state.slot.targets = ['🛡️', '🛡️', '🛡️'];
+        } else if (roll < 0.74) {
+          state.slot.targets = ['7️⃣', '7️⃣', '7️⃣'];
+        } else {
+          // Near-miss or small consolation pair!
+          const a = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          let b = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+          if (b === a) b = SLOT_SYMBOLS[(SLOT_SYMBOLS.indexOf(a) + 1) % SLOT_SYMBOLS.length];
+          state.slot.targets = [a, a, b];
+        }
+      }
+
+      function resolveSlotOutcome() {
+        const [a, b, c] = state.slot.targets;
+        state.slot.reels = [a, b, c];
+        state.slot.bannerFlash = 2.5;
+
+        if (a === b && b === c) {
+          state.slotsWon += 1;
+          sfx.playJackpot();
+          state.screenShake = 9;
+
+          if (a === '🪙') {
+            state.slot.bannerText = '🎉 三连游戏币！天降 +8 枚！';
+            showToast('🎰 摇中三连游戏币！免费喷出 8 枚币！');
+            for (let i = 0; i < 8; i++) {
+              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 160, true, i === 0 ? 'gold' : 'silver'), i * 95);
+            }
+          } else if (a === '🎁') {
+            state.slot.bannerText = '🎁 三连盲盒！空投稀有大奖！';
+            showToast('🎰 摇中三连盲盒！大奖掉在台面上了！');
+            const def = PRIZES[Math.floor(Math.random() * PRIZES.length)];
+            const p = makeTablePrize((Math.random() - 0.5) * 1.1, 0.52, def);
+            p.z = 55; p.vz = -120;
+            state.tableItems.push(p);
+            for (let i = 0; i < 4; i++) {
+              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 140, true, 'silver'), i * 110);
+            }
+          } else if (a === '🛡️') {
+            state.slot.bannerText = '🛡️ 三连护栏！双侧防漏 15 秒！';
+            state.wallTime = Math.max(state.wallTime, 15);
+            showToast('🎰 摇中三连护栏！15 秒绝不侧漏！');
+          } else if (a === '7️⃣') {
+            state.slot.bannerText = '🔥 777 超级大奖！狂暴币雨！';
+            state.jackpotTime = 7.5;
+            state.jackpotTick = 0;
+            showToast('🔥 777 SUPER JACKPOT！全机疯狂吐币！', 3200);
+          }
+        } else {
+          // Consolation 2-of-a-kind
+          state.slot.bannerText = '✨ 差点三连！安慰奖 +2 枚币';
+          dropCoin(W / 2 - 25, true, 'silver');
+          setTimeout(() => dropCoin(W / 2 + 25, true, 'silver'), 120);
         }
       }
 
       function addPopup(x, y, text, color = '#fde047') {
-        state.popups.push({
-          x,
-          y,
-          text,
-          color,
-          life: 1.0,
-          vy: -42,
-        });
+        state.popups.push({ x, y, text, color, life: 1.0, vy: -44 });
       }
 
-      function addBurst(x, y, color = '#fde047', count = 10) {
+      function addSparkles(x, y, color = '#fde047', count = 10) {
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-          const spd = 45 + Math.random() * 95;
+          const spd = 45 + Math.random() * 90;
           state.particles.push({
-            x,
-            y,
+            x, y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 30,
-            r: 2.5 + Math.random() * 3,
+            vy: Math.sin(ang) * spd - 35,
+            r: 2.2 + Math.random() * 2.8,
             color,
-            life: 0.7 + Math.random() * 0.35,
+            life: 0.65 + Math.random() * 0.3,
           });
         }
       }
 
-      // ==========================================
-      // 4. Physics Engine (Rigid Circle Packing + Pusher)
-      // ==========================================
-      function resolveCollisions(isSeeding = false) {
-        const items = state.items;
+      // =========================================================
+      // 6. Physics: Pegboard + Dual-Tier 3D Pusher Table
+      // =========================================================
+      function solveTablePhysics(isSeeding = false) {
+        const items = state.tableItems;
         const n = items.length;
 
-        // 1) Circle-circle separation + momentum transfer
+        // 1) Circle-circle collision within the same tier (upper shelf vs lower deck)
         for (let i = 0; i < n; i++) {
           const a = items[i];
-          if (a.dropZ > 6) continue;
+          if (a.z > (a.tier === 1 ? SHELF_Z + 6 : 6)) continue;
           for (let j = i + 1; j < n; j++) {
             const b = items[j];
-            if (b.dropZ > 6) continue;
+            if (a.tier !== b.tier) continue;
+            if (b.z > (b.tier === 1 ? SHELF_Z + 6 : 6)) continue;
 
-            let dx = b.x - a.x;
-            let dy = b.y - a.y;
-            let distSq = dx * dx + dy * dy;
-            const minDist = a.r + b.r - 0.6; // Slight overlap tolerance for tight packing
+            // Aspect compensation: u spans ~2.0 (~280px), v spans ~1.0 (~286px) -> u is ~1.0x v scale
+            let du = b.u - a.u;
+            let dv = (b.v - a.v) * 1.02;
+            const minD = a.r + b.r - 0.005;
+            const dSq = du * du + dv * dv;
 
-            if (distSq < minDist * minDist) {
-              let dist = Math.sqrt(distSq);
-              if (dist < 0.001) {
-                dx = (Math.random() - 0.5) * 0.2;
-                dy = 0.2;
-                dist = Math.hypot(dx, dy);
+            if (dSq < minD * minD) {
+              let dist = Math.sqrt(dSq);
+              if (dist < 0.0005) {
+                du = (Math.random() - 0.5) * 0.01;
+                dv = 0.01;
+                dist = Math.hypot(du, dv);
               }
-              const nx = dx / dist;
-              const ny = dy / dist;
-              const overlap = minDist - dist;
+              const nu = du / dist;
+              const nv = dv / dist;
+              const overlap = minD - dist;
 
-              const totalW = a.weight + b.weight;
-              const ratioA = b.weight / totalW;
-              const ratioB = a.weight / totalW;
+              const tw = a.weight + b.weight;
+              const rA = b.weight / tw;
+              const rB = a.weight / tw;
 
-              // Separate positions
-              a.x -= nx * overlap * ratioA;
-              a.y -= ny * overlap * ratioA;
-              b.x += nx * overlap * ratioB;
-              b.y += ny * overlap * ratioB;
+              a.u -= nu * overlap * rA;
+              a.v -= (nv * overlap * rA) / 1.02;
+              b.u += nu * overlap * rB;
+              b.v += (nv * overlap * rB) / 1.02;
 
               if (!isSeeding) {
-                // Impulse along normal
-                const rvx = b.vx - a.vx;
-                const rvy = b.vy - a.vy;
-                const velAlongNormal = rvx * nx + rvy * ny;
-                if (velAlongNormal < 0) {
-                  const restitution = 0.12;
-                  const imp = -(1 + restitution) * velAlongNormal;
-                  a.vx -= imp * nx * ratioA;
-                  a.vy -= imp * ny * ratioA;
-                  b.vx += imp * nx * ratioB;
-                  b.vy += imp * ny * ratioB;
+                const rvu = b.vu - a.vu;
+                const rvv = b.vv - a.vv;
+                const vn = rvu * nu + rvv * nv;
+                if (vn < 0) {
+                  const imp = -1.12 * vn;
+                  a.vu -= imp * nu * rA;
+                  a.vv -= imp * nv * rA;
+                  b.vu += imp * nu * rB;
+                  b.vv += imp * nv * rB;
                 }
               }
             }
           }
         }
 
-        // 2) Boundary & Pusher Bar Constraints
-        const wallsActive = state.wallTime > 0;
+        // 2) Walls & Dual-tier Pusher interaction
+        const wallsOn = state.wallTime > 0;
+        const pusherSpeedV = Math.max(0, (state.pusherV - state.prevPusherV) * 60);
+
         for (let i = 0; i < n; i++) {
           const it = items[i];
-          if (it.dropZ > 6) continue;
+          const baseZ = it.tier === 1 ? SHELF_Z : 0;
+          if (it.z > baseZ + 6) continue;
 
-          // Back wall (cannot go above pusher back)
-          if (it.y - it.r < PUSHER_MIN_Y - 38) {
-            it.y = PUSHER_MIN_Y - 38 + it.r;
-            if (it.vy < 0) it.vy = 0;
-          }
-
-          // Pusher front face pushes coins forward!
-          // Items that are ahead of the pusher's center line get pushed by pusherY
-          if (it.y > state.pusherY - 12 && it.y - it.r < state.pusherY) {
-            it.y = state.pusherY + it.r;
-            const pusherVel = Math.max(0, (state.pusherY - state.prevPusherY) * 60);
-            if (it.vy < pusherVel) {
-              it.vy = pusherVel * 0.85;
+          if (it.tier === 1) {
+            // Upper shelf: back wall at v = 0.04; falls off onto lower deck if v > state.pusherV!
+            if (it.v < 0.04 + it.r * 0.5) {
+              it.v = 0.04 + it.r * 0.5;
+              if (it.vv < 0) it.vv = 0;
             }
-          }
+            // Side walls always enclose upper shelf
+            if (it.u - it.r < -0.92) { it.u = -0.92 + it.r; it.vu = Math.abs(it.vu) * 0.3; }
+            if (it.u + it.r > 0.92) { it.u = 0.92 - it.r; it.vu = -Math.abs(it.vu) * 0.3; }
 
-          // Left & Right rails
-          // Upper half always has walls; lower half (y > 265) has narrow side gutters unless wall shield is active
-          const inGutterZone = it.y > 275 && it.y < LEDGE_Y - 8;
-          if (wallsActive || !inGutterZone || isSeeding) {
-            if (it.x - it.r < BOARD_LEFT) {
-              it.x = BOARD_LEFT + it.r;
-              if (it.vx < 0) it.vx *= -0.35;
-            }
-            if (it.x + it.r > BOARD_RIGHT) {
-              it.x = BOARD_RIGHT - it.r;
-              if (it.vx > 0) it.vx *= -0.35;
+            // Drop from upper sliding shelf down onto lower main deck!
+            if (!isSeeding && it.v > state.pusherV - 0.01) {
+              it.tier = 0;
+              it.vv = Math.max(it.vv, 0.25);
+              it.vz = -40;
             }
           } else {
-            // Slight inward lip so coins only fall into side gutters if really squeezed out
-            if (it.x - it.r < BOARD_LEFT - 2) {
-              it.vx -= 18 * 0.016;
+            // Lower main deck: pushed forward by the vertical front face of the sliding pusher box!
+            const minV = state.pusherV + it.r * 0.72;
+            if (it.v < minV) {
+              it.v = minV;
+              if (it.vv < pusherSpeedV * 0.9) {
+                it.vv = pusherSpeedV * 0.9;
+              }
             }
-            if (it.x + it.r > BOARD_RIGHT + 2) {
-              it.vx += 18 * 0.016;
+
+            // Side rails: lower half (v > 0.58) has side gutters unless shields are active
+            const inGutter = it.v > 0.58 && it.v < 0.97;
+            if (wallsOn || !inGutter || isSeeding) {
+              if (it.u - it.r < -0.94) {
+                it.u = -0.94 + it.r;
+                if (it.vu < 0) it.vu *= -0.35;
+              }
+              if (it.u + it.r > 0.94) {
+                it.u = 0.94 - it.r;
+                if (it.vu > 0) it.vu *= -0.35;
+              }
+            } else {
+              // Slight outward pull once squeezed past gutter lip
+              if (it.u - it.r < -0.95) it.vu -= 0.04;
+              if (it.u + it.r > 0.95) it.vu += 0.04;
             }
           }
         }
       }
 
       function update(dt) {
-        // Clamp dt to avoid jumps on tab switch
         dt = Math.min(dt, 0.04);
 
-        // 1. Update timers
+        // Cooldowns & timers
         if (state.comboTimer > 0) {
           state.comboTimer -= dt;
           if (state.comboTimer <= 0) state.combo = 0;
         }
-        if (state.wallTime > 0) {
-          state.wallTime = Math.max(0, state.wallTime - dt);
-        }
-        if (state.wallCooldown > 0) {
-          state.wallCooldown = Math.max(0, state.wallCooldown - dt);
-        }
-        if (state.shakeCooldown > 0) {
-          state.shakeCooldown = Math.max(0, state.shakeCooldown - dt);
-        }
-        if (state.screenShake > 0) {
-          state.screenShake = Math.max(0, state.screenShake - dt * 28);
-        }
+        if (state.wallTime > 0) state.wallTime = Math.max(0, state.wallTime - dt);
+        if (state.wallCD > 0) state.wallCD = Math.max(0, state.wallCD - dt);
+        if (state.shakeCD > 0) state.shakeCD = Math.max(0, state.shakeCD - dt);
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 30);
+        if (state.slot.bannerFlash > 0) state.slot.bannerFlash = Math.max(0, state.slot.bannerFlash - dt);
 
-        // Fever mode rain
-        if (state.feverTime > 0) {
-          state.feverTime = Math.max(0, state.feverTime - dt);
-          state.fever = (state.feverTime / 8.0) * 100;
-          state.feverRainTick += dt;
-          if (state.feverRainTick >= 0.42) {
-            state.feverRainTick = 0;
-            const rx = BOARD_LEFT + 34 + Math.random() * (BOARD_W - 68);
-            dropCoinAt(rx, true);
+        // Jackpot Coin Rain
+        if (state.jackpotTime > 0) {
+          state.jackpotTime = Math.max(0, state.jackpotTime - dt);
+          state.jackpotTick += dt;
+          if (state.jackpotTick >= 0.34) {
+            state.jackpotTick = 0;
+            dropCoin(W / 2 + (Math.random() - 0.5) * 180, true, Math.random() < 0.25 ? 'gold' : 'silver');
           }
         }
 
-        // 2. Pusher oscillation
-        state.prevPusherY = state.pusherY;
-        const speed = state.feverTime > 0 ? 2.55 : 1.75;
-        state.pusherPhase += dt * speed;
-        const t = (Math.sin(state.pusherPhase) + 1) * 0.5; // 0..1
-        state.pusherY = PUSHER_MIN_Y + t * (PUSHER_MAX_Y - PUSHER_MIN_Y);
-
-        // 3. Moving bonus gate
-        const gateSpeed = state.feverTime > 0 ? 110 : 72;
-        state.gateX += state.gateDir * gateSpeed * dt;
-        const halfGate = state.gateWidth / 2;
-        if (state.gateX - halfGate < BOARD_LEFT + 14) {
-          state.gateX = BOARD_LEFT + 14 + halfGate;
-          state.gateDir = 1;
-        } else if (state.gateX + halfGate > BOARD_RIGHT - 14) {
-          state.gateX = BOARD_RIGHT - 14 - halfGate;
-          state.gateDir = -1;
-        }
-
-        // 4. Integrate item motion
-        const friction = Math.pow(0.06, dt); // Strong felt/metal table friction
-        for (let i = state.items.length - 1; i >= 0; i--) {
-          const it = state.items[i];
-
-          // Dropping from top slot
-          if (it.dropZ > 0) {
-            it.dropZ += it.vz * dt;
-            it.y += it.vy * dt;
-            it.x += it.vx * dt;
-
-            // Check if coin passes through the moving Bonus Gate!
-            if (!it.hitGate && it.y >= state.gateY - 12 && it.y <= state.gateY + 14) {
-              if (Math.abs(it.x - state.gateX) <= state.gateWidth / 2) {
-                it.hitGate = true;
-                audio.playSlotHit();
-                addFever(16);
-                addBurst(it.x, state.gateY, '#38bdf8', 12);
-                addPopup(it.x, state.gateY - 10, '🎰 幸运门 +3币!', '#38bdf8');
-                // Spawn 2 bonus coins immediately
-                for (let b = 0; b < 2; b++) {
-                  const bx = it.x + (b === 0 ? -18 : 18);
-                  const bonus = createCoin(
-                    Math.max(BOARD_LEFT + 22, Math.min(BOARD_RIGHT - 22, bx)),
-                    PUSHER_MIN_Y + 8,
-                    false,
-                    true
-                  );
-                  bonus.hitGate = true;
-                  state.items.push(bonus);
-                }
+        // Embedded Slot Machine animation
+        if (state.slot.spinning) {
+          state.slot.timer -= dt;
+          state.slot.spinTick += dt;
+          if (state.slot.spinTick >= 0.075) {
+            state.slot.spinTick = 0;
+            sfx.playSlotSpin();
+            for (let r = 0; r < 3; r++) {
+              // Lock reels sequentially
+              if (state.slot.timer > (2 - r) * 0.42) {
+                state.slot.reels[r] = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+              } else {
+                state.slot.reels[r] = state.slot.targets[r];
               }
             }
-
-            if (it.dropZ <= 0) {
-              it.dropZ = 0;
-              it.vy *= 0.25;
-              it.vx *= 0.25;
-            }
-          } else {
-            it.x += it.vx * dt;
-            it.y += it.vy * dt;
-            it.vx *= friction;
-            it.vy *= friction;
-
-            // Subtle gravity tip when hanging over the front ledge
-            if (it.y > LEDGE_Y - it.r * 0.45) {
-              it.vy += 120 * dt;
-            }
+          }
+          if (state.slot.timer <= 0) {
+            state.slot.spinning = false;
+            resolveSlotOutcome();
           }
         }
 
-        // 5. Multi-iteration solver so pushes propagate all the way to the front edge!
-        for (let iter = 0; iter < 7; iter++) {
-          resolveCollisions(false);
+        // Pusher oscillation (moves upper shelf coins along with it!)
+        state.prevPusherV = state.pusherV;
+        const pSpeed = state.jackpotTime > 0 ? 2.5 : 1.7;
+        state.pusherPhase += dt * pSpeed;
+        const wave = (Math.sin(state.pusherPhase) + 1) * 0.5;
+        state.pusherV = PUSHER_MIN_V + wave * (PUSHER_MAX_V - PUSHER_MIN_V);
+        const deltaPusherV = state.pusherV - state.prevPusherV;
+
+        // Moving SPIN basket at bottom of pegboard
+        const bSpd = state.jackpotTime > 0 ? 115 : 74;
+        state.basketX += state.basketDir * bSpd * dt;
+        const bLimit = 98 - state.basketW / 2;
+        if (state.basketX < W / 2 - bLimit) { state.basketX = W / 2 - bLimit; state.basketDir = 1; }
+        if (state.basketX > W / 2 + bLimit) { state.basketX = W / 2 + bLimit; state.basketDir = -1; }
+
+        // Peg flash decay
+        PEGS.forEach(p => { if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 5); });
+
+        // 1) Update backboard falling coins (Pegboard physics!)
+        for (let i = state.backboardCoins.length - 1; i >= 0; i--) {
+          const c = state.backboardCoins[i];
+          c.vy += 420 * dt;
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+
+          // Side glass bounds
+          if (c.x - c.r < W / 2 - 104) { c.x = W / 2 - 104 + c.r; c.vx = Math.abs(c.vx) * 0.6; }
+          if (c.x + c.r > W / 2 + 104) { c.x = W / 2 + 104 - c.r; c.vx = -Math.abs(c.vx) * 0.6; }
+
+          // Bounce off metal pegs!
+          for (const peg of PEGS) {
+            const dx = c.x - peg.x;
+            const dy = c.y - peg.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = c.r + peg.r;
+            if (dist < minD && dist > 0.01) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              c.x = peg.x + nx * minD;
+              c.y = peg.y + ny * minD;
+              const dot = c.vx * nx + c.vy * ny;
+              if (dot < 0) {
+                c.vx -= 1.55 * dot * nx;
+                c.vy -= 1.55 * dot * ny;
+                c.vx += (Math.random() - 0.5) * 35;
+                peg.flash = 1;
+                sfx.playPegHit();
+              }
+            }
+          }
+
+          // Check SPIN basket sensor!
+          if (!c.hitBasket && c.y >= state.basketY - 8 && c.y <= state.basketY + 14) {
+            if (Math.abs(c.x - state.basketX) <= state.basketW / 2) {
+              c.hitBasket = true;
+              addSparkles(c.x, state.basketY, '#38bdf8', 12);
+              addPopup(c.x, state.basketY - 12, '🎰 触发老虎机!', '#38bdf8');
+              triggerSlotMachine();
+            }
+          }
+
+          // Land onto the upper sliding pusher shelf!
+          if (c.y >= DECK_BACK_Y + 6) {
+            state.backboardCoins.splice(i, 1);
+            const u = Math.max(-0.84, Math.min(0.84, (c.x - W / 2) / DECK_HALF_W_BACK));
+            const landTier = state.pusherV > 0.22 ? 1 : 0;
+            const landV = landTier === 1 ? Math.max(0.08, state.pusherV - 0.12) : state.pusherV + 0.08;
+            const tc = makeTableCoin(u, landV, landTier, c.variant);
+            tc.stamp = c.stamp;
+            tc.z = (landTier === 1 ? SHELF_Z : 0) + 18;
+            tc.vz = -110;
+            tc.vv = 0.22;
+            if (c.variant === 'mega') {
+              state.screenShake = 8;
+              sfx.playThud();
+              addPopup(c.x, DECK_BACK_Y + 24, '💥 巨无霸砸场!', '#fde047');
+            }
+            state.tableItems.push(tc);
+          }
         }
 
-        // 6. Check Wins (front ledge) & Side Gutter Losses
-        for (let i = state.items.length - 1; i >= 0; i--) {
-          const it = state.items[i];
-          if (it.dropZ > 0) continue;
+        // 2) Update Table Items (Upper Shelf + Lower Deck)
+        const friction = Math.pow(0.055, dt);
+        for (let i = state.tableItems.length - 1; i >= 0; i--) {
+          const it = state.tableItems[i];
+          const baseZ = it.tier === 1 ? SHELF_Z : 0;
 
-          // Won! Fell off the front cliff
-          if (it.y - it.r * 0.25 > LEDGE_Y) {
-            state.items.splice(i, 1);
-            state.falling.push({
+          if (it.z > baseZ) {
+            it.vz -= 420 * dt;
+            it.z += it.vz * dt;
+            if (it.z <= baseZ) {
+              it.z = baseZ;
+              it.vz = 0;
+            }
+          }
+
+          // Upper shelf coins gently ride forward with the sliding shelf (static friction)
+          if (it.tier === 1 && deltaPusherV > 0) {
+            it.v += deltaPusherV * 0.65;
+          }
+
+          it.u += it.vu * dt;
+          it.v += it.vv * dt;
+          it.vu *= friction;
+          it.vv *= friction;
+
+          // Slight gravity tip when hanging over the front cliff
+          if (it.tier === 0 && it.v > 0.94) {
+            it.vv += 0.55 * dt;
+          }
+        }
+
+        // Multi-iteration rigid packing solver
+        for (let k = 0; k < 7; k++) solveTablePhysics(false);
+
+        // 3) Check Wins (front cliff v > 1.01) & Side Gutter Losses
+        for (let i = state.tableItems.length - 1; i >= 0; i--) {
+          const it = state.tableItems[i];
+          if (it.tier !== 0) continue;
+
+          if (it.v > 1.01) {
+            state.tableItems.splice(i, 1);
+            const p = project(it.u, 1.0, 0);
+            state.chuteItems.push({
               ...it,
-              vy: Math.max(120, it.vy + 140),
-              vx: it.vx * 0.6,
-              rotSpeed: (Math.random() - 0.5) * 14,
+              sx: p.x,
+              sy: p.y,
+              vx: it.vu * 90 + (Math.random() - 0.5) * 35,
+              vy: 90 + Math.random() * 50,
+              spin: Math.random() * 6,
+              rotSpd: (Math.random() - 0.5) * 16,
               won: true,
             });
 
-            // Award coins
-            state.coinsLeft += it.value;
-            state.totalWon += it.value;
+            state.coins += it.value;
+            state.won += it.value;
             state.combo += 1;
-            state.comboTimer = 1.6;
+            state.comboTimer = 1.65;
             if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-
-            if (it.kind !== 'coin' && it.kind !== 'big_coin') {
-              state.prizesWon += 1;
-              audio.playPrize();
-              addFever(22);
-              addBurst(it.x, LEDGE_Y, it.color, 18);
-              addPopup(it.x, LEDGE_Y - 12, `${it.label} +${it.value}币!`, '#fde047');
-              state.screenShake = 7;
-              if (it.kind === 'box') {
-                showToast('🎁 开出神秘盲盒！额外喷出 5 枚金币！');
-                for (let k = 0; k < 5; k++) {
-                  dropCoinAt(BOARD_LEFT + 45 + Math.random() * (BOARD_W - 90), true);
-                }
-              }
-              spawnPrizeIfLow();
-            } else {
-              audio.playWinCoin(state.combo);
-              addFever(it.kind === 'big_coin' ? 8 : 2.2);
-              addBurst(it.x, LEDGE_Y, '#fbbf24', it.kind === 'big_coin' ? 12 : 6);
-              const comboTxt = state.combo >= 5 ? ` (${state.combo}连!)` : '';
-              addPopup(it.x, LEDGE_Y - 8, `+${it.value}${comboTxt}`, it.kind === 'big_coin' ? '#fde047' : '#4ade80');
-              if (state.combo >= 6) state.screenShake = Math.min(6, state.combo * 0.6);
-            }
             bailoutBar.classList.remove('show');
+
+            const isPrize = it.kind !== 'silver' && it.kind !== 'gold' && it.kind !== 'mega';
+            if (isPrize) {
+              state.prizes += 1;
+              sfx.playJackpot();
+              state.screenShake = 7;
+              addSparkles(p.x, p.y, it.c1, 18);
+              addPopup(p.x, p.y - 12, `${it.label} +${it.value}币!`, '#fde047');
+              // Replenish a prize on the deck
+              if (state.tableItems.filter(x => x.kind !== 'silver' && x.kind !== 'gold' && x.kind !== 'mega').length < 3) {
+                const def = PRIZES[Math.floor(Math.random() * PRIZES.length)];
+                const np = makeTablePrize((Math.random() - 0.5) * 1.1, 0.5, def);
+                np.z = 40; np.vz = -90;
+                state.tableItems.push(np);
+              }
+            } else {
+              sfx.playWinClink(state.combo);
+              addSparkles(p.x, p.y, it.kind === 'silver' ? '#e5e7eb' : '#fde047', it.kind === 'mega' ? 16 : 6);
+              const cTxt = state.combo >= 5 ? ` ${state.combo}连!` : '';
+              addPopup(p.x, p.y - 10, `+${it.value}${cTxt}`, it.kind === 'silver' ? '#4ade80' : '#fde047');
+              if (state.combo >= 6) state.screenShake = Math.min(6, state.combo * 0.55);
+            }
             continue;
           }
 
-          // Lost to side gutters (when wall shield is off)
-          if (state.wallTime <= 0 && (it.x < BOARD_LEFT - it.r * 0.65 || it.x > BOARD_RIGHT + it.r * 0.65)) {
-            state.items.splice(i, 1);
-            state.falling.push({
+          // Lost to side gutters
+          if (state.wallTime <= 0 && (it.u < -1.03 || it.u > 1.03)) {
+            state.tableItems.splice(i, 1);
+            const p = project(it.u, it.v, 0);
+            state.chuteItems.push({
               ...it,
-              vy: 150,
-              vx: it.x < BOARD_LEFT ? -45 : 45,
-              rotSpeed: 8,
+              sx: p.x,
+              sy: p.y,
+              vx: it.u < 0 ? -42 : 42,
+              vy: 120,
+              spin: 0,
+              rotSpd: 10,
               won: false,
             });
-            addPopup(
-              it.x < BOARD_LEFT ? BOARD_LEFT + 14 : BOARD_RIGHT - 14,
-              it.y,
-              '漏了💸',
-              '#f87171'
-            );
+            addPopup(it.u < 0 ? p.x + 22 : p.x - 22, p.y, '侧漏💸', '#f87171');
           }
         }
 
-        // Keep the board exciting if somehow too sparse
-        if (state.items.length < 34) {
-          const rx = BOARD_LEFT + 35 + Math.random() * (BOARD_W - 70);
-          state.items.push(createCoin(rx, PUSHER_MIN_Y + 12, false, true));
+        // Keep upper shelf stocked if somehow sparse
+        if (state.tableItems.length < 36) {
+          state.tableItems.push(makeTableCoin((Math.random() - 0.5) * 1.4, 0.14, 1, 'silver'));
         }
 
-        // 7. Update tumbling chute items
-        for (let i = state.falling.length - 1; i >= 0; i--) {
-          const f = state.falling[i];
+        // 4) Update Chute tumbling coins -> land into visible bottom return tray!
+        for (let i = state.chuteItems.length - 1; i >= 0; i--) {
+          const f = state.chuteItems[i];
           f.vy += 680 * dt;
-          f.x += f.vx * dt;
-          f.y += f.vy * dt;
-          f.spin += f.rotSpeed * dt;
-          if (f.y > H + 30) {
-            state.falling.splice(i, 1);
+          f.sx += f.vx * dt;
+          f.sy += f.vy * dt;
+          f.spin += f.rotSpd * dt;
+
+          if (f.won && f.sy >= TRAY_BOTTOM_Y - 12) {
+            state.chuteItems.splice(i, 1);
+            // Add to visible tray pile briefly so you SEE the coins piling up in the return slot!
+            state.trayPile.push({
+              x: Math.max(52, Math.min(W - 52, f.sx)),
+              y: TRAY_BOTTOM_Y - 10 - Math.random() * 14,
+              kind: f.kind,
+              label: f.label,
+              life: 3.5,
+            });
+            if (state.trayPile.length > 26) state.trayPile.shift();
+          } else if (f.sy > H + 40) {
+            state.chuteItems.splice(i, 1);
           }
         }
 
-        // 8. Update particles
+        for (let i = state.trayPile.length - 1; i >= 0; i--) {
+          state.trayPile[i].life -= dt;
+          if (state.trayPile[i].life <= 0) state.trayPile.splice(i, 1);
+        }
+
+        // 5) Particles & Popups
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.vy += 260 * dt;
@@ -1332,112 +1442,122 @@
           p.life -= dt;
           if (p.life <= 0) state.particles.splice(i, 1);
         }
-
-        // 9. Update floating popups
         for (let i = state.popups.length - 1; i >= 0; i--) {
           const pop = state.popups[i];
           pop.y += pop.vy * dt;
-          pop.life -= dt * 1.15;
+          pop.life -= dt * 1.1;
           if (pop.life <= 0) state.popups.splice(i, 1);
         }
 
-        // Show bailout if out of coins and nothing is falling
-        if (state.coinsLeft <= 0 && state.falling.length === 0) {
+        if (state.coins <= 0 && state.backboardCoins.length === 0 && state.chuteItems.length === 0) {
           bailoutBar.classList.add('show');
         }
 
         updateHUD();
       }
 
-      // ==========================================
-      // 5. Rendering (Rich Arcade Cabinet Visuals)
-      // ==========================================
-      function drawCoinOrPrize(it, isFalling = false) {
-        const scale = 1 + (it.dropZ || 0) * 0.01;
-        const shadowOffset = 3 + (it.dropZ || 0) * 0.45;
+      // =========================================================
+      // 7. 3D Arcade Cabinet & Metallic Token Renderer
+      // =========================================================
+      function drawArcadeToken(x, y, rx, ry, thickness, variant, stamp, tilt = 1) {
+        const isSilver = variant === 'silver';
+        const isMega = variant === 'mega';
 
         ctx.save();
-        ctx.translate(it.x, it.y);
-        if (isFalling) {
-          ctx.scale(scale, Math.max(0.35, Math.abs(Math.cos(it.spin)) * scale));
-        } else {
-          // Slight tipping squeeze when hanging off the front ledge!
-          const overhang = Math.max(0, (it.y - (LEDGE_Y - it.r * 0.7)) / it.r);
-          const tiltY = Math.max(0.75, 1 - overhang * 0.22);
-          ctx.scale(scale, scale * tiltY);
-        }
+        ctx.translate(x, y);
 
-        // Drop shadow
+        // Contact shadow
         ctx.beginPath();
-        ctx.arc(1.5, shadowOffset, it.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.ellipse(1.5, thickness + 2.5, rx * 1.02, ry * 0.96, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
         ctx.fill();
 
-        if (it.kind === 'coin' || it.kind === 'big_coin') {
-          const isBig = it.kind === 'big_coin';
-          // 3D rim thickness
-          ctx.beginPath();
-          ctx.arc(0, 2.2, it.r, 0, Math.PI * 2);
-          ctx.fillStyle = isBig ? '#9a3412' : '#92400e';
-          ctx.fill();
+        // 3D Cylindrical Metal Side Rim (with subtle reeded edge texture!)
+        ctx.beginPath();
+        ctx.ellipse(0, thickness, rx, ry * tilt, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSilver ? '#52525b' : (isMega ? '#991b1b' : '#92400e');
+        ctx.fill();
 
-          // Coin face metallic gradient
-          const grad = ctx.createRadialGradient(-it.r * 0.3, -it.r * 0.35, 2, 0, 0, it.r);
-          if (isBig) {
-            grad.addColorStop(0, '#fef9c3');
-            grad.addColorStop(0.45, '#facc15');
-            grad.addColorStop(0.85, '#ea580c');
-            grad.addColorStop(1, '#9a3412');
-          } else {
-            grad.addColorStop(0, '#fef08a');
-            grad.addColorStop(0.5, '#f59e0b');
-            grad.addColorStop(0.9, '#b45309');
-            grad.addColorStop(1, '#78350f');
-          }
-          ctx.beginPath();
-          ctx.arc(0, 0, it.r, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
+        // Side metallic wall connecting bottom & top ellipses
+        ctx.fillStyle = isSilver ? '#71717a' : (isMega ? '#b91c1c' : '#b45309');
+        ctx.fillRect(-rx, 0, rx * 2, thickness);
 
-          // Inner engraved ring
-          ctx.beginPath();
-          ctx.arc(0, 0, it.r * 0.74, 0, Math.PI * 2);
-          ctx.strokeStyle = isBig ? 'rgba(255,255,255,0.65)' : 'rgba(254, 243, 199, 0.55)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-
-          // Stamped symbol
-          ctx.fillStyle = isBig ? '#7c2d12' : '#78350f';
-          ctx.font = `900 ${isBig ? 14 : 11}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(isBig ? '5' : '¥', 0, 0.5);
-        } else {
-          // Collectible Prize Token
-          ctx.beginPath();
-          ctx.arc(0, 3, it.r, 0, Math.PI * 2);
-          ctx.fillStyle = it.rim;
-          ctx.fill();
-
-          const grad = ctx.createRadialGradient(-5, -5, 2, 0, 0, it.r);
+        // Top metallic face with radial specular highlight
+        const grad = ctx.createRadialGradient(-rx * 0.32, -ry * 0.35, 1, 0, 0, rx);
+        if (isSilver) {
+          // Authentic brushed stainless steel arcade token!
           grad.addColorStop(0, '#ffffff');
-          grad.addColorStop(0.35, it.color);
-          grad.addColorStop(1, it.rim);
-          ctx.beginPath();
-          ctx.arc(0, 0, it.r, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#fef9c3';
-          ctx.stroke();
-
-          ctx.font = '18px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(it.label, 0, 1);
+          grad.addColorStop(0.35, '#e4e4e7');
+          grad.addColorStop(0.75, '#a1a1aa');
+          grad.addColorStop(1, '#52525b');
+        } else if (isMega) {
+          // Giant Red-Gold Bulldozer Token
+          grad.addColorStop(0, '#fef9c3');
+          grad.addColorStop(0.4, '#facc15');
+          grad.addColorStop(0.78, '#ef4444');
+          grad.addColorStop(1, '#7f1d1d');
+        } else {
+          // Classic Brass/Gold 5x Token
+          grad.addColorStop(0, '#fef9c3');
+          grad.addColorStop(0.4, '#fde047');
+          grad.addColorStop(0.8, '#d97706');
+          grad.addColorStop(1, '#78350f');
         }
 
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry * tilt, 0, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Engraved inner groove ring
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.76, ry * 0.76 * tilt, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = isSilver ? 'rgba(255,255,255,0.75)' : 'rgba(254,243,199,0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Embossed non-sensitive game token text ("游", "★", "发", "PLAY", "王", "霸")
+        ctx.save();
+        ctx.scale(1, Math.max(0.45, (ry * tilt) / rx));
+        ctx.fillStyle = isSilver ? '#3f3f46' : (isMega ? '#7f1d1d' : '#78350f');
+        const fontSize = stamp.length > 2 ? rx * 0.56 : rx * 0.92;
+        ctx.font = `900 ${Math.max(7, fontSize)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(stamp, 0, 0.8);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawPrizeItem(it, x, y, r) {
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Shadow
+        ctx.beginPath();
+        ctx.ellipse(2, 6, r * 1.05, r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.fill();
+
+        // 3D Capsule / Stand Base
+        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.4, 2, 0, 0, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, it.c1);
+        grad.addColorStop(1, it.c2);
+
+        ctx.beginPath();
+        ctx.arc(0, -3, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fef9c3';
+        ctx.stroke();
+
+        ctx.font = `${Math.round(r * 1.15)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.label, 0, -2);
         ctx.restore();
       }
 
@@ -1452,18 +1572,13 @@
         ctx.save();
         ctx.scale(dpr, dpr);
 
-        // Fit logical W x H into rect cleanly (centered, aspect preserved)
-        const scaleX = rect.width / W;
-        const scaleY = rect.height / H;
-        const scale = Math.min(scaleX, scaleY);
+        const scale = Math.min(rect.width / W, rect.height / H);
         const offsetX = (rect.width - W * scale) / 2;
         const offsetY = (rect.height - H * scale) / 2;
 
-        // Fill background
-        ctx.fillStyle = '#14110f';
+        ctx.fillStyle = '#0e0b0a';
         ctx.fillRect(0, 0, rect.width, rect.height);
 
-        // Apply screen shake
         let sx = 0, sy = 0;
         if (state.screenShake > 0.2) {
           sx = (Math.random() - 0.5) * state.screenShake;
@@ -1473,164 +1588,341 @@
         ctx.translate(offsetX + sx, offsetY + sy);
         ctx.scale(scale, scale);
 
-        // --- 1. Back Wall & Drop Zone ---
-        const backGrad = ctx.createLinearGradient(0, 0, 0, PUSHER_MAX_Y);
-        backGrad.addColorStop(0, '#450a0a');
-        backGrad.addColorStop(1, '#1c1917');
-        ctx.fillStyle = backGrad;
-        ctx.fillRect(0, 0, W, LEDGE_Y);
+        // ===================================================
+        // A. BACKBOARD (Slot Machine + Pegboard + Moving Basket)
+        // ===================================================
+        const backL = W / 2 - DECK_HALF_W_BACK;
+        const backR = W / 2 + DECK_HALF_W_BACK;
+        const backW = DECK_HALF_W_BACK * 2;
 
-        // Side gutters (dark pits on left and right)
-        ctx.fillStyle = '#090807';
-        ctx.fillRect(0, 275, BOARD_LEFT, LEDGE_Y - 275);
-        ctx.fillRect(BOARD_RIGHT, 275, W - BOARD_RIGHT, LEDGE_Y - 275);
+        // Inner cabinet dark crimson backboard
+        const bbGrad = ctx.createLinearGradient(0, 0, 0, DECK_BACK_Y);
+        bbGrad.addColorStop(0, '#450a0a');
+        bbGrad.addColorStop(0.55, '#7f1d1d');
+        bbGrad.addColorStop(1, '#291515');
+        ctx.fillStyle = bbGrad;
+        ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
 
-        // Gutter warning stripes
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
-        ctx.font = '700 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('漏', BOARD_LEFT / 2, 350);
-        ctx.fillText('币', BOARD_LEFT / 2, 366);
-        ctx.fillText('漏', BOARD_RIGHT + (W - BOARD_RIGHT) / 2, 350);
-        ctx.fillText('币', BOARD_RIGHT + (W - BOARD_RIGHT) / 2, 366);
+        // Left & right angled cabinet inner side walls (gives instant 3D box depth!)
+        const frontL = W / 2 - DECK_HALF_W_FRONT;
+        const frontR = W / 2 + DECK_HALF_W_FRONT;
 
-        // --- 2. Main Felt / Metallic Playfield Deck ---
-        const deckGrad = ctx.createLinearGradient(0, PUSHER_MIN_Y, 0, LEDGE_Y);
-        deckGrad.addColorStop(0, '#292524');
-        deckGrad.addColorStop(0.55, '#3b2f2f');
-        deckGrad.addColorStop(1, '#57362b');
-        ctx.fillStyle = deckGrad;
-        ctx.fillRect(BOARD_LEFT, PUSHER_MIN_Y - 36, BOARD_W, LEDGE_Y - (PUSHER_MIN_Y - 36));
+        ctx.fillStyle = '#271515';
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(backL, 0); ctx.lineTo(backL, DECK_BACK_Y); ctx.lineTo(frontL, DECK_FRONT_Y); ctx.lineTo(0, DECK_FRONT_Y);
+        ctx.closePath(); ctx.fill();
 
-        // Subtle arcade lane chevron markings on deck
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.08)';
-        ctx.lineWidth = 2;
-        for (let y = 260; y < LEDGE_Y - 20; y += 36) {
+        ctx.beginPath();
+        ctx.moveTo(W, 0); ctx.lineTo(backR, 0); ctx.lineTo(backR, DECK_BACK_Y); ctx.lineTo(frontR, DECK_FRONT_Y); ctx.lineTo(W, DECK_FRONT_Y);
+        ctx.closePath(); ctx.fill();
+
+        // Embedded 3-Reel Slot Machine Panel (Top Center of Backboard)
+        const slotW = 162, slotH = 54;
+        const slotX = W / 2 - slotW / 2, slotY = 12;
+        ctx.fillStyle = '#1c1917';
+        ctx.strokeStyle = state.jackpotTime > 0 ? '#38bdf8' : '#f59e0b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(slotX, slotY, slotW, slotH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // 3 Reels
+        for (let r = 0; r < 3; r++) {
+          const rx = slotX + 12 + r * 48;
+          const ry = slotY + 7;
+          ctx.fillStyle = '#fffbeb';
           ctx.beginPath();
-          ctx.moveTo(BOARD_LEFT + 30, y);
-          ctx.lineTo(W / 2, y + 14);
-          ctx.lineTo(BOARD_RIGHT - 30, y);
+          ctx.roundRect(rx, ry, 42, 30, 6);
+          ctx.fill();
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
+
+          ctx.font = '20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(state.slot.reels[r], rx + 21, ry + 16);
         }
 
-        // Front Ledge Gold Lip
-        const lipGrad = ctx.createLinearGradient(0, LEDGE_Y - 6, 0, LEDGE_Y + 12);
-        lipGrad.addColorStop(0, '#f59e0b');
-        lipGrad.addColorStop(0.5, '#fde047');
-        lipGrad.addColorStop(1, '#78350f');
-        ctx.fillStyle = lipGrad;
-        ctx.fillRect(BOARD_LEFT - 2, LEDGE_Y - 3, BOARD_W + 4, 12);
-
-        // --- 3. Lower Win Chute ---
-        const chuteGrad = ctx.createLinearGradient(0, LEDGE_Y + 9, 0, H);
-        chuteGrad.addColorStop(0, '#0c0a09');
-        chuteGrad.addColorStop(0.7, '#1c1917');
-        chuteGrad.addColorStop(1, '#451a03');
-        ctx.fillStyle = chuteGrad;
-        ctx.fillRect(0, LEDGE_Y + 9, W, H - LEDGE_Y);
-
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
-        ctx.font = '800 13px sans-serif';
+        // Slot Status Banner
+        ctx.fillStyle = state.slot.bannerFlash > 0 ? '#fde047' : '#d6d3d1';
+        ctx.font = '800 9.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('▼ 落币获奖区 ▼', W / 2, H - 22);
+        ctx.fillText(state.slot.bannerText, W / 2, slotY + 47);
 
-        // --- 4. Sliding Metallic Pusher Shelf ---
-        const pusherTop = state.pusherY - 96;
-        const pGrad = ctx.createLinearGradient(0, pusherTop, 0, state.pusherY);
-        pGrad.addColorStop(0, '#52525b');
-        pGrad.addColorStop(0.65, '#a1a1aa');
-        pGrad.addColorStop(0.92, '#e4e4e7');
-        pGrad.addColorStop(1, '#71717a');
-        ctx.fillStyle = pGrad;
-        ctx.fillRect(BOARD_LEFT + 1, pusherTop, BOARD_W - 2, 96);
-
-        // Pusher front vertical 3D face
-        const faceGrad = ctx.createLinearGradient(0, state.pusherY, 0, state.pusherY + 12);
-        faceGrad.addColorStop(0, '#f59e0b');
-        faceGrad.addColorStop(1, '#92400e');
-        ctx.fillStyle = faceGrad;
-        ctx.fillRect(BOARD_LEFT + 1, state.pusherY - 2, BOARD_W - 2, 10);
-
-        // Decorative grooves on pusher
-        ctx.strokeStyle = 'rgba(24, 24, 27, 0.25)';
-        ctx.lineWidth = 2;
-        for (let gx = BOARD_LEFT + 28; gx < BOARD_RIGHT - 10; gx += 34) {
-          ctx.beginPath();
-          ctx.moveTo(gx, pusherTop + 10);
-          ctx.lineTo(gx, state.pusherY - 8);
-          ctx.stroke();
-        }
-
-        // --- 5. Top Dropper Rail & Moving Bonus Gate ---
-        // Rail bar
+        // Top Coin Dropper Rail & Sliding Nozzle (y = 76)
         ctx.fillStyle = '#292524';
-        ctx.fillRect(BOARD_LEFT, 28, BOARD_W, 14);
+        ctx.fillRect(backL + 6, 73, backW - 12, 8);
         ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(BOARD_LEFT, 28, BOARD_W, 14);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(backL + 6, 73, backW - 12, 8);
 
-        // Aiming Nozzle
+        // Aim Nozzle
         ctx.save();
-        ctx.translate(state.aimX, 36);
+        ctx.translate(state.aimX, 78);
         ctx.fillStyle = '#facc15';
         ctx.beginPath();
-        ctx.moveTo(-14, -10);
-        ctx.lineTo(14, -10);
-        ctx.lineTo(8, 12);
-        ctx.lineTo(-8, 12);
+        ctx.moveTo(-12, -7); ctx.lineTo(12, -7); ctx.lineTo(7, 10); ctx.lineTo(-7, 10);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
 
-        // Moving Bonus Gate (幸运门)
-        const gx = state.gateX - state.gateWidth / 2;
+        // Pegboard Metal Pins
+        for (const peg of PEGS) {
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
+          ctx.fillStyle = peg.flash > 0 ? '#38bdf8' : '#e4e4e7';
+          ctx.fill();
+          ctx.strokeStyle = '#52525b';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Moving SPIN Sensor Basket (bottom of pegboard)
         ctx.save();
-        ctx.fillStyle = state.feverTime > 0 ? '#f43f5e' : '#0284c7';
+        const bx = state.basketX - state.basketW / 2;
+        ctx.fillStyle = state.jackpotTime > 0 ? '#f43f5e' : '#0284c7';
         ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.roundRect(gx, state.gateY - 12, state.gateWidth, 24, 8);
+        ctx.roundRect(bx, state.basketY - 10, state.basketW, 20, 7);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#fff';
-        ctx.font = '800 11px sans-serif';
+        ctx.font = '900 10px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🎰 +3币门', state.gateX, state.gateY + 0.5);
+        ctx.fillText('🎰 摇奖口', state.basketX, state.basketY + 0.5);
         ctx.restore();
 
-        // --- 6. Side Rails & Active Wall Shields ---
-        // Upper fixed rails
-        ctx.fillStyle = '#b45309';
-        ctx.fillRect(BOARD_LEFT - 6, 20, 6, 256);
-        ctx.fillRect(BOARD_RIGHT, 20, 6, 256);
+        // Falling Backboard Coins (behind glass!)
+        for (const c of state.backboardCoins) {
+          drawArcadeToken(c.x, c.y, c.r, c.r * 0.95, 2.5, c.variant, c.stamp, 1);
+        }
 
-        // Lower retractable bumpers (when 升护栏 is active)
+        // ===================================================
+        // B. 3D TRAPEZOIDAL MAIN DECK (Lower Table)
+        // ===================================================
+        const pBL = project(-1, 0, 0);
+        const pBR = project(1, 0, 0);
+        const pFL = project(-1, 1, 0);
+        const pFR = project(1, 1, 0);
+
+        // Main deck brushed metallic/red velvet surface
+        const deckGrad = ctx.createLinearGradient(0, DECK_BACK_Y, 0, DECK_FRONT_Y);
+        deckGrad.addColorStop(0, '#272220');
+        deckGrad.addColorStop(0.5, '#3f2e2b');
+        deckGrad.addColorStop(1, '#5c382c');
+
+        ctx.beginPath();
+        ctx.moveTo(pBL.x, pBL.y);
+        ctx.lineTo(pBR.x, pBR.y);
+        ctx.lineTo(pFR.x, pFR.y);
+        ctx.lineTo(pFL.x, pFL.y);
+        ctx.closePath();
+        ctx.fillStyle = deckGrad;
+        ctx.fill();
+
+        // Perspective guide lines on deck (adds strong 3D depth!)
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.09)';
+        ctx.lineWidth = 1.4;
+        [-0.5, 0, 0.5].forEach(u => {
+          const a = project(u, 0, 0);
+          const b = project(u, 1, 0);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        });
+        [0.55, 0.72, 0.88].forEach(v => {
+          const a = project(-0.96, v, 0);
+          const b = project(0.96, v, 0);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        });
+
+        // Side Gutter Dark Pits (left & right outside trapezoid on lower half)
+        const gStartL = project(-1, 0.58, 0);
+        const gStartR = project(1, 0.58, 0);
+        ctx.fillStyle = '#090706';
+        ctx.beginPath();
+        ctx.moveTo(gStartL.x - 18, gStartL.y); ctx.lineTo(gStartL.x, gStartL.y);
+        ctx.lineTo(pFL.x, pFL.y); ctx.lineTo(pFL.x - 20, pFL.y);
+        ctx.closePath(); ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(gStartR.x, gStartR.y); ctx.lineTo(gStartR.x + 18, gStartR.y);
+        ctx.lineTo(pFR.x + 20, pFR.y); ctx.lineTo(pFR.x, pFR.y);
+        ctx.closePath(); ctx.fill();
+
+        // Front Cliff 3D Thickness Lip (golden metal drop edge!)
+        const lipGrad = ctx.createLinearGradient(0, DECK_FRONT_Y, 0, DECK_FRONT_Y + 18);
+        lipGrad.addColorStop(0, '#fde047');
+        lipGrad.addColorStop(0.45, '#d97706');
+        lipGrad.addColorStop(1, '#451a03');
+        ctx.fillStyle = lipGrad;
+        ctx.beginPath();
+        ctx.moveTo(pFL.x - 2, DECK_FRONT_Y);
+        ctx.lineTo(pFR.x + 2, DECK_FRONT_Y);
+        ctx.lineTo(pFR.x + 4, DECK_FRONT_Y + 16);
+        ctx.lineTo(pFL.x - 4, DECK_FRONT_Y + 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // ===================================================
+        // C. 3D SLIDING UPPER PUSHER SHELF (The Iconic Moving Box!)
+        // ===================================================
+        const sBL = project(-0.98, 0, SHELF_Z);
+        const sBR = project(0.98, 0, SHELF_Z);
+        const sFL = project(-0.98, state.pusherV, SHELF_Z);
+        const sFR = project(0.98, state.pusherV, SHELF_Z);
+        const sFL_bot = project(-0.98, state.pusherV, 0);
+        const sFR_bot = project(0.98, state.pusherV, 0);
+
+        // Cast shadow from upper shelf onto lower deck!
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(sFL_bot.x, sFL_bot.y);
+        ctx.lineTo(sFR_bot.x, sFR_bot.y);
+        ctx.lineTo(sFR_bot.x + 2, sFR_bot.y + 12);
+        ctx.lineTo(sFL_bot.x - 2, sFL_bot.y + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Upper shelf metallic top surface
+        const topShelfGrad = ctx.createLinearGradient(0, sBL.y, 0, sFL.y);
+        topShelfGrad.addColorStop(0, '#52525b');
+        topShelfGrad.addColorStop(0.65, '#a1a1aa');
+        topShelfGrad.addColorStop(1, '#e4e4e7');
+        ctx.fillStyle = topShelfGrad;
+        ctx.beginPath();
+        ctx.moveTo(sBL.x, sBL.y); ctx.lineTo(sBR.x, sBR.y);
+        ctx.lineTo(sFR.x, sFR.y); ctx.lineTo(sFL.x, sFL.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vertical front push-wall of the 3D pusher box (clearly shows thickness!)
+        const wallGrad = ctx.createLinearGradient(0, sFL.y, 0, sFL_bot.y);
+        wallGrad.addColorStop(0, '#fde047');
+        wallGrad.addColorStop(0.5, '#f59e0b');
+        wallGrad.addColorStop(1, '#92400e');
+        ctx.fillStyle = wallGrad;
+        ctx.beginPath();
+        ctx.moveTo(sFL.x, sFL.y); ctx.lineTo(sFR.x, sFR.y);
+        ctx.lineTo(sFR_bot.x, sFR_bot.y); ctx.lineTo(sFL_bot.x, sFL_bot.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mechanical stripe pattern on front push-wall
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.45)';
+        ctx.lineWidth = 2;
+        for (let u = -0.8; u <= 0.8; u += 0.2) {
+          const topP = project(u, state.pusherV, SHELF_Z);
+          const botP = project(u, state.pusherV, 0);
+          ctx.beginPath(); ctx.moveTo(topP.x, topP.y); ctx.lineTo(botP.x, botP.y); ctx.stroke();
+        }
+
+        // ===================================================
+        // D. SIDE RAILS & ACTIVE SHIELD BUMPERS
+        // ===================================================
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(gStartL.x, gStartL.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pBR.x, pBR.y); ctx.lineTo(gStartR.x, gStartR.y); ctx.stroke();
+
         if (state.wallTime > 0) {
-          const pulse = 0.75 + Math.sin(performance.now() * 0.015) * 0.25;
-          ctx.fillStyle = `rgba(56, 189, 248, ${pulse})`;
+          const glow = 0.72 + Math.sin(performance.now() * 0.016) * 0.28;
+          ctx.save();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${glow})`;
           ctx.shadowColor = '#38bdf8';
           ctx.shadowBlur = 12;
-          ctx.fillRect(BOARD_LEFT - 6, 275, 6, LEDGE_Y - 275);
-          ctx.fillRect(BOARD_RIGHT, 275, 6, LEDGE_Y - 275);
-          ctx.shadowBlur = 0;
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(gStartL.x, gStartL.y); ctx.lineTo(pFL.x, pFL.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gStartR.x, gStartR.y); ctx.lineTo(pFR.x, pFR.y); ctx.stroke();
+          ctx.restore();
         }
 
-        // --- 7. Draw Items (sorted by Y for proper 3D overlap) ---
-        const sorted = [...state.items].sort((a, b) => (a.dropZ - b.dropZ) || (a.y - b.y));
+        // ===================================================
+        // E. COINS & PRIZES ON TABLE (Sorted back-to-front!)
+        // ===================================================
+        // Draw lower deck items behind pusher? No, upper shelf items are at v <= pusherV & higher Z,
+        // lower deck items are at v >= pusherV. Sorting by (v, z) gives clean 3D occlusion!
+        const sorted = [...state.tableItems].sort((a, b) => (a.v - b.v) || (a.z - b.z));
         for (const it of sorted) {
-          drawCoinOrPrize(it, false);
+          const p = project(it.u, it.v, it.z);
+          const isPrize = it.kind !== 'silver' && it.kind !== 'gold' && it.kind !== 'mega';
+          const rx = it.r * p.halfW;
+          if (isPrize) {
+            drawPrizeItem(it, p.x, p.y, rx * 0.95);
+          } else {
+            // Coins look like flat 3D discs in perspective (ry ≈ 0.66 * rx)
+            const overhang = it.tier === 0 ? Math.max(0, (it.v - 0.92) / 0.1) : 0;
+            const tilt = Math.max(0.75, 1 - overhang * 0.22);
+            const thick = it.kind === 'mega' ? 5.2 : 3.2;
+            drawArcadeToken(p.x, p.y, rx, rx * 0.66, thick, it.kind, it.stamp, tilt);
+          }
         }
 
-        // --- 8. Draw Falling Chute Items ---
-        for (const f of state.falling) {
-          drawCoinOrPrize(f, true);
+        // ===================================================
+        // F. BOTTOM COIN RETURN CHUTE & CATCH TRAY
+        // ===================================================
+        const chuteGrad = ctx.createLinearGradient(0, DECK_FRONT_Y + 16, 0, H);
+        chuteGrad.addColorStop(0, '#090706');
+        chuteGrad.addColorStop(0.55, '#1c1917');
+        chuteGrad.addColorStop(1, '#3f3f46');
+        ctx.fillStyle = chuteGrad;
+        ctx.fillRect(0, DECK_FRONT_Y + 16, W, H - (DECK_FRONT_Y + 16));
+
+        // Metal coin return trough
+        ctx.fillStyle = '#27272a';
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(24, TRAY_BOTTOM_Y - 34, W - 48, 38, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Coins resting visibly in the return trough!
+        for (const tp of state.trayPile) {
+          ctx.globalAlpha = Math.min(1, tp.life);
+          if (tp.label) {
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(tp.label, tp.x, tp.y);
+          } else {
+            drawArcadeToken(tp.x, tp.y, 10, 6.5, 2.5, tp.kind, '★', 1);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Trough label
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.36)';
+        ctx.font = '800 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('出币槽 · 掉进这里就是你的！', W / 2, TRAY_BOTTOM_Y - 3);
+
+        // Tumbling coins falling off the front cliff!
+        for (const f of state.chuteItems) {
+          const isPrize = f.kind !== 'silver' && f.kind !== 'gold' && f.kind !== 'mega';
+          if (isPrize) {
+            drawPrizeItem(f, f.sx, f.sy, 15);
+          } else {
+            const rx = f.kind === 'mega' ? 18 : 13;
+            const tilt = Math.max(0.3, Math.abs(Math.cos(f.spin)));
+            drawArcadeToken(f.sx, f.sy, rx, rx * 0.72, 3, f.kind, f.stamp, tilt);
+          }
         }
 
-        // --- 9. Particles ---
+        // Subtle glass cabinet reflection sheen on top corners!
+        ctx.save();
+        ctx.globalAlpha = 0.06;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(20, 0); ctx.lineTo(85, 0); ctx.lineTo(28, 220); ctx.lineTo(0, 220);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Particles
         for (const p of state.particles) {
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = p.color;
@@ -1640,14 +1932,14 @@
         }
         ctx.globalAlpha = 1;
 
-        // --- 10. Floating Popups ---
+        // Floating score popups
         for (const pop of state.popups) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, pop.life);
-          ctx.font = '900 15px sans-serif';
+          ctx.font = '900 14px sans-serif';
           ctx.textAlign = 'center';
           ctx.lineWidth = 3.5;
-          ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+          ctx.strokeStyle = 'rgba(0,0,0,0.88)';
           ctx.strokeText(pop.text, pop.x, pop.y);
           ctx.fillStyle = pop.color;
           ctx.fillText(pop.text, pop.x, pop.y);
@@ -1657,235 +1949,226 @@
         ctx.restore();
       }
 
-      // ==========================================
-      // 6. HUD & Controls Wiring
-      // ==========================================
-      let bulbTick = 0;
+      // =========================================================
+      // 8. HUD & Interactive Controls
+      // =========================================================
       function updateHUD() {
-        valCoins.textContent = state.coinsLeft;
-        valWon.textContent = state.totalWon;
+        valCoins.textContent = state.coins;
+        valWon.textContent = state.won;
 
-        const pct = Math.round(state.fever);
-        valFeverPct.textContent = state.feverTime > 0 ? `狂暴 ${Math.ceil(state.feverTime)}s` : `${pct}%`;
-        feverFill.style.width = `${pct}%`;
-        feverFill.classList.toggle('active', state.feverTime > 0);
+        valMegaText.textContent = `${state.megaCharge}/${state.megaMax}`;
+        const pct = (state.megaCharge / state.megaMax) * 100;
+        megaFill.style.width = `${pct}%`;
+        const megaReady = state.megaCharge >= state.megaMax;
+        megaFill.classList.toggle('ready', megaReady);
 
-        // Shake button state
-        if (state.shakeCooldown > 0) {
+        btnMega.disabled = !megaReady;
+        btnMega.classList.toggle('ready', megaReady);
+        megaSub.textContent = megaReady ? '点我砸场!' : `差${state.megaMax - state.megaCharge}币解锁`;
+
+        if (state.shakeCD > 0) {
           btnShake.disabled = true;
-          shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCooldown)}s`;
+          shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCD)}s`;
         } else {
           btnShake.disabled = false;
           shakeSub.textContent = '玄学震一下';
         }
 
-        // Wall button state
         if (state.wallTime > 0) {
           btnWall.disabled = true;
-          wallSub.textContent = `生效中 ${Math.ceil(state.wallTime)}s`;
-        } else if (state.wallCooldown > 0) {
+          wallSub.textContent = `护栏 ${Math.ceil(state.wallTime)}s`;
+        } else if (state.wallCD > 0) {
           btnWall.disabled = true;
-          wallSub.textContent = `冷却 ${Math.ceil(state.wallCooldown)}s`;
+          wallSub.textContent = `冷却 ${Math.ceil(state.wallCD)}s`;
         } else {
           btnWall.disabled = false;
-          wallSub.textContent = '防侧漏 10s';
+          wallSub.textContent = '防侧漏 12s';
         }
       }
 
-      // Convert clientX to logical board X
-      function clientToBoardX(clientX) {
+      function clientToStageX(clientX) {
         const rect = stageWrap.getBoundingClientRect();
         const scale = Math.min(rect.width / W, rect.height / H);
         const offsetX = (rect.width - W * scale) / 2;
         return (clientX - rect.left - offsetX) / scale;
       }
 
-      // Tap / Drag on canvas to aim & drop
-      let isPointerDown = false;
-      let autoDropTimer = null;
-
-      function startAutoDrop(x) {
-        dropCoinAt(x, false);
-        clearInterval(autoDropTimer);
-        autoDropTimer = setInterval(() => {
-          if (isPointerDown) dropCoinAt(state.aimX, false);
-        }, 190);
-      }
-
-      function stopAutoDrop() {
-        isPointerDown = false;
-        clearInterval(autoDropTimer);
-      }
+      // Tap / Hold on canvas to aim & drop coins
+      let pointerDown = false;
+      let holdTimer = null;
 
       stageWrap.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.bailout-bar')) return;
-        isPointerDown = true;
-        const bx = clientToBoardX(e.clientX);
-        state.aimX = Math.max(BOARD_LEFT + 22, Math.min(BOARD_RIGHT - 22, bx));
-        startAutoDrop(state.aimX);
+        if (e.target.closest('.bailout')) return;
+        pointerDown = true;
+        const sx = clientToStageX(e.clientX);
+        state.aimX = Math.max(W / 2 - 96, Math.min(W / 2 + 96, sx));
+        dropCoin(state.aimX, false, 'silver');
+        clearInterval(holdTimer);
+        holdTimer = setInterval(() => {
+          if (pointerDown) dropCoin(state.aimX, false, 'silver');
+        }, 210);
       });
 
       stageWrap.addEventListener('pointermove', (e) => {
-        const bx = clientToBoardX(e.clientX);
-        state.aimX = Math.max(BOARD_LEFT + 22, Math.min(BOARD_RIGHT - 22, bx));
+        const sx = clientToStageX(e.clientX);
+        state.aimX = Math.max(W / 2 - 96, Math.min(W / 2 + 96, sx));
       });
 
-      window.addEventListener('pointerup', stopAutoDrop);
-      window.addEventListener('pointercancel', stopAutoDrop);
+      const stopHold = () => { pointerDown = false; clearInterval(holdTimer); };
+      window.addEventListener('pointerup', stopHold);
+      window.addEventListener('pointercancel', stopHold);
 
-      // Big yellow Drop button (tap or hold)
-      let holdDropInterval = null;
+      // Console Drop Button
+      let btnHold = null;
       btnDrop.addEventListener('pointerdown', () => {
-        const jitterX = state.aimX + (Math.random() - 0.5) * 40;
-        dropCoinAt(jitterX, false);
-        clearInterval(holdDropInterval);
-        holdDropInterval = setInterval(() => {
-          const rx = BOARD_LEFT + 35 + Math.random() * (BOARD_W - 70);
-          dropCoinAt(rx, false);
-        }, 160);
+        dropCoin(state.aimX + (Math.random() - 0.5) * 28, false, 'silver');
+        clearInterval(btnHold);
+        btnHold = setInterval(() => {
+          dropCoin(W / 2 + (Math.random() - 0.5) * 150, false, 'silver');
+        }, 180);
       });
-      const stopBtnDrop = () => clearInterval(holdDropInterval);
-      btnDrop.addEventListener('pointerup', stopBtnDrop);
-      btnDrop.addEventListener('pointerleave', stopBtnDrop);
-      btnDrop.addEventListener('pointercancel', stopBtnDrop);
+      const stopBtn = () => clearInterval(btnHold);
+      btnDrop.addEventListener('pointerup', stopBtn);
+      btnDrop.addEventListener('pointerleave', stopBtn);
+      btnDrop.addEventListener('pointercancel', stopBtn);
 
-      // Shake machine button (拍机器玄学)
+      // Giant Bulldozer Coin Button
+      btnMega.addEventListener('click', () => {
+        if (state.megaCharge < state.megaMax) return;
+        state.megaCharge = 0;
+        dropCoin(state.aimX, true, 'mega');
+        showToast('💥 巨无霸推土币出击！前排全部让开！');
+        updateHUD();
+      });
+
+      // Shake Machine Button
       btnShake.addEventListener('click', () => {
-        if (state.shakeCooldown > 0) return;
-        state.shakeCooldown = 6;
-        state.shakesUsed += 1;
-        state.screenShake = 14;
-        audio.playShake();
-
-        // Nudge every coin forward & sideways!
-        for (const it of state.items) {
-          if (it.dropZ === 0) {
-            it.vy += 95 + Math.random() * 55;
-            it.vx += (Math.random() - 0.5) * 60;
-          }
+        if (state.shakeCD > 0) return;
+        state.shakeCD = 6;
+        state.shakes += 1;
+        state.screenShake = 15;
+        sfx.playThud();
+        for (const it of state.tableItems) {
+          it.vv += 0.34 + Math.random() * 0.22;
+          it.vu += (Math.random() - 0.5) * 0.35;
         }
-        const line = BOSS_LINES[(state.shakesUsed - 1) % BOSS_LINES.length];
-        showToast(line, 2400);
+        showToast(BOSS_QUIPS[(state.shakes - 1) % BOSS_QUIPS.length], 2500);
         updateHUD();
       });
 
-      // Wall Shield button (升护栏)
+      // Side Wall Shield Button
       btnWall.addEventListener('click', () => {
-        if (state.wallTime > 0 || state.wallCooldown > 0) return;
-        state.wallTime = 10;
-        state.wallCooldown = 18;
-        audio.playSlotHit();
-        showToast('🛡️ 两侧护栏已升起！10 秒内绝对不漏币！');
+        if (state.wallTime > 0 || state.wallCD > 0) return;
+        state.wallTime = 12;
+        state.wallCD = 20;
+        sfx.playJackpot();
+        showToast('🛡️ 两侧透明护栏已升起！12 秒内绝不侧漏！');
         updateHUD();
       });
 
-      // Free Bailout (赊账 +30币)
+      // Bailout Button
       btnBailout.addEventListener('click', () => {
-        state.coinsLeft += 30;
-        state.bailoutsUsed += 1;
+        state.coins += 30;
         bailoutBar.classList.remove('show');
-        audio.playPrize();
-        showToast(`老板叹了口气：第 ${state.bailoutsUsed} 次赊账 +30 币，慢慢玩吧！`);
+        sfx.playJackpot();
+        showToast('老板递来一篮子游戏币：赊你 30 枚，推回本再走！');
         updateHUD();
       });
 
-      // Sound toggle
       btnSound.addEventListener('click', () => {
-        audio.enabled = !audio.enabled;
-        btnSound.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+        sfx.on = !sfx.on;
+        btnSound.textContent = sfx.on ? '🔊 音效' : '🔇 静音';
       });
 
-      // Receipt Modal (战绩小票)
-      function openReceipt() {
-        const net = state.totalWon - state.totalDropped;
-        document.getElementById('rDropped').textContent = `${state.totalDropped} 枚`;
-        document.getElementById('rWon').textContent = `${state.totalWon} 枚`;
+      // Receipt Modal
+      btnReceipt.addEventListener('click', () => {
+        const net = state.won - state.dropped;
+        document.getElementById('rDropped').textContent = `${state.dropped} 枚`;
+        document.getElementById('rWon').textContent = `${state.won} 枚`;
         const netEl = document.getElementById('rNet');
         netEl.textContent = `${net >= 0 ? '+' : ''}${net} 枚`;
         netEl.style.color = net >= 0 ? '#15803d' : '#dc2626';
-        document.getElementById('rPrizes').textContent = `${state.prizesWon} 件`;
-        document.getElementById('rCombo').textContent = `${state.maxCombo} 连击`;
-        document.getElementById('rShakes').textContent = `${state.shakesUsed} 次`;
-        document.getElementById('rBailouts').textContent = `${state.bailoutsUsed} 次`;
+        document.getElementById('rSlots').textContent = `${state.slotsWon} 次`;
+        document.getElementById('rPrizes').textContent = `${state.prizes} 件`;
+        document.getElementById('rCombo').textContent = `${state.maxCombo} 连落`;
+        document.getElementById('rShakes').textContent = `${state.shakes} 次`;
 
-        let rank = '电玩城萌新';
-        let comment = '刚上机手还没热，赶紧多投几枚试试水！';
-        if (state.shakesUsed >= 5) {
+        let rank = '🕹️ 电玩城萌新';
+        let note = '刚上机手还没热，瞄准移动摇奖口摇老虎机赚得最快！';
+        if (state.shakes >= 5) {
           rank = '🚨 老板重点盯防对象';
-          comment = '你拍机器的次数比推下来的币都显眼，保安已经在路上了。';
-        } else if (state.bailoutsUsed >= 2) {
-          rank = '💸 电玩城尊贵老赖';
-          comment = '赊账赊出感情了，老板说下次来直接给你发工牌。';
-        } else if (state.totalWon >= 120 && net > 0) {
-          rank = '👑 物理系推币战神';
-          comment = '力学大师！你一个人把电玩城老板的电费都推没了！';
+          note = '拍机器比推币还勤快，老板已经把你照片贴在收银台了。';
+        } else if (state.slotsWon >= 3) {
+          rank = '🎰 老虎机天选欧皇';
+          note = '别人靠硬推，你靠老虎机白嫖，电玩城老板连夜改概率！';
+        } else if (state.won >= 120 && net > 0) {
+          rank = '👑 童年推币战神';
+          note = '今天这台机子被你推空了，回家书包都装不下游戏币！';
         } else if (state.maxCombo >= 8) {
-          rank = '⚡ 金币瀑布制造机';
-          comment = `单波 ${state.maxCombo} 连掉币，哗啦啦的声音听得人灵魂出窍！`;
-        } else if (state.totalDropped >= 40 && net < -15) {
-          rank = '🙏 慈善送财童子';
-          comment = '老板很欣慰，今晚加餐的鸡腿有你一半功劳。';
-        } else if (state.totalWon >= 30) {
-          rank = '🪙 童年回忆老玩家';
-          comment = '手感在线！再推两下前面那一排大奖马上就掉！';
+          rank = '⚡ 币瀑制造机';
+          note = `单波 ${state.maxCombo} 连掉币，哗啦啦掉进出币槽太解压了！`;
+        } else if (state.dropped >= 40 && net < -15) {
+          rank = '🙏 电玩城慈善大使';
+          note = '感谢赞助老板今晚的豪华夜宵，再推两把肯定回本！';
         }
 
-        document.getElementById('receiptRank').textContent = rank;
-        document.getElementById('receiptComment').textContent = comment;
+        document.getElementById('rRank').textContent = rank;
+        document.getElementById('rNote').textContent = note;
         receiptModal.classList.add('open');
-      }
+      });
 
-      btnReceipt.addEventListener('click', openReceipt);
-      btnCloseModal.addEventListener('click', () => receiptModal.classList.remove('open'));
+      btnClose.addEventListener('click', () => receiptModal.classList.remove('open'));
       receiptModal.addEventListener('click', (e) => {
         if (e.target === receiptModal) receiptModal.classList.remove('open');
       });
 
-      btnResetGame.addEventListener('click', () => {
-        state.coinsLeft = 50;
-        state.totalDropped = 0;
-        state.totalWon = 0;
-        state.prizesWon = 0;
-        state.shakesUsed = 0;
-        state.bailoutsUsed = 0;
+      btnReset.addEventListener('click', () => {
+        state.coins = 60;
+        state.dropped = 0;
+        state.won = 0;
+        state.prizes = 0;
+        state.slotsWon = 0;
+        state.shakes = 0;
         state.combo = 0;
         state.maxCombo = 0;
-        state.fever = 0;
-        state.feverTime = 0;
+        state.megaCharge = 0;
+        state.jackpotTime = 0;
         state.wallTime = 0;
-        state.wallCooldown = 0;
-        state.shakeCooldown = 0;
+        state.wallCD = 0;
+        state.shakeCD = 0;
+        state.slot.spinning = false;
+        state.slot.bannerText = '投币进移动槽 · 触发三连老虎机';
         bailoutBar.classList.remove('show');
-        seedInitialBoard();
+        seedBoard();
         updateHUD();
         receiptModal.classList.remove('open');
-        showToast('已换一台满币新机，祝你大杀四方！');
+        showToast('已换一台满币新机，冲！');
       });
 
-      // ==========================================
-      // 7. Main Animation Loop
-      // ==========================================
-      seedInitialBoard();
+      // =========================================================
+      // 9. Main Loop
+      // =========================================================
+      seedBoard();
       updateHUD();
 
-      let lastTime = performance.now();
-      function loop(now) {
-        const dt = (now - lastTime) / 1000;
-        lastTime = now;
+      let last = performance.now();
+      let bulbTick = 0;
+      function frame(now) {
+        const dt = (now - last) / 1000;
+        last = now;
 
-        // Animate marquee bulbs
-        bulbTick += dt * (state.feverTime > 0 ? 12 : 4);
+        bulbTick += dt * (state.jackpotTime > 0 ? 14 : 4.5);
         const phase = Math.floor(bulbTick) % 2;
-        bulbs.forEach((b, idx) => {
-          b.classList.toggle('on', idx % 2 === phase);
-          b.classList.toggle('fever', state.feverTime > 0);
+        bulbs.forEach((b, i) => {
+          b.classList.toggle('on', i % 2 === phase);
+          b.classList.toggle('jackpot', state.jackpotTime > 0);
         });
 
         update(dt);
         render();
-        requestAnimationFrame(loop);
+        requestAnimationFrame(frame);
       }
-      requestAnimationFrame(loop);
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
