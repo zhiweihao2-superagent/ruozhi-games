@@ -464,7 +464,7 @@
     <section class="led-strip">
       <div class="led-cell">
         <div class="led-lbl"><span>手头游戏币</span></div>
-        <div class="led-num" id="valCoins">60</div>
+        <div class="led-num" id="valCoins">35</div>
       </div>
       <div class="led-cell">
         <div class="led-lbl"><span>落槽收获</span></div>
@@ -756,10 +756,10 @@
 
       // Collectible prizes on the lower deck
       const PRIZES = [
-        { kind: 'capsule', label: '🥚', name: '童年扭蛋', value: 8, r: 0.115, c1: '#fde047', c2: '#ea580c', weight: 1.5 },
-        { kind: 'cat', label: '🐱', name: '招财猫挂件', value: 12, r: 0.12, c1: '#fef2f2', c2: '#dc2626', weight: 1.7 },
-        { kind: 'box', label: '🎁', name: '幸运盲盒', value: 15, r: 0.125, c1: '#38bdf8', c2: '#0369a1', weight: 1.9 },
-        { kind: 'trophy', label: '🏆', name: '街机金杯', value: 25, r: 0.13, c1: '#fef08a', c2: '#b45309', weight: 2.2 },
+        { kind: 'capsule', label: '🥚', name: '童年扭蛋', value: 5, r: 0.115, c1: '#fde047', c2: '#ea580c', weight: 1.5 },
+        { kind: 'cat', label: '🐱', name: '招财猫挂件', value: 8, r: 0.12, c1: '#fef2f2', c2: '#dc2626', weight: 1.7 },
+        { kind: 'box', label: '🎁', name: '幸运盲盒', value: 10, r: 0.125, c1: '#38bdf8', c2: '#0369a1', weight: 1.9 },
+        { kind: 'trophy', label: '🏆', name: '街机金杯', value: 15, r: 0.13, c1: '#fef08a', c2: '#b45309', weight: 2.2 },
       ];
 
       // Non-sensitive arcade token stamps (real Chinese arcade vibe!)
@@ -777,7 +777,7 @@
       // 4. Game State
       // =========================================================
       const state = {
-        coins: 60,
+        coins: 35,
         dropped: 0,
         won: 0,
         prizes: 0,
@@ -797,7 +797,7 @@
         wallCD: 0,
         shakeCD: 0,
 
-        pusherPhase: 0,
+        pusherPhase: -Math.PI / 2,
         pusherV: PUSHER_MIN_V,
         prevPusherV: PUSHER_MIN_V,
 
@@ -888,41 +888,53 @@
         state.particles = [];
         state.popups = [];
 
-        // Upper pusher shelf coins (tier = 1) — visibly riding on the moving shelf!
-        for (let i = 0; i < 11; i++) {
-          const u = -0.78 + (i / 10) * 1.56 + (Math.random() - 0.5) * 0.08;
-          const v = 0.08 + Math.random() * 0.16;
-          state.tableItems.push(makeTableCoin(u, v, 1, Math.random() < 0.15 ? 'gold' : 'silver'));
+        // Upper pusher shelf coins (tier = 1): sit safely inside retracted shelf [0.06..0.11]
+        // They ride back and forth with the shelf in equilibrium until NEW coins drop behind them!
+        for (let i = 0; i < 6; i++) {
+          const u = -0.68 + (i / 5) * 1.36 + (Math.random() - 0.5) * 0.04;
+          const v = 0.095;
+          state.tableItems.push(makeTableCoin(u, v, 1, i === 2 ? 'gold' : 'silver'));
         }
 
-        // Lower main deck packed densely from pusher edge right to the front cliff (v = 0.96)!
+        // Lower main deck packed comfortably from PUSHER_MAX_V edge (0.55) to near front cliff (0.93)
+        // without over-compressing into a spring!
         const rows = [
-          { v: 0.44, n: 8 },
-          { v: 0.53, n: 9 },
-          { v: 0.62, n: 9 },
-          { v: 0.71, n: 9 },
-          { v: 0.80, n: 9 },
-          { v: 0.89, n: 9 },
-          { v: 0.96, n: 7 }, // Hanging right on the front lip!
+          { v: 0.56, n: 7 },
+          { v: 0.68, n: 7 },
+          { v: 0.80, n: 7 },
+          { v: 0.92, n: 6 }, // Precariously near the front lip, waiting for YOUR push!
         ];
 
         rows.forEach((row, rIdx) => {
           for (let i = 0; i < row.n; i++) {
             const frac = row.n === 1 ? 0.5 : i / (row.n - 1);
-            const u = -0.82 + frac * 1.64 + (Math.random() - 0.5) * 0.07;
-            const v = row.v + (Math.random() - 0.5) * 0.025;
-            const isGold = (rIdx === 3 && i === 4) || (rIdx === 5 && i === 2) || (rIdx === 6 && i === 5);
+            const u = -0.76 + frac * 1.52 + (Math.random() - 0.5) * 0.04;
+            const v = row.v + (Math.random() - 0.5) * 0.012;
+            const isGold = (rIdx === 1 && i === 3) || (rIdx === 3 && i === 2) || (rIdx === 3 && i === 4);
             state.tableItems.push(makeTableCoin(u, v, 0, isGold ? 'gold' : 'silver'));
           }
         });
 
         // Tempting prizes sitting on the main deck
-        state.tableItems.push(makeTablePrize(-0.42, 0.74, PRIZES[0]));
-        state.tableItems.push(makeTablePrize(0.38, 0.83, PRIZES[1]));
-        state.tableItems.push(makeTablePrize(0.02, 0.61, PRIZES[2]));
+        state.tableItems.push(makeTablePrize(-0.44, 0.74, PRIZES[0]));
+        state.tableItems.push(makeTablePrize(0.42, 0.84, PRIZES[1]));
+        state.tableItems.push(makeTablePrize(0.0, 0.64, PRIZES[2]));
 
-        // Settle overlaps
-        for (let k = 0; k < 28; k++) solveTablePhysics(true);
+        // Settle lower deck in true mechanical equilibrium against fully extended pusher (PUSHER_MAX_V)
+        state.pusherV = PUSHER_MAX_V;
+        state.prevPusherV = PUSHER_MAX_V;
+        for (let k = 0; k < 40; k++) {
+          solveTablePhysics(true);
+        }
+        // Remove any coin that settled past 0.955 so there is ZERO coiled spring energy!
+        state.tableItems = state.tableItems.filter(it => it.tier === 1 || it.v <= 0.955);
+        for (const it of state.tableItems) {
+          it.vu = 0;
+          it.vv = 0;
+        }
+        state.pusherPhase = -Math.PI / 2;
+        state.pusherV = PUSHER_MIN_V;
+        state.prevPusherV = PUSHER_MIN_V;
       }
 
       // =========================================================
@@ -975,18 +987,18 @@
         state.slot.spinTick = 0;
         state.slot.bannerText = '🎰 老虎机转动中...';
 
-        // Pick outcome with generous fun odds
+        // Balanced arcade odds: exciting hits, real misses!
         const roll = Math.random();
-        if (roll < 0.24) {
+        if (roll < 0.20) {
           state.slot.targets = ['🪙', '🪙', '🪙'];
-        } else if (roll < 0.44) {
+        } else if (roll < 0.34) {
           state.slot.targets = ['🎁', '🎁', '🎁'];
-        } else if (roll < 0.62) {
+        } else if (roll < 0.48) {
           state.slot.targets = ['🛡️', '🛡️', '🛡️'];
-        } else if (roll < 0.74) {
+        } else if (roll < 0.56) {
           state.slot.targets = ['7️⃣', '7️⃣', '7️⃣'];
         } else {
-          // Near-miss or small consolation pair!
+          // Real miss (near-miss tension, no free handout)
           const a = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
           let b = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
           if (b === a) b = SLOT_SYMBOLS[(SLOT_SYMBOLS.indexOf(a) + 1) % SLOT_SYMBOLS.length];
@@ -1005,36 +1017,30 @@
           state.screenShake = 9;
 
           if (a === '🪙') {
-            state.slot.bannerText = '🎉 三连游戏币！天降 +8 枚！';
-            showToast('🎰 摇中三连游戏币！免费喷出 8 枚币！');
-            for (let i = 0; i < 8; i++) {
-              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 160, true, i === 0 ? 'gold' : 'silver'), i * 95);
+            state.slot.bannerText = '🎉 三连游戏币！天降 +6 枚！';
+            showToast('🎰 摇中三连游戏币！免费喷出 6 枚币！');
+            for (let i = 0; i < 6; i++) {
+              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 150, true, i === 0 ? 'gold' : 'silver'), i * 100);
             }
           } else if (a === '🎁') {
             state.slot.bannerText = '🎁 三连盲盒！空投稀有大奖！';
             showToast('🎰 摇中三连盲盒！大奖掉在台面上了！');
             const def = PRIZES[Math.floor(Math.random() * PRIZES.length)];
-            const p = makeTablePrize((Math.random() - 0.5) * 1.1, 0.52, def);
+            const p = makeTablePrize((Math.random() - 0.5) * 1.1, 0.55, def);
             p.z = 55; p.vz = -120;
             state.tableItems.push(p);
-            for (let i = 0; i < 4; i++) {
-              setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 140, true, 'silver'), i * 110);
-            }
           } else if (a === '🛡️') {
             state.slot.bannerText = '🛡️ 三连护栏！双侧防漏 15 秒！';
             state.wallTime = Math.max(state.wallTime, 15);
             showToast('🎰 摇中三连护栏！15 秒绝不侧漏！');
           } else if (a === '7️⃣') {
             state.slot.bannerText = '🔥 777 超级大奖！狂暴币雨！';
-            state.jackpotTime = 7.5;
+            state.jackpotTime = 6.0;
             state.jackpotTick = 0;
             showToast('🔥 777 SUPER JACKPOT！全机疯狂吐币！', 3200);
           }
         } else {
-          // Consolation 2-of-a-kind
-          state.slot.bannerText = '✨ 差点三连！安慰奖 +2 枚币';
-          dropCoin(W / 2 - 25, true, 'silver');
-          setTimeout(() => dropCoin(W / 2 + 25, true, 'silver'), 120);
+          state.slot.bannerText = '😅 差一点点！再投一枚试试手气';
         }
       }
 
@@ -1125,7 +1131,7 @@
           if (it.z > baseZ + 6) continue;
 
           if (it.tier === 1) {
-            // Upper shelf: back wall at v = 0.04; falls off onto lower deck if v > state.pusherV!
+            // Upper shelf: fixed back wall at v = 0.04; falls off onto lower deck if pushed past state.pusherV!
             if (it.v < 0.04 + it.r * 0.5) {
               it.v = 0.04 + it.r * 0.5;
               if (it.vv < 0) it.vv = 0;
@@ -1134,10 +1140,10 @@
             if (it.u - it.r < -0.92) { it.u = -0.92 + it.r; it.vu = Math.abs(it.vu) * 0.3; }
             if (it.u + it.r > 0.92) { it.u = 0.92 - it.r; it.vu = -Math.abs(it.vu) * 0.3; }
 
-            // Drop from upper sliding shelf down onto lower main deck!
-            if (!isSeeding && it.v > state.pusherV - 0.01) {
+            // Drop from upper sliding shelf down onto lower main deck when pushed past front edge
+            if (!isSeeding && it.v > state.pusherV - 0.015) {
               it.tier = 0;
-              it.vv = Math.max(it.vv, 0.25);
+              it.vv = Math.max(it.vv, 0.22);
               it.vz = -40;
             }
           } else {
@@ -1145,13 +1151,13 @@
             const minV = state.pusherV + it.r * 0.72;
             if (it.v < minV) {
               it.v = minV;
-              if (it.vv < pusherSpeedV * 0.9) {
-                it.vv = pusherSpeedV * 0.9;
+              if (!isSeeding && it.vv < pusherSpeedV * 0.85) {
+                it.vv = pusherSpeedV * 0.85;
               }
             }
 
-            // Side rails: lower half (v > 0.58) has side gutters unless shields are active
-            const inGutter = it.v > 0.58 && it.v < 0.97;
+            // Side rails: lower half (v > 0.48) has real arcade side gutters unless shields are active
+            const inGutter = it.v > 0.48 && it.v < 0.99;
             if (wallsOn || !inGutter || isSeeding) {
               if (it.u - it.r < -0.94) {
                 it.u = -0.94 + it.r;
@@ -1162,9 +1168,9 @@
                 if (it.vu > 0) it.vu *= -0.35;
               }
             } else {
-              // Slight outward pull once squeezed past gutter lip
-              if (it.u - it.r < -0.95) it.vu -= 0.04;
-              if (it.u + it.r > 0.95) it.vu += 0.04;
+              // Authentic arcade house edge: coins squeezed to outer edges drain into side gutters
+              if (it.u - it.r < -0.87) it.vu -= 0.14;
+              if (it.u + it.r > 0.87) it.vu += 0.14;
             }
           }
         }
@@ -1188,7 +1194,7 @@
         if (state.jackpotTime > 0) {
           state.jackpotTime = Math.max(0, state.jackpotTime - dt);
           state.jackpotTick += dt;
-          if (state.jackpotTick >= 0.34) {
+          if (state.jackpotTick >= 0.36) {
             state.jackpotTick = 0;
             dropCoin(W / 2 + (Math.random() - 0.5) * 180, true, Math.random() < 0.25 ? 'gold' : 'silver');
           }
@@ -1277,17 +1283,17 @@
             }
           }
 
-          // Land onto the upper sliding pusher shelf!
+          // Land onto the upper sliding pusher shelf (near back wall so retracting shelf shoves front shelf coins off!)
           if (c.y >= DECK_BACK_Y + 6) {
             state.backboardCoins.splice(i, 1);
             const u = Math.max(-0.84, Math.min(0.84, (c.x - W / 2) / DECK_HALF_W_BACK));
-            const landTier = state.pusherV > 0.22 ? 1 : 0;
-            const landV = landTier === 1 ? Math.max(0.08, state.pusherV - 0.12) : state.pusherV + 0.08;
-            const tc = makeTableCoin(u, landV, landTier, c.variant);
+            const landTier = 1;
+            const landV = Math.min(state.pusherV - 0.05, 0.09);
+            const tc = makeTableCoin(u, Math.max(0.06, landV), landTier, c.variant);
             tc.stamp = c.stamp;
-            tc.z = (landTier === 1 ? SHELF_Z : 0) + 18;
+            tc.z = SHELF_Z + 18;
             tc.vz = -110;
-            tc.vv = 0.22;
+            tc.vv = 0.16;
             if (c.variant === 'mega') {
               state.screenShake = 8;
               sfx.playThud();
@@ -1312,9 +1318,10 @@
             }
           }
 
-          // Upper shelf coins gently ride forward with the sliding shelf (static friction)
-          if (it.tier === 1 && deltaPusherV > 0) {
-            it.v += deltaPusherV * 0.65;
+          // Upper shelf coins ride WITH the sliding shelf in BOTH directions (true mechanical equilibrium!)
+          // Only when NEW coins drop behind them does the fixed back wall push shelf coins off onto the lower deck.
+          if (it.tier === 1) {
+            it.v += deltaPusherV;
           }
 
           it.u += it.vu * dt;
@@ -1322,9 +1329,9 @@
           it.vu *= friction;
           it.vv *= friction;
 
-          // Slight gravity tip when hanging over the front cliff
-          if (it.tier === 0 && it.v > 0.94) {
-            it.vv += 0.55 * dt;
+          // Only tip when a coin's center actually crosses past the front cliff lip (v > 0.985)
+          if (it.tier === 0 && it.v > 0.985) {
+            it.vv += 0.9 * dt;
           }
         }
 
@@ -1364,10 +1371,10 @@
               state.screenShake = 7;
               addSparkles(p.x, p.y, it.c1, 18);
               addPopup(p.x, p.y - 12, `${it.label} +${it.value}币!`, '#fde047');
-              // Replenish a prize on the deck
-              if (state.tableItems.filter(x => x.kind !== 'silver' && x.kind !== 'gold' && x.kind !== 'mega').length < 3) {
+              // Only occasionally replenish a prize if deck has none left (otherwise earned via 🎰 slot!)
+              if (state.tableItems.filter(x => x.kind !== 'silver' && x.kind !== 'gold' && x.kind !== 'mega').length === 0 && Math.random() < 0.25) {
                 const def = PRIZES[Math.floor(Math.random() * PRIZES.length)];
-                const np = makeTablePrize((Math.random() - 0.5) * 1.1, 0.5, def);
+                const np = makeTablePrize((Math.random() - 0.5) * 1.0, 0.56, def);
                 np.z = 40; np.vz = -90;
                 state.tableItems.push(np);
               }
@@ -1381,8 +1388,8 @@
             continue;
           }
 
-          // Lost to side gutters
-          if (state.wallTime <= 0 && (it.u < -1.03 || it.u > 1.03)) {
+          // Lost to side gutters (real arcade house edge when wall shields are off)
+          if (state.wallTime <= 0 && (it.u < -0.93 || it.u > 0.93)) {
             state.tableItems.splice(i, 1);
             const p = project(it.u, it.v, 0);
             state.chuteItems.push({
@@ -1397,11 +1404,6 @@
             });
             addPopup(it.u < 0 ? p.x + 22 : p.x - 22, p.y, '侧漏💸', '#f87171');
           }
-        }
-
-        // Keep upper shelf stocked if somehow sparse
-        if (state.tableItems.length < 36) {
-          state.tableItems.push(makeTableCoin((Math.random() - 0.5) * 1.4, 0.14, 1, 'silver'));
         }
 
         // 4) Update Chute tumbling coins -> land into visible bottom return tray!
@@ -2123,7 +2125,7 @@
       });
 
       btnReset.addEventListener('click', () => {
-        state.coins = 60;
+        state.coins = 35;
         state.dropped = 0;
         state.won = 0;
         state.prizes = 0;
