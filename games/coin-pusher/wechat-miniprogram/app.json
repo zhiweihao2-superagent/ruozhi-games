@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "童年电玩城推币机",
+    "navigationBarBackgroundColor": "#7f1d1d",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#14100e"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
