@@ -434,7 +434,7 @@
     <footer class="console-deck">
       <button class="c-btn c-shake" id="btnShake" type="button">
         <span class="c-title">👋 拍机器</span>
-        <span class="c-sub" id="shakeSub">剩 2 次</span>
+        <span class="c-sub" id="shakeSub">玄学拍一下</span>
       </button>
       <button class="c-btn c-drop" id="btnDrop" type="button">
         <span class="c-title">🪙 投 1 币</span>
@@ -711,8 +711,8 @@
       // Pegboard pins (30px side clearance so coins never wedge!)
       const PEGS = [];
       [
-        { y: 110, xs: [-66, -33, 0, 33, 66] },
-        { y: 135, xs: [-50, -17, 17, 50] },
+        { y: 118, xs: [-66, -33, 0, 33, 66] },
+        { y: 142, xs: [-50, -17, 17, 50] },
       ].forEach(r => r.xs.forEach(dx => PEGS.push({ x: W / 2 + dx, y: r.y, r: 4.2, flash: 0 })));
 
       const SLOT_SYMBOLS = ['🪙', '⭐', '🎁', '🛡️', '7️⃣'];
@@ -730,7 +730,7 @@
         won: 0,
         eaten: 0,
         slotsWon: 0,
-        shakesLeft: 2,
+        shakesUsed: 0,
         combo: 0,
         maxCombo: 0,
         comboTimer: 0,
@@ -744,6 +744,7 @@
         flashAlpha: 0,        // Golden screen-edge flash on big hits!
 
         wallTime: 0,
+        wallLift: 0,          // 0..1 smooth mechanical guardrail extension
         shakeCD: 0,
 
         pusherPhase: -Math.PI / 2,
@@ -753,7 +754,7 @@
         basketX: W / 2,
         basketDir: 1,
         basketW: 44,
-        basketY: 164,
+        basketY: 170,
 
         aimX: W / 2,
         hasPlayed: false,
@@ -870,7 +871,7 @@
         state.backboardCoins.push({
           id: uid++,
           x: clampedX,
-          y: 82,
+          y: 100,
           vx: (Math.random() - 0.5) * 42,
           vy: 145, // Fast, punchy drop!
           r: variant === 'gold' ? 10 : 8.8,
@@ -1061,6 +1062,7 @@
           if (state.comboTimer <= 0) state.combo = 0;
         }
         if (state.wallTime > 0) state.wallTime = Math.max(0, state.wallTime - dt);
+        state.wallLift += ((state.wallTime > 0 ? 1 : 0) - state.wallLift) * Math.min(1, dt * 11);
         if (state.shakeCD > 0) state.shakeCD = Math.max(0, state.shakeCD - dt);
         if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 34);
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.4);
@@ -1308,6 +1310,74 @@
       loadArt('silver', './assets/token-silver.png');
       loadArt('gold', './assets/token-gold.png');
       loadArt('egg', './assets/golden-egg.png');
+      loadArt('slotFrame', './assets/slot-frame.png');
+      loadArt('spinGate', './assets/spin-gate.png');
+
+      function drawGuardrail3D(side) {
+        // side: -1 (left) or +1 (right)
+        const u = side * 0.88;
+        const liftH = 24 * state.wallLift;
+        if (liftH < 0.8) return;
+
+        const p0b = project(u, 0.45, 0), p0t = project(u, 0.45, liftH);
+        const p1b = project(u, 0.72, 0), p1t = project(u, 0.72, liftH);
+        const p2b = project(u, 1.0, 0),  p2t = project(u, 1.0, liftH);
+
+        const expiring = state.wallTime > 0 && state.wallTime < 2.5;
+        const blinkWarn = expiring && Math.floor(performance.now() / 160) % 2 === 0;
+
+        ctx.save();
+        // 1) Translucent frosted acrylic shield panel
+        const glassGrad = ctx.createLinearGradient(p0t.x, p0t.y, p2b.x, p2b.y);
+        if (blinkWarn) {
+          glassGrad.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+          glassGrad.addColorStop(0.5, 'rgba(254, 243, 199, 0.28)');
+          glassGrad.addColorStop(1, 'rgba(245, 158, 11, 0.42)');
+        } else {
+          glassGrad.addColorStop(0, 'rgba(186, 230, 253, 0.42)');
+          glassGrad.addColorStop(0.5, 'rgba(224, 242, 254, 0.24)');
+          glassGrad.addColorStop(1, 'rgba(56, 189, 248, 0.38)');
+        }
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.moveTo(p0b.x, p0b.y); ctx.lineTo(p2b.x, p2b.y);
+        ctx.lineTo(p2t.x, p2t.y); ctx.lineTo(p0t.x, p0t.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Diagonal specular reflection streaks on the acrylic glass
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        [0.54, 0.68, 0.84].forEach(v => {
+          const a = project(u, v, liftH * 0.15);
+          const b = project(u, v + 0.06, liftH * 0.88);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        });
+
+        // 2) Brushed steel base track + 3 vertical chrome mounting posts with brass sockets
+        ctx.strokeStyle = '#71717a'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(p0b.x, p0b.y); ctx.lineTo(p2b.x, p2b.y); ctx.stroke();
+
+        [[p0b, p0t], [p1b, p1t], [p2b, p2t]].forEach(([pb, pt]) => {
+          // Brass socket base
+          ctx.fillStyle = '#b45309';
+          ctx.beginPath(); ctx.ellipse(pb.x, pb.y, 4.2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+          // Vertical chrome cylinder post
+          ctx.strokeStyle = '#d4d4d8'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(pb.x, pb.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(pb.x - 0.8, pb.y); ctx.lineTo(pt.x - 0.8, pt.y); ctx.stroke();
+        });
+
+        // 3) Polished chrome & LED top handrail bar
+        ctx.shadowColor = blinkWarn ? '#f59e0b' : '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = blinkWarn ? '#fde047' : '#e0f2fe';
+        ctx.lineWidth = 3.8;
+        ctx.beginPath(); ctx.moveTo(p0t.x, p0t.y); ctx.lineTo(p2t.x, p2t.y); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
 
       function drawToken(x, y, rx, ry, thickness, variant, stamp, tilt = 1) {
         const isSilver = variant === 'silver';
@@ -1388,7 +1458,6 @@
         ctx.translate(ox + sx, oy + sy); ctx.scale(scale, scale);
 
         const backL = W / 2 - DECK_HALF_W_BACK, backR = W / 2 + DECK_HALF_W_BACK, backW = DECK_HALF_W_BACK * 2;
-        const frontL = W / 2 - DECK_HALF_W_FRONT, frontR = W / 2 + DECK_HALF_W_FRONT;
 
         // 1) Full-bleed Generated Nostalgic Arcade Cabinet Artwork!
         if (ART.bg) {
@@ -1403,32 +1472,45 @@
           ctx.fillStyle = bbGrad; ctx.fillRect(backL, 0, backW, DECK_BACK_Y);
         }
 
-        // 2) Embedded 3-Reel Slot Machine (Antique Brass Frame over the illustrated backboard)
-        const slotW = 158, slotH = 52, slotX = W / 2 - slotW / 2, slotY = 12;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10;
-        ctx.fillStyle = 'rgba(24, 16, 12, 0.92)';
-        ctx.strokeStyle = state.feverTime > 0 ? '#38bdf8' : '#f59e0b';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(slotX, slotY, slotW, slotH, 9); ctx.fill(); ctx.stroke();
-        ctx.restore();
-        for (let r = 0; r < 3; r++) {
-          const rx = slotX + 11 + r * 47, ry = slotY + 6;
-          ctx.fillStyle = '#fffbeb'; ctx.beginPath(); ctx.roundRect(rx, ry, 41, 29, 5); ctx.fill();
-          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(state.slot.reels[r], rx + 20.5, ry + 15.5);
+        // 2) Bespoke Generated Ornate Brass 3-Reel Slot Machine!
+        const slotW = 148, slotH = 88, slotX = W / 2 - slotW / 2, slotY = 2;
+        if (ART.slotFrame) {
+          ctx.save();
+          ctx.shadowColor = state.feverTime > 0 ? '#fde047' : 'rgba(0,0,0,0.75)';
+          ctx.shadowBlur = state.feverTime > 0 ? 16 : 10;
+          ctx.drawImage(ART.slotFrame, slotX, slotY, slotW, slotH);
+          ctx.restore();
+          // Render live spinning reels inside the 3 illuminated ivory drum windows!
+          const reelXs = [slotX + slotW * 0.235, slotX + slotW * 0.5, slotX + slotW * 0.765];
+          const reelY = slotY + slotH * 0.54;
+          ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          for (let r = 0; r < 3; r++) {
+            ctx.fillText(state.slot.reels[r], reelXs[r], reelY);
+          }
+        } else {
+          ctx.fillStyle = 'rgba(24, 16, 12, 0.92)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(slotX, slotY + 10, slotW, 56, 9); ctx.fill(); ctx.stroke();
+          for (let r = 0; r < 3; r++) {
+            ctx.fillStyle = '#fffbeb'; ctx.fillRect(slotX + 12 + r * 44, slotY + 18, 36, 30);
+            ctx.font = '19px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(state.slot.reels[r], slotX + 30 + r * 44, slotY + 33);
+          }
         }
+        // Compact status badge tucked cleanly at the bottom of the slot housing
+        ctx.save();
+        ctx.fillStyle = 'rgba(18, 10, 8, 0.82)';
+        ctx.beginPath(); ctx.roundRect(W / 2 - 74, slotY + slotH - 13, 148, 15, 7); ctx.fill();
         ctx.fillStyle = state.slot.bannerFlash > 0 ? '#fde047' : '#fef3c7';
-        ctx.font = '800 9.5px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(state.slot.bannerText, W / 2, slotY + 45);
+        ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(state.slot.bannerText, W / 2, slotY + slotH - 5.5);
+        ctx.restore();
 
         // 3) Top Coin Rail & Brass Sliding Dropper
-        ctx.fillStyle = 'rgba(24, 20, 18, 0.85)'; ctx.fillRect(backL + 6, 72, backW - 12, 8);
-        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 72, backW - 12, 8);
-        ctx.save(); ctx.translate(state.aimX, 77);
+        ctx.fillStyle = 'rgba(24, 20, 18, 0.85)'; ctx.fillRect(backL + 6, 93, backW - 12, 7);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.4; ctx.strokeRect(backL + 6, 93, backW - 12, 7);
+        ctx.save(); ctx.translate(state.aimX, 97);
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(-11, -7); ctx.lineTo(11, -7); ctx.lineTo(6, 10); ctx.lineTo(-6, 10); ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(10, -6); ctx.lineTo(6, 9); ctx.lineTo(-6, 9); ctx.closePath();
         ctx.fill(); ctx.stroke(); ctx.restore();
 
         // 4) Chrome Pegboard Pins with glow
@@ -1438,20 +1520,30 @@
           ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4; ctx.stroke();
         }
 
-        // 5) Moving SPIN Gate
+        // 5) Generated Brass Mechanical Moving SPIN Gate!
         ctx.save();
-        const bx = state.basketX - state.basketW / 2;
-        ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
-        ctx.fillStyle = state.feverTime > 0 ? '#e11d48' : '#0284c7';
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(bx, state.basketY - 9, state.basketW, 18, 6); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('🎰 摇奖', state.basketX, state.basketY + 0.5); ctx.restore();
+        if (ART.spinGate) {
+          const gw = 44, gh = 48;
+          ctx.shadowColor = state.feverTime > 0 ? '#fde047' : 'rgba(0,0,0,0.7)';
+          ctx.shadowBlur = state.feverTime > 0 ? 14 : 6;
+          ctx.drawImage(ART.spinGate, state.basketX - gw / 2, state.basketY - gh * 0.56, gw, gh);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(15, 8, 6, 0.8)';
+          ctx.beginPath(); ctx.roundRect(state.basketX - 18, state.basketY + 5, 36, 13, 4); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.font = '900 8.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('摇奖口', state.basketX, state.basketY + 11.5);
+        } else {
+          const bx = state.basketX - state.basketW / 2;
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(bx, state.basketY - 9, state.basketW, 18, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🎰 摇奖', state.basketX, state.basketY + 0.5);
+        }
+        ctx.restore();
 
         for (const c of state.backboardCoins) drawToken(c.x, c.y, c.r, c.r * 0.92, 2.4, c.variant, c.stamp, 1);
 
-        // 6) Translucent Brushed-Steel Main Playfield (lets the generated brass/velvet cabinet frame shine!)
+        // 6) Translucent Brushed-Steel Main Playfield + Realistic Recessed Side Eat-Chutes
         const pBL = project(-1, 0, 0), pBR = project(1, 0, 0), pFL = project(-1, 1, 0), pFR = project(1, 1, 0);
         const eStartL = project(-0.88, 0.45, 0), eEndL = project(-0.88, 1, 0);
         const eStartR = project(0.88, 0.45, 0), eEndR = project(0.88, 1, 0);
@@ -1463,18 +1555,30 @@
         ctx.beginPath(); ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath();
         ctx.fillStyle = deckGrad; ctx.fill();
 
-        // Dark Side Eat-Chutes ("吃币口")
-        ctx.fillStyle = 'rgba(8, 4, 4, 0.88)';
-        ctx.beginPath(); ctx.moveTo(pBL.x, eStartL.y); ctx.lineTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.lineTo(pFL.x, pFL.y); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(pBR.x, eStartR.y); ctx.lineTo(pFR.x, pFR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.closePath(); ctx.fill();
+        // Recessed Metallic Side Eat-Chutes ("吃币口") with inner chute wall & beveled brass lip!
+        [[-1, pBL, pFL, eStartL, eEndL], [1, pBR, pFR, eStartR, eEndR]].forEach(([side, pBack, pFront, eS, eE]) => {
+          // Deep dark pit gradient
+          const pitG = ctx.createLinearGradient(eS.x, eS.y, pFront.x, pFront.y);
+          pitG.addColorStop(0, '#090505'); pitG.addColorStop(0.55, '#1c1110'); pitG.addColorStop(1, '#040202');
+          ctx.fillStyle = pitG;
+          ctx.beginPath();
+          ctx.moveTo(pBack.x, eS.y); ctx.lineTo(eS.x, eS.y); ctx.lineTo(eE.x, eE.y); ctx.lineTo(pFront.x, pFront.y);
+          ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = state.wallTime > 0 ? '#38bdf8' : 'rgba(239, 68, 68, 0.68)';
-        ctx.lineWidth = state.wallTime > 0 ? 4.5 : 2;
-        ctx.beginPath(); ctx.moveTo(eStartL.x, eStartL.y); ctx.lineTo(eEndL.x, eEndL.y); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(eStartR.x, eStartR.y); ctx.lineTo(eEndR.x, eEndR.y); ctx.stroke();
+          // Inner recessed metallic rim lip along the pit drop-off
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(eS.x, eS.y); ctx.lineTo(eE.x, eE.y); ctx.stroke();
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(eS.x - side * 1.2, eS.y); ctx.lineTo(eE.x - side * 1.2, eE.y); ctx.stroke();
 
-        ctx.fillStyle = 'rgba(248, 113, 113, 0.68)'; ctx.font = '800 9px sans-serif'; ctx.textAlign = 'center';
-        const lMid = project(-0.96, 0.76, 0), rMid = project(0.96, 0.76, 0);
+          // Caution stripes along the inner pit edge
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.55)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(eS.x + side * 2.5, eS.y + 4); ctx.lineTo(eE.x + side * 2.5, eE.y - 4); ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        ctx.fillStyle = 'rgba(252, 165, 165, 0.65)'; ctx.font = '800 8.5px sans-serif'; ctx.textAlign = 'center';
+        const lMid = project(-0.955, 0.76, 0), rMid = project(0.955, 0.76, 0);
         ctx.fillText('吃', lMid.x, lMid.y - 10); ctx.fillText('币', lMid.x, lMid.y + 2); ctx.fillText('口', lMid.x, lMid.y + 14);
         ctx.fillText('吃', rMid.x, rMid.y - 10); ctx.fillText('币', rMid.x, rMid.y + 2); ctx.fillText('口', rMid.x, rMid.y + 14);
 
@@ -1514,6 +1618,10 @@
             drawToken(p.x + it.wobble, p.y, rx, rx * 0.65, 3.3, it.kind, it.stamp, Math.max(0.72, 1 - overhang * 0.25));
           }
         }
+
+        // 8b) 3D Mechanical Retractable Chrome & Frosted-Acrylic Guardrails!
+        drawGuardrail3D(-1);
+        drawGuardrail3D(1);
 
         // 9) Bottom Return Hopper (integrated with cabinet bottom brass bar)
         const chuteGrad = ctx.createLinearGradient(0, DECK_FRONT_Y + 15, 0, H);
@@ -1572,9 +1680,8 @@
         btnDrop.disabled = state.gameOver || state.coins < 1;
         btnBurst.disabled = state.gameOver || state.coins < 5;
 
-        if (state.shakesLeft <= 0) { btnShake.disabled = true; shakeSub.textContent = '保安盯着呢'; }
-        else if (state.shakeCD > 0) { btnShake.disabled = true; shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCD)}s`; }
-        else { btnShake.disabled = state.gameOver; shakeSub.textContent = `剩 ${state.shakesLeft} 次`; }
+        if (state.shakeCD > 0) { btnShake.disabled = true; shakeSub.textContent = `冷却 ${Math.ceil(state.shakeCD)}s`; }
+        else { btnShake.disabled = state.gameOver; shakeSub.textContent = state.shakesUsed === 0 ? '玄学拍一下' : `冷却 ${Math.min(30, (state.shakesUsed + 1) * 6)}s`; }
 
         if (state.wallTime > 0) { btnWall.disabled = true; wallSub.textContent = `护栏 ${Math.ceil(state.wallTime)}s`; }
         else { btnWall.disabled = state.gameOver || state.coins < 3; wallSub.textContent = '3币防吃币'; }
@@ -1620,9 +1727,9 @@
 
       function resetGame() {
         state.coins = START_COINS; state.dropped = 0; state.won = 0; state.eaten = 0;
-        state.slotsWon = 0; state.shakesLeft = 2; state.combo = 0; state.maxCombo = 0;
+        state.slotsWon = 0; state.shakesUsed = 0; state.combo = 0; state.maxCombo = 0;
         state.gameOver = false; state.wonGoalReached = false; state.settleIdleTime = 0;
-        state.feverTime = 0; state.wallTime = 0; state.shakeCD = 0; state.flashAlpha = 0;
+        state.feverTime = 0; state.wallTime = 0; state.wallLift = 0; state.shakeCD = 0; state.flashAlpha = 0;
         state.slot.spinning = false; state.slot.bannerText = '投币进摇奖口 · 777狂暴币雨';
         seedBoard(); updateHUD(); receiptModal.classList.remove('open');
         showToast('满血新机！30 币挑战推到 80 币！');
@@ -1672,11 +1779,12 @@
         });
       });
 
-      // Shake machine (2 uses): REAL slapping hand + whole cabinet rock + vibration + coin hop!
+      // Shake machine: unlimited uses, escalating cooldown 6s -> 12s -> 18s -> 24s -> 30s max!
       btnShake.addEventListener('click', () => {
-        if (state.gameOver || state.shakesLeft <= 0 || state.shakeCD > 0) return;
-        state.shakesLeft -= 1;
-        state.shakeCD = 10;
+        if (state.gameOver || state.shakeCD > 0) return;
+        state.shakesUsed += 1;
+        const nextCD = Math.min(30, state.shakesUsed * 6);
+        state.shakeCD = nextCD;
         updateHUD();
 
         // 1) Start the 3D hand swinging in from the right!
@@ -1701,7 +1809,13 @@
             it.vz = Math.max(it.vz, 70 + Math.random() * 55); // coins visibly hop off the steel deck!
             it.z += 2;
           }
-          showToast(state.shakesLeft === 0 ? '🚨 老板：再拍一下保安请你出去！' : '👋 啪！整台机子被你拍晃了！');
+          const lines = [
+            `👋 啪！整台机子被你拍晃了！（冷却 ${nextCD}s）`,
+            `老板：别拍机器！监控高清拍着呢！（冷却 ${nextCD}s）`,
+            `老板：再拍一下赔修机费！（冷却 ${nextCD}s）`,
+            `🚨 保安走过来了，缓 ${nextCD} 秒再拍！`,
+          ];
+          showToast(lines[Math.min(state.shakesUsed - 1, lines.length - 1)]);
         }, 110);
 
         setTimeout(() => {
