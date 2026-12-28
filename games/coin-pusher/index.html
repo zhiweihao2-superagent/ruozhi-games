@@ -400,7 +400,8 @@
       <div class="header-bar">
         <h1>🕹️ 兴旺电玩城 · 爆爽推币机</h1>
         <div class="top-btns">
-          <button class="pill-btn" id="btnSound" type="button">🔊 音效</button>
+          <button class="pill-btn" id="btnReward" type="button">❤️ 赞赏</button>
+          <button class="pill-btn" id="btnSound" type="button">🔊</button>
           <button class="pill-btn" id="btnReceipt" type="button">🧾 战绩</button>
         </div>
       </div>
@@ -466,9 +467,13 @@
           <div class="r-row"><span>摇中老虎机</span><strong id="rSlots">0 次</strong></div>
         </div>
         <div class="r-note" id="rNote">把前排摇摇欲坠的金币塔顶下去，哗啦啦掉一地最爽！</div>
+        <div style="text-align:center;font-size:11px;color:#78716c;margin-bottom:10px;">
+          好玩欢迎点关注 &amp; 评论区晒战绩，或点下方赞赏催更下款小游戏 ❤️
+        </div>
         <div class="m-btns">
           <button class="m-btn secondary" id="btnClose" type="button">继续看台面</button>
-          <button class="m-btn primary" id="btnReset" type="button">重新开局 (30币)</button>
+          <button class="m-btn secondary" id="btnModalReward" type="button" style="background:#fef3c7;color:#92400e;">❤️ 赞赏</button>
+          <button class="m-btn primary" id="btnReset" type="button">重开</button>
         </div>
       </div>
     </div>
@@ -1836,7 +1841,18 @@
         updateHUD();
       });
 
-      btnSound.addEventListener('click', () => { sfx.on = !sfx.on; btnSound.textContent = sfx.on ? '🔊 音效' : '🔇 静音'; });
+      btnSound.addEventListener('click', () => { sfx.on = !sfx.on; btnSound.textContent = sfx.on ? '🔊' : '🔇'; });
+      function triggerRewardAuthor() {
+        if (window.xhs && window.xhs.miniTool && typeof window.xhs.miniTool.rewardAuthor === 'function') {
+          window.xhs.miniTool.rewardAuthor();
+        } else {
+          showToast('❤️ 请在小红书小工具内打开即可赞赏作者！');
+        }
+      }
+      const btnReward = document.getElementById('btnReward');
+      const btnModalReward = document.getElementById('btnModalReward');
+      if (btnReward) btnReward.addEventListener('click', triggerRewardAuthor);
+      if (btnModalReward) btnModalReward.addEventListener('click', triggerRewardAuthor);
       btnReceipt.addEventListener('click', () => openModal('stats'));
       btnClose.addEventListener('click', () => receiptModal.classList.remove('open'));
       btnReset.addEventListener('click', resetGame);
