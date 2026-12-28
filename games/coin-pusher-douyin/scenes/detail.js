@@ -182,8 +182,8 @@ export function createScene() {
           pressedBtn = 'drop';
           holdPointerId = e.pointerId;
           holdTimer = 0;
-          holdAimStageX = eng.STAGE_W / 2;
-          eng.dropCoin(holdAimStageX + (Math.random() - 0.5) * 20, false, 'silver');
+          holdAimStageX = st.aimX;
+          eng.dropCoin(st.aimX + (Math.random() - 0.5) * 16, false, 'silver');
           app.invalidate();
           return;
         }
@@ -192,7 +192,8 @@ export function createScene() {
         if (app.isPointInteractive(p) && p.y >= m.stageY && p.y <= m.stageY + m.stageH) {
           holdPointerId = e.pointerId;
           holdTimer = 0;
-          holdAimStageX = (p.x - m.stageX) / m.stageScale;
+          holdAimStageX = Math.max(94, Math.min(eng.STAGE_W - 94, (p.x - m.stageX) / m.stageScale));
+          st.aimX = holdAimStageX;
           eng.dropCoin(holdAimStageX, false, 'silver');
           app.invalidate();
         }
@@ -202,6 +203,8 @@ export function createScene() {
       if (type === 'pointermove' && holdPointerId === e.pointerId) {
         if (pressedBtn !== 'drop') {
           holdAimStageX = Math.max(94, Math.min(eng.STAGE_W - 94, (p.x - m.stageX) / m.stageScale));
+          st.aimX = holdAimStageX;
+          app.invalidate();
         }
         return;
       }

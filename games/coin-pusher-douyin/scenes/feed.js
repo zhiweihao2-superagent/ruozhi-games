@@ -136,7 +136,8 @@ export function createScene() {
         if (press.hit === 'entry' && hitEntry(p, press.entry)) {
           action = 'enter-detail';
         } else if (press.hit === 'stage') {
-          const localX = (p.x - press.m.stageX) / press.m.stageScale;
+          const localX = Math.max(94, Math.min(app.engine.STAGE_W - 94, (p.x - press.m.stageX) / press.m.stageScale));
+          app.engine.state.aimX = localX;
           if (app.engine.state.gameOver || app.engine.state.coins <= 0) {
             app.engine.resetGame();
           }

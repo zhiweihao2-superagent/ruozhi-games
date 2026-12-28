@@ -1192,17 +1192,30 @@ export function createPusherEngine(audio, hooks) {
     ctx.font = 'bold 11px ' + font;
     ctx.fillText(state.slot.bannerText, STAGE_W / 2, 132);
 
-    // Sliding brass dropper nozzle on coin rail
+    // Sliding brass dropper nozzle + vertical golden drop-aim guide on coin rail
     ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.42)';
+    ctx.lineWidth = 2;
+    for (let gy = 160; gy < 226; gy += 10) {
+      ctx.beginPath();
+      ctx.moveTo(state.aimX, gy);
+      ctx.lineTo(state.aimX, gy + 5);
+      ctx.stroke();
+    }
     ctx.translate(state.aimX, 151);
     ctx.fillStyle = '#fde047';
     ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(-10, -5); ctx.lineTo(10, -5); ctx.lineTo(6, 8); ctx.lineTo(-6, 8);
+    ctx.moveTo(-12, -6); ctx.lineTo(12, -6); ctx.lineTo(7, 9); ctx.lineTo(-7, 9);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Bright tip highlight
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 1, 2.6, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
     // 3) Moving Spin Gate (cleanly visible above upper pusher shelf!)
