@@ -219,9 +219,9 @@
       src: './assets/boss-heartattack.png',
       cls: 'egg-heart',
       lines: [
-        '💔 老板心梗了！别推了求你了！',
+        '😱 老板惊呆了！别推了求你了！',
         '💔 老板捂胸口：我房租还没交啊！',
-        '💔 老板快晕过去了：这波血亏！！'
+        '😱 老板破防了：这波推太多啦！！'
       ]
     },
     unplug: {
@@ -245,7 +245,7 @@
       src: './assets/boss-laugh.png',
       cls: 'egg-laugh',
       lines: [
-        '🤑 吃币口吃饱啦！谢谢老板大气~',
+        '😜 侧滑口捡漏啦！谢谢大气~',
         '🤑 老板数钱偷笑：今天又赚翻了！',
         '🤑 老板：多投点多投点，机子饿着呢~'
       ]
@@ -290,8 +290,8 @@
     let title = `爽！×${combo}`;
     let sub = '连落爆币！';
     if (combo >= 12) {
-      title = `老板心梗！×${combo}`; sub = '🔥 超级金币瀑布！！';
-      triggerBossEgg('heart', `💔 老板心梗发作！×${combo} 连爆币！！`, false);
+      title = `老板惊呆！×${combo}`; sub = '🔥 超级金币瀑布！！';
+      triggerBossEgg('heart', `😱 老板看傻眼！×${combo} 连爆币！！`, false);
     } else if (combo >= 8) {
       title = `金币雪崩！×${combo}`; sub = '哗啦啦停不下来！';
     } else if (combo >= 5) {
@@ -339,7 +339,7 @@
     { y: 142, xs: [-50, -17, 17, 50] },
   ].forEach(r => r.xs.forEach(dx => PEGS.push({ x: W / 2 + dx, y: r.y, r: 4.2, flash: 0 })));
 
-  const SLOT_SYMBOLS = ['🪙', '⭐', '🎁', '🛡️', '7️⃣'];
+  const SLOT_SYMBOLS = ['🪙', '⭐', '🎁', '🛡️', '👑'];
   const TOKEN_STAMPS = ['游', '★', '兴', 'PLAY', '旺'];
 
   // =========================================================
@@ -386,8 +386,8 @@
 
     slot: {
       spinning: false, timer: 0,
-      reels: ['🪙', '7️⃣', '🪙'], targets: ['🪙', '⭐', '🎁'],
-      spinTick: 0, bannerText: '投币进摇奖口 · 777狂暴币雨', bannerFlash: 0,
+      reels: ['🪙', '👑', '🪙'], targets: ['🪙', '⭐', '🎁'],
+      spinTick: 0, bannerText: '投币进彩蛋口 · 三皇冠狂暴币雨', bannerFlash: 0,
     },
 
     backboardCoins: [],
@@ -519,8 +519,8 @@
     sfx.playJackpot();
     haptic([30, 30, 60]);
     showToast(`${reason} 护栏开启 + 免费喷币！`, 2600);
-    if (reason && reason.indexOf('777') !== -1) {
-      triggerBossEgg('heart', '💔 777狂暴币雨！老板当场心梗！', true);
+    if (reason && reason.indexOf('三皇冠') !== -1) {
+      triggerBossEgg('heart', '😱 三皇冠狂暴币雨！老板当场惊呆！', true);
     } else {
       triggerBossEgg('unplug', '🔌 老板偷偷摸到后面准备拔电源了！', true);
     }
@@ -531,13 +531,13 @@
     state.slot.spinning = true;
     state.slot.timer = 1.25; // Snappier spin!
     state.slot.spinTick = 0;
-    state.slot.bannerText = '🎰 老虎机狂转中...';
+    state.slot.bannerText = '✨ 幸运转盘狂转中...';
 
     const roll = Math.random();
     if (roll < 0.16) state.slot.targets = ['🪙', '🪙', '🪙'];
     else if (roll < 0.25) state.slot.targets = ['🎁', '🎁', '🎁'];
     else if (roll < 0.31) state.slot.targets = ['🛡️', '🛡️', '🛡️'];
-    else if (roll < 0.36) state.slot.targets = ['7️⃣', '7️⃣', '7️⃣'];
+    else if (roll < 0.36) state.slot.targets = ['👑', '👑', '👑'];
     else {
       const a = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
       let b = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
@@ -557,12 +557,12 @@
       if (a === '🪙') {
         state.slot.bannerText = '🎉 三连币！喷出 6 枚！';
         sfx.playJackpot();
-        showToast('🎰 中奖！连喷 6 枚游戏币！');
+        showToast('✨ 触发彩蛋！连喷 6 枚游戏币！');
         for (let i = 0; i < 6; i++) setTimeout(() => dropCoin(W / 2 + (Math.random() - 0.5) * 110, true, 'silver'), i * 75);
       } else if (a === '🎁') {
         state.slot.bannerText = '🗼 空投前排金币塔！';
         sfx.playJackpot();
-        showToast('🎰 中奖！空投一座 4 层金币塔！');
+        showToast('✨ 触发彩蛋！空投一座 4 层金币塔！');
         const t = makeCoin((Math.random() - 0.5) * 0.6, 0.58, 0, 'tower', 4);
         t.z = 55; t.vz = -140;
         state.tableItems.push(t);
@@ -570,13 +570,13 @@
         state.slot.bannerText = '🛡️ 护栏开启 12 秒！';
         state.wallTime = Math.max(state.wallTime, 12);
         sfx.playJackpot();
-        showToast('🎰 中奖！吃币口关闭 12 秒，趁现在猛推！');
-      } else if (a === '7️⃣') {
-        state.slot.bannerText = '🔥 777 狂暴币雨！！';
-        triggerFever(5.0, '🔥 777 SUPER JACKPOT！');
+        showToast('✨ 触发彩蛋！护栏升起 12 秒，趁现在猛推！');
+      } else if (a === '👑') {
+        state.slot.bannerText = '🔥 三皇冠狂暴币雨！！';
+        triggerFever(5.0, '👑 三皇冠狂暴币雨！');
       }
     } else {
-      state.slot.bannerText = '😅 差一格！差点出 777！';
+      state.slot.bannerText = '😅 差一格！差点出三皇冠！';
     }
   }
 
@@ -759,7 +759,7 @@
       if (!c.hitBasket && c.y >= state.basketY - 8 && c.y <= state.basketY + 14 && Math.abs(c.x - state.basketX) <= state.basketW / 2) {
         c.hitBasket = true;
         addSparkles(c.x, state.basketY, '#38bdf8', 12);
-        addPopup(c.x, state.basketY - 12, '🎰 摇奖!', '#38bdf8');
+        addPopup(c.x, state.basketY - 12, '✨ 彩蛋!', '#38bdf8');
         triggerSlotMachine();
       }
 
@@ -875,7 +875,7 @@
           state.wonGoalReached = true;
           sfx.playJackpot();
           showToast(`🏆 赢麻了！突破 ${WIN_GOAL} 枚游戏币！`, 3500);
-          triggerBossEgg('heart', '💔 老板心梗倒地！快打 120！！', true);
+          triggerBossEgg('heart', '😱 老板彻底破防！全场币雨来袭！！', true);
           setTimeout(() => openModal('win'), 850);
         }
         continue;
@@ -1170,7 +1170,7 @@
       ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(bx, state.basketY - 9, state.basketW, 18, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('摇奖', state.basketX, state.basketY + 0.5);
+      ctx.fillText('彩蛋', state.basketX, state.basketY + 0.5);
     }
     ctx.restore();
 
@@ -1212,8 +1212,8 @@
 
     ctx.fillStyle = 'rgba(252, 165, 165, 0.65)'; ctx.font = '800 8.5px sans-serif'; ctx.textAlign = 'center';
     const lMid = project(-0.955, 0.76, 0), rMid = project(0.955, 0.76, 0);
-    ctx.fillText('吃', lMid.x, lMid.y - 10); ctx.fillText('币', lMid.x, lMid.y + 2); ctx.fillText('口', lMid.x, lMid.y + 14);
-    ctx.fillText('吃', rMid.x, rMid.y - 10); ctx.fillText('币', rMid.x, rMid.y + 2); ctx.fillText('口', rMid.x, rMid.y + 14);
+    ctx.fillText('侧', lMid.x, lMid.y - 10); ctx.fillText('滑', lMid.x, lMid.y + 2); ctx.fillText('口', lMid.x, lMid.y + 14);
+    ctx.fillText('侧', rMid.x, rMid.y - 10); ctx.fillText('滑', rMid.x, rMid.y + 2); ctx.fillText('口', rMid.x, rMid.y + 14);
 
     // Front Brass Cliff Lip
     const lipGrad = ctx.createLinearGradient(0, DECK_FRONT_Y, 0, DECK_FRONT_Y + 18);
@@ -1321,7 +1321,7 @@
     else { btnShake.disabled = state.gameOver; shakeSub.textContent = state.shakesUsed === 0 ? '玄学拍一下' : `冷却 ${Math.min(30, (state.shakesUsed + 1) * 6)}s`; }
 
     if (state.wallTime > 0) { btnWall.disabled = true; wallSub.textContent = `护栏 ${Math.ceil(state.wallTime)}s`; }
-    else { btnWall.disabled = state.gameOver || state.coins < 3; wallSub.textContent = '3币防吃币'; }
+    else { btnWall.disabled = state.gameOver || state.coins < 3; wallSub.textContent = '3币防侧滑'; }
   }
 
   function openModal(mode = 'stats') {
@@ -1341,9 +1341,9 @@
     mTitle.classList.remove('win');
 
     if (mode === 'lose') {
-      mTitle.textContent = '💸 输光了！彻底破产';
+      mTitle.textContent = '🪙 游戏币用完啦';
       rank = '😭 老板最爱VIP';
-      note = `30 枚游戏币全部阵亡，其中 ${state.eaten} 枚被两侧吃币口吞掉了！敢不敢再来一局把老板推哭？`;
+      note = `30 枚游戏币全部投完，其中 ${state.eaten} 枚从侧滑口溜走啦！再来一局试试手气吧~`;
       btnClose.style.display = 'none';
     } else if (mode === 'win') {
       mTitle.textContent = `🏆 赢麻了！冲破 ${WIN_GOAL} 币！`;
@@ -1390,7 +1390,7 @@
     state.slotsWon = 0; state.shakesUsed = 0; state.combo = 0; state.maxCombo = 0;
     state.gameOver = false; state.wonGoalReached = false; state.settleIdleTime = 0;
     state.feverTime = 0; state.wallTime = 0; state.wallLift = 0; state.shakeCD = 0; state.flashAlpha = 0;
-    state.slot.spinning = false; state.slot.bannerText = '投币进摇奖口 · 777狂暴币雨';
+    state.slot.spinning = false; state.slot.bannerText = '投币进彩蛋口 · 三皇冠狂暴币雨';
     seedBoard(); updateHUD(); receiptModal.classList.remove('open');
     showToast('满血新机！30 币挑战推到 80 币！');
   }
@@ -1499,7 +1499,7 @@
     if (state.gameOver || state.wallTime > 0 || state.coins < 3) return;
     state.coins -= 3; state.dropped += 3; state.wallTime = 10;
     sfx.playJackpot();
-    showToast('🛡️ 花 3 币封闭吃币口 10 秒！趁现在按 5 连发！');
+    showToast('🛡️ 花 3 币升起护栏 10 秒！趁现在按 5 连发！');
     updateHUD();
   });
 
@@ -1626,12 +1626,12 @@
   function buildCommentDraft() {
     const rankTitle = state.lastRankTitle || '🕹️ 电玩城玩家';
     if (state.wonGoalReached) {
-      return `我在【童年电玩城推币机】冲破80币通关啦！累计推落 ${state.won} 枚，最高打出 ${state.maxCombo} 连金币雪崩（${rankTitle}），老板都要拔电源了，有本事来比比！🕹️🪙`;
+      return `我在【童年怀旧推推乐】冲破80币通关啦！累计推落 ${state.won} 枚，最高打出 ${state.maxCombo} 连金币雪崩（${rankTitle}），太解压了快来比比！🕹️🪙`;
     }
     if (state.gameOver) {
-      return `我在【童年电玩城推币机】被吃币口吞了 ${state.eaten} 枚直接破产😭 累计推落 ${state.won} 枚（${rankTitle}），谁能帮我把老板推哭！🕹️`;
+      return `我在【童年怀旧推推乐】本局累计推落 ${state.won} 枚（${rankTitle}），侧滑溜走了 ${state.eaten} 枚好可惜，谁能超过我！🕹️`;
     }
-    return `正在玩【童年电玩城推币机】！已推落 ${state.won} 枚游戏币，最高 ${state.maxCombo} 连雪崩，太上头了根本停不下来！🕹️🪙`;
+    return `正在玩【童年怀旧推推乐】！已推落 ${state.won} 枚游戏币，最高 ${state.maxCombo} 连雪崩，太解压了根本停不下来！🕹️🪙`;
   }
 
   async function openCommentWithScore() {
@@ -1817,7 +1817,7 @@
 
   function openRankModal() {
     receiptModal.classList.remove('open');
-    followModal.classList.remove('open');
+    if (followModal) followModal.classList.remove('open');
     rankModal.classList.add('open');
     if (state.won > 0) {
       submitScoreToXhs(state.won, true).then(function () {
@@ -1831,7 +1831,7 @@
   function openFollowGuide() {
     receiptModal.classList.remove('open');
     rankModal.classList.remove('open');
-    followModal.classList.add('open');
+    if (followModal) followModal.classList.add('open');
   }
 
   if (btnReward) btnReward.addEventListener('click', triggerRewardAuthor);
