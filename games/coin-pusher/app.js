@@ -1360,9 +1360,28 @@
     state.lastRankTitle = rank;
     document.getElementById('rRank').textContent = rank;
     document.getElementById('rNote').textContent = note;
+    const rankHintEl = document.getElementById('btnRankHint');
+    if (rankHintEl) {
+      if (mode === 'win' || mode === 'lose') {
+        rankHintEl.style.display = 'flex';
+        rankHintEl.textContent = state.won > 0
+          ? `🏆 本局推落 ${state.won} 枚已自动冲榜！点我看看全服排第几 ↗`
+          : '🏆 这局结束啦！点我看看全服推币大佬排行榜 ↗';
+      } else {
+        rankHintEl.style.display = 'none';
+      }
+    }
     receiptModal.classList.add('open');
     if ((mode === 'win' || mode === 'lose') && state.won > 0) {
-      submitScoreToXhs(state.won, true);
+      submitScoreToXhs(state.won, true).then(function () {
+        const mt = getMiniTool();
+        if (!rankHintEl || !mt || typeof mt.getMyRank !== 'function') return;
+        mt.getMyRank({ board: RANK_BOARD_ID, period: 'day' }).then(function (my) {
+          if (my && my.status === 'EXACT' && my.rank) {
+            rankHintEl.textContent = `🏆 已自动上榜！今日全服第 ${my.rank} 名 · 点我看榜单 ↗`;
+          }
+        }).catch(function () {});
+      });
     }
   }
 
@@ -1778,7 +1797,7 @@
       if (err && err.errCode === 1005) {
         myRankVal.textContent = '待授权/上线';
         myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
-        renderRankEmpty('🏆 全服榜单需要「头像和昵称」权限。\n\n• 预览模式暂未开启云端榜单权限，送审发布后会自动生效。\n• 若已上线，请允许头像昵称授权后点击「上传本局」刷新。');
+        renderRankEmpty('🏆 全服榜单需要「头像和昵称」权限。\n\n• 预览模式暂未开启云端榜单权限，送审发布后会自动生效。\n• 若已上线，请允许头像昵称授权后点击「刷新榜单」重试。');
         return;
       }
       if (err && err.errCode === 2002 && retryCount < 3) {
@@ -1818,16 +1837,24 @@
   if (btnReward) btnReward.addEventListener('click', triggerRewardAuthor);
   if (btnModalReward) btnModalReward.addEventListener('click', triggerRewardAuthor);
   if (btnFollowReward) btnFollowReward.addEventListener('click', triggerRewardAuthor);
+  const btnRankHint = document.getElementById('btnRankHint');
   if (btnRank) btnRank.addEventListener('click', openRankModal);
   if (btnModalRank) btnModalRank.addEventListener('click', openRankModal);
+  if (btnRankHint) btnRankHint.addEventListener('click', openRankModal);
   if (btnRankClose) btnRankClose.addEventListener('click', () => rankModal.classList.remove('open'));
   if (tabRankDay) tabRankDay.addEventListener('click', () => loadLeaderboard('day', 0));
   if (tabRankAll) tabRankAll.addEventListener('click', () => loadLeaderboard('all', 0));
   if (btnSubmitNow) {
     btnSubmitNow.addEventListener('click', function () {
-      submitScoreToXhs(state.won, false).then(function () {
+      rankCache.day = null;
+      rankCache.all = null;
+      if (state.won > 0) {
+        submitScoreToXhs(state.won, true).then(function () {
+          loadLeaderboard(currentRankPeriod, 0);
+        });
+      } else {
         loadLeaderboard(currentRankPeriod, 0);
-      });
+      }
     });
   }
   if (btnFollow) btnFollow.addEventListener('click', openFollowGuide);
