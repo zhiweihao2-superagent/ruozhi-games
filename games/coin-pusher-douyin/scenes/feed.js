@@ -163,22 +163,43 @@ export function createScene() {
       const font = app.font;
       app.applyDesignTransform(ctx);
 
-      // 1) Top centered arcade marquee header
+      // 1) Top centered retro arcade marquee with blinking bulbs
       const hb = m.headerBand;
-      const pillW = Math.min(hb.width, 520);
+      const pillW = Math.min(hb.width, 540);
       const pillX = hb.cx - pillW / 2;
+      // 3D outer bezel
+      ctx.fillStyle = '#450a0a';
+      roundedRect(ctx, pillX, m.headerTop + 4, pillW, m.headerH, 20);
+      ctx.fill();
       ctx.fillStyle = '#991b1b';
-      roundedRect(ctx, pillX, m.headerTop, pillW, m.headerH, 20);
+      roundedRect(ctx, pillX, m.headerTop, pillW, m.headerH - 2, 20);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      roundedRect(ctx, pillX + 6, m.headerTop + 4, pillW - 12, 20, 12);
       ctx.fill();
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 3.5;
+      roundedRect(ctx, pillX, m.headerTop, pillW, m.headerH - 2, 20);
       ctx.stroke();
 
+      // Blinking marquee bulbs along top rim
+      const bulbPhase = Math.floor(st.time * (st.feverTime > 0 ? 12 : 4)) % 2;
+      const bulbCount = 13;
+      for (let i = 0; i < bulbCount; i++) {
+        const bx = pillX + 24 + (i / (bulbCount - 1)) * (pillW - 48);
+        const by = m.headerTop + 12;
+        const on = i % 2 === bulbPhase;
+        ctx.fillStyle = on ? (st.feverTime > 0 ? '#38bdf8' : '#fef08a') : 'rgba(253, 224, 71, 0.25)';
+        ctx.beginPath();
+        ctx.arc(bx, by, on ? 5.2 : 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.fillStyle = '#fef08a';
-      app.drawFittedText(ctx, '童年电玩城 · 爆爽推币机', hb.cx, m.headerTop + 34, pillW - 28, 38, {
+      app.drawFittedText(ctx, '兴旺童年电玩城 · 爆爽推币机', hb.cx, m.headerTop + 44, pillW - 28, 34, {
         fontFamily: font,
         fontWeight: 'bold',
-        maxFontSize: 34,
+        maxFontSize: 32,
         minFontSize: 20,
         maxLines: 1,
       });
@@ -188,13 +209,13 @@ export function createScene() {
         ctx,
         '点击台面投币！手头 ' + st.coins + ' 币 · 推落 ' + st.won + ' 枚',
         hb.cx,
-        m.headerTop + 72,
+        m.headerTop + 76,
         pillW - 24,
-        28,
+        24,
         {
           fontFamily: font,
           fontWeight: 'bold',
-          maxFontSize: 22,
+          maxFontSize: 21,
           minFontSize: 15,
           maxLines: 1,
         }
@@ -203,15 +224,27 @@ export function createScene() {
       // 2) Live 3D Coin Pusher stage (clean, no modals/toasts in Feed)
       eng.renderStage(ctx, font, m.stageX, m.stageY, m.stageScale, false);
 
-      // 3) Theme-styled self-drawn Detail entry button
+      // 3) 3D Ruby-Gold Arcade Detail entry button
       if (m.entry) {
         const e = m.entry;
         const pressed = press && press.hit === 'entry' && !press.moved;
-        ctx.fillStyle = pressed ? '#b91c1c' : '#dc2626';
-        roundedRect(ctx, e.left, e.top, e.width, e.height, 22);
+        const dy = pressed ? 4 : 0;
+        // 3D dark base thickness
+        ctx.fillStyle = '#7f1d1d';
+        roundedRect(ctx, e.left, e.top + 6, e.width, e.height - 2, 22);
         ctx.fill();
+        // Main glossy red face
+        ctx.fillStyle = pressed ? '#b91c1c' : '#dc2626';
+        roundedRect(ctx, e.left, e.top + dy, e.width, e.height - 6, 22);
+        ctx.fill();
+        // Top glass specular shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        roundedRect(ctx, e.left + 10, e.top + dy + 5, e.width - 20, 22, 12);
+        ctx.fill();
+        // Gold arcade rim
         ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
+        roundedRect(ctx, e.left, e.top + dy, e.width, e.height - 6, 22);
         ctx.stroke();
 
         ctx.fillStyle = '#fef08a';
@@ -219,9 +252,9 @@ export function createScene() {
           ctx,
           '开启完整推币机 · 拍机/5连发',
           e.left + e.width / 2,
-          e.top + e.height / 2,
+          e.top + dy + (e.height - 6) / 2,
           e.width - 28,
-          e.height - 16,
+          e.height - 18,
           {
             fontFamily: font,
             fontWeight: 'bold',

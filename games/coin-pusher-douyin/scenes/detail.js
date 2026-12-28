@@ -46,9 +46,9 @@ export function createScene() {
 
     // Bottom 4-button arcade console deck safely inside safe area
     const deckH = 104;
-    const deckY = safe.bottom - deckH - 12;
+    const deckY = safe.bottom - deckH - 22;
     const deckBand = app.centeredBand(deckY, deckY + deckH);
-    const deckW = Math.min(deckBand.width, 660);
+    const deckW = Math.min(deckBand.width, 616);
     const deckX = deckBand.cx - deckW / 2;
     const gap = 10;
     const btnW = (deckW - gap * 3) / 4;
@@ -225,31 +225,51 @@ export function createScene() {
       const font = app.font;
       app.applyDesignTransform(ctx);
 
-      // 1) Top Marquee + LED Counters
-      ctx.fillStyle = '#7f1d1d';
-      roundedRect(ctx, m.hudX, m.topY, m.hudW, m.hudH, 16);
+      // 1) Top Retro Arcade Marquee + Blinking Bulbs + LED Counters
+      ctx.fillStyle = '#450a0a';
+      roundedRect(ctx, m.hudX, m.topY + 4, m.hudW, m.hudH, 16);
+      ctx.fill();
+      ctx.fillStyle = '#991b1b';
+      roundedRect(ctx, m.hudX, m.topY, m.hudW, m.hudH - 2, 16);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+      roundedRect(ctx, m.hudX + 6, m.topY + 3, m.hudW - 12, 18, 10);
       ctx.fill();
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 3;
+      roundedRect(ctx, m.hudX, m.topY, m.hudW, m.hudH - 2, 16);
       ctx.stroke();
+
+      // Blinking arcade bulbs along top rim
+      const bulbPhase = Math.floor(st.time * (st.feverTime > 0 ? 12 : 4)) % 2;
+      const bulbCount = 15;
+      for (let i = 0; i < bulbCount; i++) {
+        const bx = m.hudX + 20 + (i / (bulbCount - 1)) * (m.hudW - 40);
+        const by = m.topY + 9;
+        const on = i % 2 === bulbPhase;
+        ctx.fillStyle = on ? (st.feverTime > 0 ? '#38bdf8' : '#fef08a') : 'rgba(253, 224, 71, 0.24)';
+        ctx.beginPath();
+        ctx.arc(bx, by, on ? 4.4 : 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fef08a';
-      ctx.font = 'bold 26px ' + font;
-      ctx.fillText('兴旺电玩城 · 推币机', m.hudX + 16, m.topY + 27);
+      ctx.font = 'bold 24px ' + font;
+      ctx.fillText('兴旺童年电玩城 · 推币机', m.hudX + 16, m.topY + 31);
 
       // Sound button
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-      roundedRect(ctx, m.soundBtn.x, m.soundBtn.y, m.soundBtn.w, m.soundBtn.h, 14);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      roundedRect(ctx, m.soundBtn.x, m.soundBtn.y + 8, m.soundBtn.w, m.soundBtn.h - 6, 14);
       ctx.fill();
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1.8;
       ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fef3c7';
-      ctx.font = 'bold 20px ' + font;
-      ctx.fillText(app.audio.muted ? '静音' : '音效', m.soundBtn.x + m.soundBtn.w / 2, m.soundBtn.y + m.soundBtn.h / 2);
+      ctx.font = 'bold 18px ' + font;
+      ctx.fillText(app.audio.muted ? '静音' : '音效', m.soundBtn.x + m.soundBtn.w / 2, m.soundBtn.y + 8 + (m.soundBtn.h - 6) / 2);
 
       // 4 LED stat boxes
       const cellW = (m.hudW - 40) / 4;
@@ -262,10 +282,10 @@ export function createScene() {
       for (let i = 0; i < stats.length; i++) {
         const cx = m.hudX + 10 + i * (cellW + 6);
         const cy = m.topY + 52;
-        ctx.fillStyle = '#0c0a09';
+        ctx.fillStyle = '#090807';
         roundedRect(ctx, cx, cy, cellW, 52, 8);
         ctx.fill();
-        ctx.strokeStyle = '#44403c';
+        ctx.strokeStyle = '#57534e';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.textAlign = 'center';
@@ -280,33 +300,41 @@ export function createScene() {
       // 2) Full 3D Coin Pusher stage with slap hand & boss easter eggs
       eng.renderStage(ctx, font, m.stageX, m.stageY, m.stageScale, true);
 
-      // 3) Bottom 4-button Arcade Console Deck
+      // 3) Bottom 3D Tactile Arcade Console Deck
       const btnSpecs = [
         {
           key: 'shake',
           rect: m.buttons.shake,
+          base: st.shakeCD > 0 ? '#292524' : '#92400e',
           bg: st.shakeCD > 0 ? '#44403c' : '#d97706',
+          rim: st.shakeCD > 0 ? '#78716c' : '#fde047',
           title: '拍机器',
           sub: st.shakeCD > 0 ? '冷却 ' + Math.ceil(st.shakeCD) + 's' : '玄学拍一下',
         },
         {
           key: 'drop',
           rect: m.buttons.drop,
+          base: '#7f1d1d',
           bg: '#dc2626',
+          rim: '#fde047',
           title: '投 1 币',
           sub: '按住连射',
         },
         {
           key: 'burst',
           rect: m.buttons.burst,
+          base: st.coins < 5 ? '#292524' : '#9a3412',
           bg: st.coins < 5 ? '#44403c' : '#ea580c',
+          rim: st.coins < 5 ? '#78716c' : '#fed7aa',
           title: '5 连发',
           sub: '横扫金币塔',
         },
         {
           key: 'wall',
           rect: m.buttons.wall,
+          base: st.coins < 3 && st.wallTime <= 0 ? '#292524' : '#0c4a6e',
           bg: st.wallTime > 0 ? '#0284c7' : (st.coins < 3 ? '#44403c' : '#0369a1'),
+          rim: st.wallTime > 0 ? '#7dd3fc' : '#bae6fd',
           title: '升护栏',
           sub: st.wallTime > 0 ? '护栏 ' + Math.ceil(st.wallTime) + 's' : '3币防吃币',
         },
@@ -315,27 +343,38 @@ export function createScene() {
       for (let i = 0; i < btnSpecs.length; i++) {
         const b = btnSpecs[i];
         const isDown = pressedBtn === b.key;
-        const dy = isDown ? 3 : 0;
-        ctx.fillStyle = b.bg;
-        roundedRect(ctx, b.rect.x, b.rect.y + dy, b.rect.w, b.rect.h - 4, 16);
+        const dy = isDown ? 5 : 0;
+        // 3D button physical base
+        ctx.fillStyle = b.base;
+        roundedRect(ctx, b.rect.x, b.rect.y + 7, b.rect.w, b.rect.h - 7, 16);
         ctx.fill();
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 2.5;
+        // Button cap
+        ctx.fillStyle = b.bg;
+        roundedRect(ctx, b.rect.x, b.rect.y + dy, b.rect.w, b.rect.h - 8, 16);
+        ctx.fill();
+        // Top glossy acrylic sheen
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        roundedRect(ctx, b.rect.x + 6, b.rect.y + dy + 4, b.rect.w - 12, 22, 10);
+        ctx.fill();
+        // Crisp rim
+        ctx.strokeStyle = b.rim;
+        ctx.lineWidth = 2.4;
+        roundedRect(ctx, b.rect.x, b.rect.y + dy, b.rect.w, b.rect.h - 8, 16);
         ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        app.drawFittedText(ctx, b.title, b.rect.x + b.rect.w / 2, b.rect.y + dy + 38, b.rect.w - 14, 34, {
+        app.drawFittedText(ctx, b.title, b.rect.x + b.rect.w / 2, b.rect.y + dy + 35, b.rect.w - 14, 32, {
           fontFamily: font,
           fontWeight: 'bold',
-          maxFontSize: 26,
+          maxFontSize: 25,
           minFontSize: 16,
           maxLines: 1,
         });
         ctx.fillStyle = '#fef3c7';
-        app.drawFittedText(ctx, b.sub, b.rect.x + b.rect.w / 2, b.rect.y + dy + 74, b.rect.w - 14, 24, {
+        app.drawFittedText(ctx, b.sub, b.rect.x + b.rect.w / 2, b.rect.y + dy + 70, b.rect.w - 14, 22, {
           fontFamily: font,
           fontWeight: 'bold',
-          maxFontSize: 17,
+          maxFontSize: 16,
           minFontSize: 12,
           maxLines: 1,
         });
