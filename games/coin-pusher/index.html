@@ -32,7 +32,6 @@
       width: 100%;
       max-width: 440px;
       height: 100%;
-      max-height: 890px;
       display: flex;
       flex-direction: column;
       background: #14100e;
@@ -111,13 +110,14 @@
     @media (min-width: 460px) and (min-height: 700px) {
       .cabinet {
         height: min(96vh, 870px);
+        max-height: 890px;
         border-radius: 22px;
         border: 4px solid #b45309;
       }
     }
 
     .marquee {
-      padding: 7px 12px 6px;
+      padding: var(--content-top, calc(env(safe-area-inset-top, 0px) + 7px)) 12px 6px;
       background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%);
       border-bottom: 3px solid #f59e0b;
       box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -537,12 +537,12 @@
     /* Follow-author step-by-step visual guide */
     .follow-pointer {
       position: fixed;
-      top: 10px;
-      right: 18px;
+      top: var(--capsule-bottom, calc(env(safe-area-inset-top, 44px) + 42px));
+      right: var(--capsule-right, 26px);
       z-index: 60;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: center;
       pointer-events: none;
       animation: bounceTopRight 0.9s ease-in-out infinite;
     }
