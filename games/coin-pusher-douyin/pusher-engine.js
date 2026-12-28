@@ -902,6 +902,168 @@ export function createPusherEngine(audio, hooks) {
     ctx.stroke();
   }
 
+  // One-time pre-baked static cabinet stage layer (zero per-frame gradient overhead!)
+  let staticStageCanvas = null;
+  function buildStaticStageCanvas() {
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = STAGE_W * 2;
+    c.height = STAGE_H * 2;
+    const g = c.getContext('2d');
+    if (!g) return null;
+    g.scale(2, 2);
+
+    // 1) Warm translucent velvet backboard (lets cabinet-bg.jpg shine through!)
+    const bbGrad = g.createLinearGradient(0, 12, 0, DECK_TOP_Y + 8);
+    bbGrad.addColorStop(0, 'rgba(69, 10, 10, 0.72)');
+    bbGrad.addColorStop(0.55, 'rgba(38, 12, 10, 0.80)');
+    bbGrad.addColorStop(1, 'rgba(20, 8, 7, 0.88)');
+    g.fillStyle = bbGrad;
+    roundedRectPath(g, 18, 12, STAGE_W - 36, DECK_TOP_Y + 4, 16);
+    g.fill();
+    g.strokeStyle = '#d97706';
+    g.lineWidth = 3;
+    g.stroke();
+    g.strokeStyle = 'rgba(254, 240, 138, 0.45)';
+    g.lineWidth = 1;
+    roundedRectPath(g, 22, 16, STAGE_W - 44, DECK_TOP_Y - 4, 13);
+    g.stroke();
+
+    // Decorative gold rivets on backboard corners
+    const rivets = [[30, 24], [STAGE_W - 30, 24], [30, DECK_TOP_Y + 2], [STAGE_W - 30, DECK_TOP_Y + 2]];
+    for (let i = 0; i < rivets.length; i++) {
+      g.fillStyle = '#92400e';
+      g.beginPath(); g.arc(rivets[i][0], rivets[i][1] + 1, 4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fde047';
+      g.beginPath(); g.arc(rivets[i][0], rivets[i][1], 3.2, 0, Math.PI * 2); g.fill();
+    }
+
+    // 2) 3D Trapezoid Brushed Steel Pusher Deck
+    const tl = project(-1, 0, 0);
+    const tr = project(1, 0, 0);
+    const bl = project(-1, 1, 0);
+    const br = project(1, 1, 0);
+
+    // Outer brass cabinet side rails
+    g.fillStyle = '#78350f';
+    g.beginPath();
+    g.moveTo(tl.x - 10, tl.y - 4);
+    g.lineTo(tr.x + 10, tr.y - 4);
+    g.lineTo(br.x + 12, br.y + 14);
+    g.lineTo(bl.x - 12, bl.y + 14);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#f59e0b';
+    g.lineWidth = 2.5;
+    g.stroke();
+
+    // Brushed steel deck gradient
+    const deckGrad = g.createLinearGradient(0, tl.y, 0, bl.y);
+    deckGrad.addColorStop(0, '#1e293b');
+    deckGrad.addColorStop(0.28, '#334155');
+    deckGrad.addColorStop(0.65, '#475569');
+    deckGrad.addColorStop(0.90, '#64748b');
+    deckGrad.addColorStop(1, '#334155');
+    g.fillStyle = deckGrad;
+    g.beginPath();
+    g.moveTo(tl.x, tl.y);
+    g.lineTo(tr.x, tr.y);
+    g.lineTo(br.x, br.y);
+    g.lineTo(bl.x, bl.y);
+    g.closePath();
+    g.fill();
+
+    // Center metallic sheen & perspective guide lines
+    const sheenGrad = g.createLinearGradient(bl.x, 0, br.x, 0);
+    sheenGrad.addColorStop(0, 'rgba(15, 23, 42, 0.45)');
+    sheenGrad.addColorStop(0.25, 'rgba(255, 255, 255, 0.06)');
+    sheenGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
+    sheenGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.06)');
+    sheenGrad.addColorStop(1, 'rgba(15, 23, 42, 0.45)');
+    g.fillStyle = sheenGrad;
+    g.beginPath();
+    g.moveTo(tl.x, tl.y);
+    g.lineTo(tr.x, tr.y);
+    g.lineTo(br.x, br.y);
+    g.lineTo(bl.x, bl.y);
+    g.closePath();
+    g.fill();
+
+    // Subtle horizontal brushed-steel ribs
+    g.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    g.lineWidth = 1;
+    for (let v = 0.25; v < 0.98; v += 0.12) {
+      const rl = project(-0.84, v, 0);
+      const rr = project(0.84, v, 0);
+      g.beginPath(); g.moveTo(rl.x, rl.y); g.lineTo(rr.x, rr.y); g.stroke();
+    }
+
+    // 3) Realistic Recessed Side Eat-Chutes (dark metal pit + hazard bevel)
+    function drawEatChute(side) {
+      const s = side; // -1 left, +1 right
+      const oTop = project(s * 0.99, 0.42, 0);
+      const iTop = project(s * 0.84, 0.42, 0);
+      const oBot = project(s * 1.01, 0.99, 0);
+      const iBot = project(s * 0.85, 0.99, 0);
+
+      // Deep dark pit
+      g.fillStyle = '#090707';
+      g.beginPath();
+      g.moveTo(oTop.x, oTop.y);
+      g.lineTo(iTop.x, iTop.y);
+      g.lineTo(iBot.x, iBot.y);
+      g.lineTo(oBot.x, oBot.y);
+      g.closePath();
+      g.fill();
+
+      // Inner metallic drop bevel
+      g.strokeStyle = '#991b1b';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(iTop.x, iTop.y); g.lineTo(iBot.x, iBot.y); g.stroke();
+
+      // Yellow/red hazard ticks along inner lip
+      for (let k = 0; k < 5; k++) {
+        const v0 = 0.46 + k * 0.105;
+        const p0 = project(s * 0.85, v0, 0);
+        const p1 = project(s * 0.85, v0 + 0.05, 0);
+        g.strokeStyle = k % 2 === 0 ? '#facc15' : '#ef4444';
+        g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
+      }
+    }
+    drawEatChute(-1);
+    drawEatChute(1);
+
+    // 4) Front golden metallic drop lip with bevel highlight
+    const lipGrad = g.createLinearGradient(0, bl.y, 0, bl.y + 14);
+    lipGrad.addColorStop(0, '#fde047');
+    lipGrad.addColorStop(0.35, '#d97706');
+    lipGrad.addColorStop(1, '#78350f');
+    g.fillStyle = lipGrad;
+    g.fillRect(bl.x - 4, bl.y, (br.x - bl.x) + 8, 14);
+    g.strokeStyle = '#fef08a';
+    g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(bl.x - 4, bl.y + 1); g.lineTo(br.x + 4, bl.y + 1); g.stroke();
+
+    // 5) Pegboard metallic gold pins (pre-baked)
+    for (let r = 0; r < PEG_ROWS.length; r++) {
+      for (let pi = 0; pi < PEG_ROWS[r].length; pi++) {
+        const px = PEG_ROWS[r][pi];
+        const py = PEG_Y[r];
+        g.fillStyle = 'rgba(0,0,0,0.55)';
+        g.beginPath(); g.arc(px, py + 3, 6.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#b45309';
+        g.beginPath(); g.arc(px, py + 1, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fde047';
+        g.beginPath(); g.arc(px, py, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(px - 1.6, py - 1.6, 1.6, 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    return c;
+  }
+
   function renderFullBleedBg(ctx, cw, ch) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (imgReady(sprites.bg)) {
@@ -911,7 +1073,7 @@ export function createPusherEngine(audio, hooks) {
       const dw = iw * scale;
       const dh = ih * scale;
       ctx.drawImage(sprites.bg, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-      ctx.fillStyle = 'rgba(18, 9, 7, 0.42)';
+      ctx.fillStyle = 'rgba(18, 8, 6, 0.28)';
       ctx.fillRect(0, 0, cw, ch);
     } else {
       ctx.fillStyle = '#240c09';
@@ -920,6 +1082,8 @@ export function createPusherEngine(audio, hooks) {
   }
 
   function renderStage(ctx, font, stageX, stageY, stageScale, showBossAndSlap) {
+    if (!staticStageCanvas) staticStageCanvas = buildStaticStageCanvas();
+
     ctx.save();
     let rockAngle = 0;
     let rockOx = 0;
@@ -936,13 +1100,10 @@ export function createPusherEngine(audio, hooks) {
     ctx.scale(stageScale, stageScale);
     ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
 
-    // 1) Backboard cabinet panel
-    ctx.fillStyle = '#1b0d0b';
-    roundedRectPath(ctx, 14, 10, STAGE_W - 28, DECK_TOP_Y + 6, 14);
-    ctx.fill();
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // 1) Draw pre-baked rich 3D steel deck, brass rails, eat-chutes & backboard in 1 drawImage!
+    if (staticStageCanvas) {
+      ctx.drawImage(staticStageCanvas, 0, 0, STAGE_W, STAGE_H);
+    }
 
     // 2) Slot machine frame + 3 reels (pixel-aligned 0.246 / 0.500 / 0.752, y=0.535)
     const slotW = 248;
@@ -968,30 +1129,17 @@ export function createPusherEngine(audio, hooks) {
     }
 
     // Slot status banner pill
-    ctx.fillStyle = 'rgba(20, 10, 8, 0.85)';
+    ctx.fillStyle = 'rgba(20, 8, 6, 0.86)';
     roundedRectPath(ctx, 64, 152, STAGE_W - 128, 22, 11);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.fillStyle = state.feverTime > 0 ? '#fde047' : '#fed7aa';
     ctx.font = 'bold 12px ' + font;
     ctx.fillText(state.slot.bannerText, STAGE_W / 2, 163);
 
-    // 3) Pegboard pins
-    for (let r = 0; r < PEG_ROWS.length; r++) {
-      for (let pi = 0; pi < PEG_ROWS[r].length; pi++) {
-        const px = PEG_ROWS[r][pi];
-        const py = PEG_Y[r];
-        ctx.fillStyle = '#78350f';
-        ctx.beginPath();
-        ctx.arc(px, py + 2, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.arc(px, py, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 4) Moving Spin Gate
+    // 3) Moving Spin Gate
     if (imgReady(sprites.spinGate)) {
       ctx.drawImage(sprites.spinGate, state.gateX - 42, 214, 84, 24);
     } else {
@@ -1000,7 +1148,7 @@ export function createPusherEngine(audio, hooks) {
       ctx.fill();
     }
 
-    // 5) Backboard falling coins
+    // 4) Backboard falling coins
     for (let i = 0; i < state.backboardCoins.length; i++) {
       const c = state.backboardCoins[i];
       const sp = c.kind === 'gold' ? sprites.gold : sprites.silver;
@@ -1014,70 +1162,17 @@ export function createPusherEngine(audio, hooks) {
       }
     }
 
-    // 6) 3D Trapezoid Steel Pusher Deck
-    const tl = project(-1, 0, 0);
-    const tr = project(1, 0, 0);
-    const bl = project(-1, 1, 0);
-    const br = project(1, 1, 0);
-
-    // Steel deck base (layered solid bands, no per-frame gradient)
-    ctx.fillStyle = '#334155';
-    ctx.beginPath();
-    ctx.moveTo(tl.x, tl.y);
-    ctx.lineTo(tr.x, tr.y);
-    ctx.lineTo(br.x, br.y);
-    ctx.lineTo(bl.x, bl.y);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#475569';
-    const ml = project(-0.96, 0.45, 0);
-    const mr = project(0.96, 0.45, 0);
-    ctx.beginPath();
-    ctx.moveTo(ml.x, ml.y);
-    ctx.lineTo(mr.x, mr.y);
-    ctx.lineTo(br.x - 4, br.y);
-    ctx.lineTo(bl.x + 4, bl.y);
-    ctx.closePath();
-    ctx.fill();
-
-    // Recessed Side Eat-Chutes (left & right dark traps)
-    const eatTopL = project(-0.98, 0.44, 0);
-    const eatInTopL = project(-0.84, 0.44, 0);
-    const eatBotL = project(-1.02, 0.99, 0);
-    const eatInBotL = project(-0.86, 0.99, 0);
-    ctx.fillStyle = '#0c0a09';
-    ctx.beginPath();
-    ctx.moveTo(eatTopL.x, eatTopL.y);
-    ctx.lineTo(eatInTopL.x, eatInTopL.y);
-    ctx.lineTo(eatInBotL.x, eatInBotL.y);
-    ctx.lineTo(eatBotL.x, eatBotL.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#dc2626';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    const eatTopR = project(0.98, 0.44, 0);
-    const eatInTopR = project(0.84, 0.44, 0);
-    const eatBotR = project(1.02, 0.99, 0);
-    const eatInBotR = project(0.86, 0.99, 0);
-    ctx.fillStyle = '#0c0a09';
-    ctx.beginPath();
-    ctx.moveTo(eatTopR.x, eatTopR.y);
-    ctx.lineTo(eatInTopR.x, eatInTopR.y);
-    ctx.lineTo(eatInBotR.x, eatInBotR.y);
-    ctx.lineTo(eatBotR.x, eatBotR.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#dc2626';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Retractable 3D Guardrails when active
+    // 5) Retractable 3D Chrome + Acrylic Guardrails when active
     if (state.wallLift > 0.02) {
-      const liftH = 18 * state.wallLift;
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+      const liftH = 20 * state.wallLift;
+      const eatInTopL = project(-0.84, 0.42, 0);
+      const eatInBotL = project(-0.85, 0.99, 0);
+      const eatInTopR = project(0.84, 0.42, 0);
+      const eatInBotR = project(0.85, 0.99, 0);
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(eatInTopL.x, eatInTopL.y - liftH);
       ctx.lineTo(eatInBotL.x, eatInBotL.y - liftH);
@@ -1085,6 +1180,8 @@ export function createPusherEngine(audio, hooks) {
       ctx.lineTo(eatInTopL.x, eatInTopL.y);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
+
       ctx.beginPath();
       ctx.moveTo(eatInTopR.x, eatInTopR.y - liftH);
       ctx.lineTo(eatInBotR.x, eatInBotR.y - liftH);
@@ -1092,40 +1189,76 @@ export function createPusherEngine(audio, hooks) {
       ctx.lineTo(eatInTopR.x, eatInTopR.y);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
 
-    // 7) Moving Upper Pusher Shelf
+    // 6) Moving 3D Chrome & Gold Pusher Shelf (layered metallic shading, zero per-frame gradient)
     const pl = project(-0.92, state.pusherV, 0);
     const pr = project(0.92, state.pusherV, 0);
     const pTopL = project(-0.92, 0, 0);
     const pTopR = project(0.92, 0, 0);
+
+    // Drop shadow cast on lower deck
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.beginPath();
+    ctx.moveTo(pl.x, pl.y + 4);
+    ctx.lineTo(pr.x, pr.y + 4);
+    ctx.lineTo(pr.x + 4, pr.y + 14);
+    ctx.lineTo(pl.x - 4, pl.y + 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Chrome top deck base
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(pTopL.x, pTopL.y - 14);
+    ctx.lineTo(pTopR.x, pTopR.y - 14);
+    ctx.lineTo(pr.x, pr.y - 14);
+    ctx.lineTo(pl.x, pl.y - 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Brushed chrome center highlight band
+    const pMidL = project(-0.48, state.pusherV, 0);
+    const pMidR = project(0.48, state.pusherV, 0);
+    const pTopMidL = project(-0.48, 0, 0);
+    const pTopMidR = project(0.48, 0, 0);
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
-    ctx.moveTo(pTopL.x, pTopL.y - 12);
-    ctx.lineTo(pTopR.x, pTopR.y - 12);
-    ctx.lineTo(pr.x, pr.y - 12);
-    ctx.lineTo(pl.x, pl.y - 12);
+    ctx.moveTo(pTopMidL.x, pTopMidL.y - 14);
+    ctx.lineTo(pTopMidR.x, pTopMidR.y - 14);
+    ctx.lineTo(pMidR.x, pMidR.y - 14);
+    ctx.lineTo(pMidL.x, pMidL.y - 14);
     ctx.closePath();
     ctx.fill();
 
-    // Pusher front golden face
-    ctx.fillStyle = state.feverTime > 0 ? '#facc15' : '#d97706';
+    // Pusher front golden bevel face (two-tone 3D bar)
+    ctx.fillStyle = state.feverTime > 0 ? '#fde047' : '#f59e0b';
     ctx.beginPath();
-    ctx.moveTo(pl.x, pl.y - 12);
-    ctx.lineTo(pr.x, pr.y - 12);
-    ctx.lineTo(pr.x, pr.y + 4);
-    ctx.lineTo(pl.x, pl.y + 4);
+    ctx.moveTo(pl.x, pl.y - 14);
+    ctx.lineTo(pr.x, pr.y - 14);
+    ctx.lineTo(pr.x, pr.y - 4);
+    ctx.lineTo(pl.x, pl.y - 4);
     ctx.closePath();
     ctx.fill();
+
+    ctx.fillStyle = state.feverTime > 0 ? '#eab308' : '#b45309';
+    ctx.beginPath();
+    ctx.moveTo(pl.x, pl.y - 4);
+    ctx.lineTo(pr.x, pr.y - 4);
+    ctx.lineTo(pr.x, pr.y + 6);
+    ctx.lineTo(pl.x, pl.y + 6);
+    ctx.closePath();
+    ctx.fill();
+
     ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pl.x, pl.y - 13);
+    ctx.lineTo(pr.x, pr.y - 13);
     ctx.stroke();
 
-    // Front deck lip
-    ctx.fillStyle = '#b45309';
-    ctx.fillRect(bl.x, bl.y, br.x - bl.x, 12);
-
-    // 8) Sorted table coins & golden egg
+    // 7) Sorted table coins & golden egg
     const sorted = state.tableItems.slice().sort(function (a, b) {
       if (a.shelf !== b.shelf) return a.shelf === 'upper' ? -1 : 1;
       if (Math.abs(a.v - b.v) > 0.015) return a.v - b.v;
