@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>兴旺电玩城 · 爆爽推币机</title>
-  <meta name="description" content="高爽感童年电玩城推币机：前排摇摇欲坠金币塔、一键5连发、金币雪崩连击、777狂暴币雨、真实吃币口与破产结算。" />
+  <title>童年怀旧推推乐 · 街机解压</title>
+  <meta name="description" content="童年怀旧街机推币解压小游戏：前排金币塔、一键5连发、金币雪崩连击、三皇冠狂暴币雨、护栏防侧滑与全服排行榜。" />
   <style>
     * {
       box-sizing: border-box;
@@ -793,10 +793,9 @@
     <header class="marquee">
       <div class="bulb-row" id="bulbRow"></div>
       <div class="header-bar">
-        <h1>🕹️ 兴旺推币机</h1>
+        <h1>🕹️ 童年推推乐</h1>
         <div class="top-btns">
           <button class="pill-btn" id="btnRank" type="button">🏆 排行</button>
-          <button class="pill-btn" id="btnFollow" type="button">⭐ 关注</button>
           <button class="pill-btn" id="btnReward" type="button">❤️ 赞赏</button>
           <button class="pill-btn" id="btnSound" type="button">🔊</button>
           <button class="pill-btn" id="btnReceipt" type="button">🧾</button>
@@ -814,7 +813,7 @@
         <div class="led-num green" id="valWon">0</div>
       </div>
       <div class="led-cell">
-        <div class="led-lbl"><span>被老板吃掉</span></div>
+        <div class="led-lbl"><span>侧滑漏掉</span></div>
         <div class="led-num danger" id="valLost">0</div>
       </div>
     </section>
@@ -844,31 +843,28 @@
       </button>
       <button class="c-btn c-wall" id="btnWall" type="button">
         <span class="c-title">🛡️ 升护栏</span>
-        <span class="c-sub" id="wallSub">3币防吃币</span>
+        <span class="c-sub" id="wallSub">3币防侧滑</span>
       </button>
     </footer>
 
     <div class="modal-bg" id="receiptModal">
       <div class="receipt">
         <div class="receipt-head">
-          <div class="shop">★ 兴旺童年电玩城 · 机台结算单 ★</div>
-          <h2 id="mTitle">推币机战绩单</h2>
-          <div class="rank-tag" id="rRank">电玩城新人</div>
+          <div class="shop">★ 童年怀旧推推乐 · 本局战绩单 ★</div>
+          <h2 id="mTitle">推币战绩单</h2>
+          <div class="rank-tag" id="rRank">怀旧街机新人</div>
         </div>
         <div class="r-rows">
           <div class="r-row"><span>累计投入</span><strong id="rDropped">0 枚</strong></div>
           <div class="r-row"><span>推落收获</span><strong id="rWon">0 枚</strong></div>
-          <div class="r-row"><span>掉进吃币口</span><strong id="rEaten" style="color:#dc2626;">0 枚</strong></div>
-          <div class="r-row"><span>净盈亏</span><strong id="rNet">0 枚</strong></div>
+          <div class="r-row"><span>侧滑漏掉</span><strong id="rEaten" style="color:#dc2626;">0 枚</strong></div>
+          <div class="r-row"><span>本局净收获</span><strong id="rNet">0 枚</strong></div>
           <div class="r-row"><span>最高雪崩连落</span><strong id="rCombo">0 连</strong></div>
-          <div class="r-row"><span>摇中老虎机</span><strong id="rSlots">0 次</strong></div>
+          <div class="r-row"><span>触发幸运转盘</span><strong id="rSlots">0 次</strong></div>
         </div>
         <div class="r-note" id="rNote">把前排摇摇欲坠的金币塔顶下去，哗啦啦掉一地最爽！</div>
         <button class="follow-nudge-btn" id="btnRankHint" type="button" style="display:none;border-color:#dc2626;background:linear-gradient(180deg,#fef2f2,#fee2e2);color:#991b1b;">
           🏆 本局战绩已自动冲榜！点我看看全服排第几 ↗
-        </button>
-        <button class="follow-nudge-btn" id="btnModalFollow" type="button">
-          ⭐ 喜欢这台推币机？点我看如何关注作者 ↗
         </button>
         <div class="m-btns">
           <button class="m-btn comment" id="btnComment" type="button">💬 评论晒战绩</button>
@@ -906,45 +902,10 @@
       </div>
     </div>
 
-    <div class="modal-bg" id="followModal">
-      <div class="follow-pointer">
-        <div class="arrow-icon">↗</div>
-        <div class="arrow-tag">点右上角「···」</div>
-      </div>
-      <div class="follow-card">
-        <h2>⭐ 两步关注作者不迷路</h2>
-        <div class="capsule-demo">
-          <span>屏幕右上角胶囊 →</span>
-          <span class="capsule-pill">
-            <span class="capsule-dots">···</span>
-            <span style="opacity:0.45;">|</span>
-            <span>◯</span>
-          </span>
-        </div>
-        <div class="follow-steps">
-          <div class="follow-step">
-            <span class="step-num">1</span>
-            <div>点击<strong>屏幕最右上角</strong>胶囊按钮左侧的 <strong>「···」（更多）</strong>，就是上方红框圈出来的位置。</div>
-          </div>
-          <div class="follow-step">
-            <span class="step-num">2</span>
-            <div>在底部弹出的小工具菜单里，直接点击 <strong>「＋ 关注作者」</strong> 即可一键关注！</div>
-          </div>
-        </div>
-        <div class="follow-preview-note">
-          🕹️ 关注后可第一时间玩到下一波童年怀旧小游戏：<b>🦈 鲨鱼咬手指</b>、<b>💍 掌上液压套圈机</b>、<b>🎣 磁力钓鱼机</b> 持续更新中！
-        </div>
-        <div class="m-btns">
-          <button class="m-btn gold" id="btnFollowReward" type="button">❤️ 赞赏催更</button>
-          <button class="m-btn primary" id="btnFollowClose" type="button">知道了，去点 ↗</button>
-        </div>
-      </div>
-    </div>
-
     <img class="slap-hand-fx" id="slapHandFx" src="./assets/slap-hand.png" alt="" />
     <div class="slap-impact" id="slapImpact">啪!!</div>
     <div class="boss-egg-fx" id="bossEggFx">
-      <div class="boss-egg-bubble" id="bossEggBubble">💔 老板心梗了！别推了！</div>
+      <div class="boss-egg-bubble" id="bossEggBubble">😱 老板惊呆了！别推了！</div>
       <img class="boss-egg-img" id="bossEggImg" src="./assets/boss-heartattack.png" alt="" />
     </div>
   </main>
