@@ -211,14 +211,91 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
+  const bossEggFx = document.getElementById('bossEggFx');
+  const bossEggBubble = document.getElementById('bossEggBubble');
+  const bossEggImg = document.getElementById('bossEggImg');
+  const BOSS_EGG_CFG = {
+    heart: {
+      src: './assets/boss-heartattack.png',
+      cls: 'egg-heart',
+      lines: [
+        '💔 老板心梗了！别推了求你了！',
+        '💔 老板捂胸口：我房租还没交啊！',
+        '💔 老板快晕过去了：这波血亏！！'
+      ]
+    },
+    unplug: {
+      src: './assets/boss-unplug.png',
+      cls: 'egg-unplug',
+      lines: [
+        '🔌 老板偷偷摸到后面准备拔电源了！',
+        '⚡ 老板：再喷币我就拉电闸了啊！'
+      ]
+    },
+    angry: {
+      src: './assets/boss-angry.png',
+      cls: 'egg-angry',
+      lines: [
+        '📢 监控拍着呢！别拍我机器！',
+        '📢 再拍一下赔修机费啊喂！',
+        '🚨 保安！有人在暴力拍机子！'
+      ]
+    },
+    laugh: {
+      src: './assets/boss-laugh.png',
+      cls: 'egg-laugh',
+      lines: [
+        '🤑 吃币口吃饱啦！谢谢老板大气~',
+        '🤑 老板数钱偷笑：今天又赚翻了！',
+        '🤑 老板：多投点多投点，机子饿着呢~'
+      ]
+    }
+  };
+  // Preload boss easter-egg stickers so first popup has zero lag
+  Object.keys(BOSS_EGG_CFG).forEach(function (k) {
+    const img = new Image();
+    img.src = BOSS_EGG_CFG[k].src;
+  });
+
+  let bossEggTimer = null;
+  let lastBossEggAt = 0;
+  function triggerBossEgg(type, customText, force) {
+    if (!bossEggFx || !bossEggImg || !bossEggBubble) return;
+    const cfg = BOSS_EGG_CFG[type];
+    if (!cfg) return;
+    const now = Date.now();
+    if (!force && now - lastBossEggAt < 2100) return;
+    lastBossEggAt = now;
+
+    bossEggImg.src = cfg.src;
+    bossEggBubble.textContent = customText || cfg.lines[Math.floor(Math.random() * cfg.lines.length)];
+    bossEggFx.classList.remove('egg-heart', 'egg-unplug', 'egg-angry', 'egg-laugh');
+    void bossEggFx.offsetWidth;
+    bossEggFx.classList.add(cfg.cls);
+
+    clearTimeout(bossEggTimer);
+    bossEggTimer = setTimeout(function () {
+      bossEggFx.classList.remove('egg-heart', 'egg-unplug', 'egg-angry', 'egg-laugh');
+    }, 2400);
+  }
+
   let comboBannerTimer = null;
   function showComboBanner(combo) {
     if (combo < 3) return;
     let title = `爽！×${combo}`;
     let sub = '连落爆币！';
-    if (combo >= 12) { title = `老板心梗！×${combo}`; sub = '🔥 超级金币瀑布！！'; }
-    else if (combo >= 8) { title = `金币雪崩！×${combo}`; sub = '哗啦啦停不下来！'; }
-    else if (combo >= 5) { title = `哗啦啦！×${combo}`; sub = '推爽了！！'; }
+    if (combo >= 12) {
+      title = `老板心梗！×${combo}`; sub = '🔥 超级金币瀑布！！';
+      triggerBossEgg('heart', `💔 老板心梗发作！×${combo} 连爆币！！`, true);
+    } else if (combo >= 8) {
+      title = `金币雪崩！×${combo}`; sub = '哗啦啦停不下来！';
+      triggerBossEgg('heart', '💔 老板心梗了！别推了求你了！', false);
+    } else if (combo >= 6) {
+      title = `哗啦啦！×${combo}`; sub = '推爽了！！';
+      triggerBossEgg('heart', null, false);
+    } else if (combo >= 5) {
+      title = `哗啦啦！×${combo}`; sub = '推爽了！！';
+    }
 
     comboBig.textContent = title;
     comboSub.textContent = sub;
@@ -441,6 +518,11 @@
     sfx.playJackpot();
     haptic([30, 30, 60]);
     showToast(`${reason} 护栏开启 + 免费喷币！`, 2600);
+    if (reason && reason.indexOf('777') !== -1) {
+      triggerBossEgg('heart', '💔 777狂暴币雨！老板当场心梗！', true);
+    } else {
+      triggerBossEgg('unplug', '🔌 老板偷偷摸到后面准备拔电源了！', true);
+    }
   }
 
   function triggerSlotMachine() {
@@ -792,7 +874,8 @@
           state.wonGoalReached = true;
           sfx.playJackpot();
           showToast(`🏆 赢麻了！突破 ${WIN_GOAL} 枚游戏币！`, 3500);
-          setTimeout(() => openModal('win'), 650);
+          triggerBossEgg('heart', '💔 老板心梗倒地！快打 120！！', true);
+          setTimeout(() => openModal('win'), 850);
         }
         continue;
       }
@@ -802,9 +885,13 @@
         state.tableItems.splice(i, 1);
         const p = project(it.u, it.v, 0);
         state.chuteItems.push({ ...it, sx: p.x, sy: p.y, vx: it.u < 0 ? -55 : 55, vy: 140, spin: 0, rotSpd: 10, won: false });
+        const prevBucket = Math.floor(state.eaten / 6);
         state.eaten += it.value;
         sfx.playEat();
         addPopup(it.u < 0 ? p.x + 18 : p.x - 18, p.y, '被吃了!', '#f87171');
+        if (Math.floor(state.eaten / 6) > prevBucket) {
+          triggerBossEgg('laugh', null, false);
+        }
       }
     }
 
@@ -833,7 +920,8 @@
       if (state.settleIdleTime >= 1.6) {
         state.gameOver = true;
         sfx.playThud();
-        openModal('lose');
+        triggerBossEgg('laugh', '🤑 欢迎下次再来光顾兴旺电玩城~', true);
+        setTimeout(() => openModal('lose'), 450);
       }
     } else {
       state.settleIdleTime = 0;
@@ -1368,6 +1456,15 @@
         `🚨 保安走过来了，缓 ${nextCD} 秒再拍！`,
       ];
       showToast(lines[Math.min(state.shakesUsed - 1, lines.length - 1)]);
+      const eggLines = [
+        '📢 喂！不许拍机器！！',
+        '📢 监控高清拍着呢！别拍了！',
+        '📢 再拍一下赔修机费！！',
+        '🚨 保安！快来把这人架走！'
+      ];
+      setTimeout(function () {
+        triggerBossEgg('angry', eggLines[Math.min(state.shakesUsed - 1, eggLines.length - 1)], true);
+      }, 180);
     }, 110);
 
     setTimeout(() => {

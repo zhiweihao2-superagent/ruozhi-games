@@ -661,6 +661,132 @@
       .header-bar h1 { font-size: 13px; }
       .pill-btn { padding: 4px 6px; font-size: 10.5px; }
     }
+
+    /* Boss Easter-Egg Popups (flashing meme reactions at bottom!) */
+    .boss-egg-fx {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(36px) scale(0.75);
+      z-index: 28;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .boss-egg-bubble {
+      background: #fffbeb;
+      color: #991b1b;
+      border: 2.5px solid #dc2626;
+      border-radius: 14px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+      position: relative;
+    }
+    .boss-egg-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0 7px;
+      border-style: solid;
+      border-color: #dc2626 transparent transparent transparent;
+    }
+    .boss-egg-img {
+      height: 142px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85));
+    }
+
+    /* 1. Boss Heart Attack: pops up & flashes red/bright 3 times clutching chest */
+    .boss-egg-fx.egg-heart {
+      animation: bossHeartFlash 2.35s ease-out forwards;
+    }
+    .boss-egg-fx.egg-heart .boss-egg-img {
+      animation: bossRedBlink 0.42s ease-in-out 4;
+    }
+    @keyframes bossHeartFlash {
+      0%   { opacity: 0; transform: translateX(-50%) translateY(48px) scale(0.65); }
+      10%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08); }
+      18%  { opacity: 1; transform: translateX(-54%) translateY(-4px) scale(1.0); }
+      26%  { opacity: 1; transform: translateX(-46%) translateY(0) scale(1.04); }
+      35%  { opacity: 1; transform: translateX(-52%) translateY(-3px) scale(1.0); }
+      78%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(28px) scale(0.88); }
+    }
+    @keyframes bossRedBlink {
+      0%, 100% { filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85)); }
+      50% { filter: drop-shadow(0 0 22px rgba(239, 68, 68, 1)) brightness(1.35) saturate(1.4); }
+    }
+
+    /* 2. Boss Unplugging Power: sneaks in from right with electric yellow flash */
+    .boss-egg-fx.egg-unplug {
+      animation: bossUnplugSlide 2.35s ease-out forwards;
+    }
+    .boss-egg-fx.egg-unplug .boss-egg-img {
+      animation: bossSparkBlink 0.32s ease-in-out 5;
+    }
+    @keyframes bossUnplugSlide {
+      0%   { opacity: 0; transform: translateX(35%) translateY(24px) scale(0.8); }
+      14%  { opacity: 1; transform: translateX(-45%) translateY(0) scale(1.04) rotate(-3deg); }
+      32%  { opacity: 1; transform: translateX(-52%) translateY(-4px) scale(1.0) rotate(3deg); }
+      78%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0) rotate(0deg); }
+      100% { opacity: 0; transform: translateX(15%) translateY(20px) scale(0.85); }
+    }
+    @keyframes bossSparkBlink {
+      0%, 100% { filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85)); }
+      50% { filter: drop-shadow(0 0 22px rgba(250, 204, 21, 1)) brightness(1.3); }
+    }
+
+    /* 3. Angry Boss Megaphone: slams up shaking furiously */
+    .boss-egg-fx.egg-angry {
+      animation: bossAngryShake 2.1s ease-out forwards;
+    }
+    .boss-egg-fx.egg-angry .boss-egg-img {
+      animation: bossRedBlink 0.3s ease-in-out 4;
+    }
+    @keyframes bossAngryShake {
+      0%   { opacity: 0; transform: translateX(-50%) translateY(55px) scale(0.6); }
+      10%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.12); }
+      18%  { opacity: 1; transform: translateX(-56%) translateY(0) rotate(-5deg); }
+      26%  { opacity: 1; transform: translateX(-44%) translateY(-3px) rotate(5deg); }
+      34%  { opacity: 1; transform: translateX(-55%) translateY(0) rotate(-4deg); }
+      42%  { opacity: 1; transform: translateX(-46%) translateY(-2px) rotate(3deg); }
+      78%  { opacity: 1; transform: translateX(-50%) translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.86); }
+    }
+
+    /* 4. Smug Laughing Boss: bounces joyfully with golden glow */
+    .boss-egg-fx.egg-laugh {
+      animation: bossLaughBounce 2.2s ease-out forwards;
+    }
+    .boss-egg-fx.egg-laugh .boss-egg-bubble {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .boss-egg-fx.egg-laugh .boss-egg-bubble::after {
+      border-color: #f59e0b transparent transparent transparent;
+    }
+    .boss-egg-fx.egg-laugh .boss-egg-img {
+      animation: bossSparkBlink 0.4s ease-in-out 4;
+    }
+    @keyframes bossLaughBounce {
+      0%   { opacity: 0; transform: translateX(-50%) translateY(45px) scale(0.7); }
+      12%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.06); }
+      24%  { opacity: 1; transform: translateX(-50%) translateY(3px) scale(0.98); }
+      36%  { opacity: 1; transform: translateX(-50%) translateY(-7px) scale(1.04); }
+      48%  { opacity: 1; transform: translateX(-50%) translateY(2px) scale(0.99); }
+      78%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(28px) scale(0.86); }
+    }
   </style>
 </head>
 <body>
@@ -815,6 +941,10 @@
 
     <img class="slap-hand-fx" id="slapHandFx" src="./assets/slap-hand.png" alt="" />
     <div class="slap-impact" id="slapImpact">啪!!</div>
+    <div class="boss-egg-fx" id="bossEggFx">
+      <div class="boss-egg-bubble" id="bossEggBubble">💔 老板心梗了！别推了！</div>
+      <img class="boss-egg-img" id="bossEggImg" src="./assets/boss-heartattack.png" alt="" />
+    </div>
   </main>
 
   <script src="./app.js"></script>
