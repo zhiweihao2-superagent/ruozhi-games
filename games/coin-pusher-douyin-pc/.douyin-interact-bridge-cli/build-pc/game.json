@@ -1,0 +1,7 @@
+{
+  "deviceOrientation": "landscape",
+  "displayMode": "pc",
+  "enableIOSHighPerformanceMode": true,
+  "enableIOSHighPerformanceModePlus": true,
+  "enableWebGL2": true
+}

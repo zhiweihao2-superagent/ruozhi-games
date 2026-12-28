@@ -1,0 +1,11 @@
+{
+  "appid": "testappId",
+  "projectname": "童年电玩城推币机",
+  "compileType": "game",
+  "setting": {
+    "urlCheck": false,
+    "es6": false,
+    "minified": false,
+    "postcss": false
+  }
+}
