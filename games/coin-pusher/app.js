@@ -259,13 +259,18 @@
 
   let bossEggTimer = null;
   let lastBossEggAt = 0;
+  const lastBossTypeAt = { heart: 0, unplug: 0, angry: 0, laugh: 0 };
   function triggerBossEgg(type, customText, force) {
     if (!bossEggFx || !bossEggImg || !bossEggBubble) return;
     const cfg = BOSS_EGG_CFG[type];
     if (!cfg) return;
     const now = Date.now();
-    if (!force && now - lastBossEggAt < 2100) return;
+    if (!force) {
+      if (now - lastBossEggAt < 8000) return;
+      if (now - (lastBossTypeAt[type] || 0) < 18000) return;
+    }
     lastBossEggAt = now;
+    lastBossTypeAt[type] = now;
 
     bossEggImg.src = cfg.src;
     bossEggBubble.textContent = customText || cfg.lines[Math.floor(Math.random() * cfg.lines.length)];
@@ -286,13 +291,9 @@
     let sub = '连落爆币！';
     if (combo >= 12) {
       title = `老板心梗！×${combo}`; sub = '🔥 超级金币瀑布！！';
-      triggerBossEgg('heart', `💔 老板心梗发作！×${combo} 连爆币！！`, true);
+      triggerBossEgg('heart', `💔 老板心梗发作！×${combo} 连爆币！！`, false);
     } else if (combo >= 8) {
       title = `金币雪崩！×${combo}`; sub = '哗啦啦停不下来！';
-      triggerBossEgg('heart', '💔 老板心梗了！别推了求你了！', false);
-    } else if (combo >= 6) {
-      title = `哗啦啦！×${combo}`; sub = '推爽了！！';
-      triggerBossEgg('heart', null, false);
     } else if (combo >= 5) {
       title = `哗啦啦！×${combo}`; sub = '推爽了！！';
     }
@@ -885,11 +886,11 @@
         state.tableItems.splice(i, 1);
         const p = project(it.u, it.v, 0);
         state.chuteItems.push({ ...it, sx: p.x, sy: p.y, vx: it.u < 0 ? -55 : 55, vy: 140, spin: 0, rotSpd: 10, won: false });
-        const prevBucket = Math.floor(state.eaten / 6);
+        const prevBucket = Math.floor(state.eaten / 10);
         state.eaten += it.value;
         sfx.playEat();
         addPopup(it.u < 0 ? p.x + 18 : p.x - 18, p.y, '被吃了!', '#f87171');
-        if (Math.floor(state.eaten / 6) > prevBucket) {
+        if (Math.floor(state.eaten / 10) > prevBucket) {
           triggerBossEgg('laugh', null, false);
         }
       }
