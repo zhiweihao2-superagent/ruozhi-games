@@ -1423,7 +1423,63 @@
     return (window.xhs && window.xhs.miniTool) ? window.xhs.miniTool : null;
   }
 
+  function applyWindowInfoRects(info) {
+    if (!info) return false;
+    const safeTop = (info.safeArea && typeof info.safeArea.top === 'number')
+      ? info.safeArea.top
+      : (typeof info.statusBarHeight === 'number' ? info.statusBarHeight : 0);
+    const menuButtons = info.menuButtons || {};
+    const capsule = menuButtons.capsule;
+    const isVisibleRect = function (rect) {
+      return rect && typeof rect.width === 'number' && rect.width > 0 &&
+        typeof rect.height === 'number' && rect.height > 0 &&
+        typeof rect.bottom === 'number';
+    };
+    const buttonRects = isVisibleRect(capsule)
+      ? [capsule]
+      : [menuButtons.back, menuButtons.me, menuButtons.share].filter(isVisibleRect);
+
+    let contentTop = safeTop;
+    for (let i = 0; i < buttonRects.length; i++) {
+      if (buttonRects[i].bottom > contentTop) contentTop = buttonRects[i].bottom;
+    }
+    if (contentTop <= 0) return false;
+
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--content-top', Math.ceil(contentTop + 8) + 'px');
+    rootStyle.setProperty('--capsule-bottom', Math.ceil(contentTop + 4) + 'px');
+
+    if (isVisibleRect(capsule) && typeof info.windowWidth === 'number' && info.windowWidth > 0) {
+      // Point directly under the left half ('···') of the top-right capsule
+      const dotsCenterX = capsule.left + capsule.width * 0.25;
+      const rightOffset = Math.max(12, Math.round(info.windowWidth - dotsCenterX - 52));
+      rootStyle.setProperty('--capsule-right', rightOffset + 'px');
+    }
+    return true;
+  }
+
+  function applyWindowSafeArea() {
+    const xhs = window.xhs;
+    if (!xhs) return;
+
+    // 1) Immediate fallback for XHS full-screen container before async rect arrives
+    const syncInfo = xhs.launchOptions && xhs.launchOptions.miniToolEnv && xhs.launchOptions.miniToolEnv.windowInfo;
+    if (!applyWindowInfoRects(syncInfo)) {
+      document.documentElement.style.setProperty('--content-top', 'max(calc(env(safe-area-inset-top, 0px) + 46px), 88px)');
+    }
+
+    // 2) Measured rect from getWindowInfo() (client 9.49+; capsule 9.55+)
+    const mt = xhs.miniTool;
+    if (mt && typeof mt.getWindowInfo === 'function') {
+      mt.getWindowInfo().then(function (info) {
+        applyWindowInfoRects(info);
+      }).catch(function () {});
+    }
+  }
+
   function initXhsPlatform() {
+    applyWindowSafeArea();
+    window.addEventListener('resize', applyWindowSafeArea);
     const mt = getMiniTool();
     if (!mt) return;
     if (typeof mt.setCloseRetentionEnabled === 'function') {
