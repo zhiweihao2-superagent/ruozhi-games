@@ -19,7 +19,7 @@ const PEG_ROWS = [
   [112, 162, 218, 268],
   [136, 190, 244],
 ];
-const PEG_Y = [180, 212];
+const PEG_Y = [172, 198];
 
 const ASSET_LIST = {
   bg: 'assets/cabinet-bg.jpg',
@@ -1045,6 +1045,24 @@ export function createPusherEngine(audio, hooks) {
     g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(bl.x - 4, bl.y + 1); g.lineTo(br.x + 4, bl.y + 1); g.stroke();
 
+    // 4b) Recessed dark arcade coin-return hopper behind coinTray
+    const chuteGrad = g.createLinearGradient(0, bl.y + 14, 0, STAGE_H);
+    chuteGrad.addColorStop(0, 'rgba(10, 6, 5, 0.94)');
+    chuteGrad.addColorStop(1, 'rgba(24, 14, 11, 0.98)');
+    g.fillStyle = chuteGrad;
+    roundedRectPath(g, 14, bl.y + 14, STAGE_W - 28, STAGE_H - (bl.y + 14), 14);
+    g.fill();
+    g.strokeStyle = '#92400e';
+    g.lineWidth = 2;
+    g.stroke();
+
+    // 4c) Brass sliding coin rail across upper pegboard
+    g.fillStyle = 'rgba(20, 12, 10, 0.88)';
+    g.fillRect(36, 148, STAGE_W - 72, 7);
+    g.strokeStyle = '#d97706';
+    g.lineWidth = 1.4;
+    g.strokeRect(36, 148, STAGE_W - 72, 7);
+
     // 5) Pegboard metallic gold pins (pre-baked)
     for (let r = 0; r < PEG_ROWS.length; r++) {
       for (let pi = 0; pi < PEG_ROWS[r].length; pi++) {
@@ -1062,6 +1080,43 @@ export function createPusherEngine(audio, hooks) {
     }
 
     return c;
+  }
+
+  function drawSlotSymbol(ctx, font, sym, x, y) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (sym === '7️⃣') {
+      // Crisp retro crimson-and-gold arcade "7" (replaces ugly flat blue emoji box!)
+      ctx.font = 'bold 34px ' + font;
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillText('7', x + 1.5, y + 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('7', x, y);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.6;
+      ctx.strokeText('7', x, y);
+      return;
+    }
+    if (sym === '🪙') {
+      if (imgReady(sprites.gold)) {
+        ctx.drawImage(sprites.gold, x - 14, y - 14, 28, 28);
+        return;
+      }
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+    if (sym === '🎁') {
+      ctx.font = 'bold 26px ' + font;
+      ctx.fillStyle = '#b45309';
+      ctx.fillText('★', x + 1, y + 1.5);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('★', x, y);
+      return;
+    }
+    ctx.font = 'bold 24px ' + font;
+    ctx.fillStyle = '#b91c1c';
+    ctx.fillText(sym === '🍒' ? '♦' : (sym === '🔔' ? '●' : '★'), x, y);
   }
 
   function renderFullBleedBg(ctx, cw, ch) {
@@ -1100,14 +1155,14 @@ export function createPusherEngine(audio, hooks) {
     ctx.scale(stageScale, stageScale);
     ctx.translate(-STAGE_W / 2, -STAGE_H / 2);
 
-    // 1) Draw pre-baked rich 3D steel deck, brass rails, eat-chutes & backboard in 1 drawImage!
+    // 1) Draw pre-baked rich 3D steel deck, brass rails, eat-chutes, hopper & backboard in 1 drawImage!
     if (staticStageCanvas) {
       ctx.drawImage(staticStageCanvas, 0, 0, STAGE_W, STAGE_H);
     }
 
-    // 2) Slot machine frame + 3 reels (pixel-aligned 0.246 / 0.500 / 0.752, y=0.535)
-    const slotW = 248;
-    const slotH = 156;
+    // 2) Sleek Proportioned Brass 3-Reel Slot Machine (190 x 121, exact 480:305 ratio!)
+    const slotW = 190;
+    const slotH = 121;
     const slotX = (STAGE_W - slotW) / 2;
     const slotY = 6;
     if (imgReady(sprites.slotFrame)) {
@@ -1120,31 +1175,44 @@ export function createPusherEngine(audio, hooks) {
 
     const reelXs = [slotX + slotW * 0.246, slotX + slotW * 0.500, slotX + slotW * 0.752];
     const reelY = slotY + slotH * 0.535;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 28px ' + font;
-    ctx.fillStyle = '#1c1917';
     for (let i = 0; i < 3; i++) {
-      ctx.fillText(state.slot.reels[i], reelXs[i], reelY);
+      drawSlotSymbol(ctx, font, state.slot.reels[i], reelXs[i], reelY);
     }
 
-    // Slot status banner pill
-    ctx.fillStyle = 'rgba(20, 8, 6, 0.86)';
-    roundedRectPath(ctx, 64, 152, STAGE_W - 128, 22, 11);
+    // Compact status banner pill tucked cleanly under slot frame
+    ctx.fillStyle = 'rgba(20, 8, 6, 0.88)';
+    roundedRectPath(ctx, 76, 122, STAGE_W - 152, 20, 10);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
     ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillStyle = state.feverTime > 0 ? '#fde047' : '#fed7aa';
-    ctx.font = 'bold 12px ' + font;
-    ctx.fillText(state.slot.bannerText, STAGE_W / 2, 163);
+    ctx.font = 'bold 11px ' + font;
+    ctx.fillText(state.slot.bannerText, STAGE_W / 2, 132);
 
-    // 3) Moving Spin Gate
+    // Sliding brass dropper nozzle on coin rail
+    ctx.save();
+    ctx.translate(state.aimX, 151);
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-10, -5); ctx.lineTo(10, -5); ctx.lineTo(6, 8); ctx.lineTo(-6, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 3) Moving Spin Gate (cleanly visible above upper pusher shelf!)
+    const gw = 80;
+    const gh = 22;
     if (imgReady(sprites.spinGate)) {
-      ctx.drawImage(sprites.spinGate, state.gateX - 42, 214, 84, 24);
+      ctx.drawImage(sprites.spinGate, state.gateX - gw / 2, 203, gw, gh);
     } else {
       ctx.fillStyle = '#eab308';
-      roundedRectPath(ctx, state.gateX - 36, 218, 72, 18, 6);
+      roundedRectPath(ctx, state.gateX - 36, 205, 72, 18, 6);
       ctx.fill();
     }
 
@@ -1268,21 +1336,25 @@ export function createPusherEngine(audio, hooks) {
       drawItem(ctx, sorted[i]);
     }
 
-    // 9) Return Coin Tray (bottom hopper)
+    // 9) Return Coin Tray (natural proportion seated cleanly inside recessed dark hopper)
     if (imgReady(sprites.coinTray)) {
-      ctx.drawImage(sprites.coinTray, 16, 540, STAGE_W - 32, 108);
+      const tw = 264;
+      const th = 92;
+      ctx.drawImage(sprites.coinTray, (STAGE_W - tw) / 2, 556, tw, th);
     } else {
       ctx.fillStyle = '#44403c';
-      roundedRectPath(ctx, 22, 548, STAGE_W - 44, 94, 14);
+      roundedRectPath(ctx, 58, 560, STAGE_W - 116, 86, 14);
       ctx.fill();
     }
 
-    // Piled coins in return tray
+    // Piled coins neatly inside stainless steel return basin
     for (let i = 0; i < state.trayPile.length; i++) {
       const tp = state.trayPile[i];
       const sp = tp.kind === 'gold' ? sprites.gold : sprites.silver;
       if (imgReady(sp)) {
-        ctx.drawImage(sp, tp.x - 12, tp.y - 8, 24, 16);
+        const tx = Math.max(88, Math.min(STAGE_W - 88, tp.x));
+        const ty = Math.max(594, Math.min(632, tp.y));
+        ctx.drawImage(sp, tx - 11, ty - 7, 22, 14);
       }
     }
 
