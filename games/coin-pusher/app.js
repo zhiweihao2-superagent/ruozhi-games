@@ -1545,15 +1545,11 @@
     }
   }
 
-  function hideRankEntryOnUnauth() {
-    rankUnauthorized = true;
-    if (btnRank) btnRank.style.display = 'none';
-    if (btnModalRank) btnModalRank.style.display = 'none';
-  }
+  let sessionBestWon = 0;
 
   async function submitScoreToXhs(score, silent) {
-    if (rankUnauthorized) return null;
     const val = Math.max(0, Math.min(1000000, Math.floor(Number(score) || 0)));
+    if (val > sessionBestWon) sessionBestWon = val;
     if (val <= 0) {
       if (!silent) showToast('先推落几枚游戏币再冲榜吧！🪙');
       return null;
@@ -1576,8 +1572,7 @@
       return res;
     } catch (err) {
       if (err && err.errCode === 1005) {
-        hideRankEntryOnUnauth();
-        if (!silent) showToast('未开启头像昵称授权，已隐藏全服排行');
+        if (!silent) showToast('预览环境暂未开放云端榜单权限，上线后自动生效');
       } else if (!silent) {
         showToast('成绩上传失败，请稍后重试');
       }
@@ -1589,6 +1584,7 @@
     rankListEl.innerHTML = '';
     const div = document.createElement('div');
     div.className = 'rank-empty';
+    div.style.whiteSpace = 'pre-line';
     div.textContent = msg;
     rankListEl.appendChild(div);
   }
@@ -1629,14 +1625,15 @@
   }
 
   function renderMyRank(my) {
+    if (state.won > sessionBestWon) sessionBestWon = state.won;
     if (!my || my.status === 'NOT_PARTICIPATING' || my.status === 'NO_SCORE') {
       myRankVal.textContent = '暂未上榜';
-      myBestVal.textContent = `${state.won} 枚（本局）`;
+      myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
       return;
     }
     if (my.status === 'OVER_LIMIT') {
       myRankVal.textContent = '500+ 名';
-      myBestVal.textContent = `${state.won} 枚（本局）`;
+      myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
       return;
     }
     myRankVal.textContent = `第 ${my.rank} 名`;
@@ -1645,6 +1642,7 @@
 
   async function loadLeaderboard(period, retryCount) {
     if (retryCount === undefined) retryCount = 0;
+    if (state.won > sessionBestWon) sessionBestWon = state.won;
     currentRankPeriod = period;
     tabRankDay.classList.toggle('active', period === 'day');
     tabRankAll.classList.toggle('active', period === 'all');
@@ -1652,7 +1650,7 @@
     const mt = getMiniTool();
     if (!mt || typeof mt.getRankList !== 'function' || typeof mt.getMyRank !== 'function') {
       myRankVal.textContent = '小红书内可用';
-      myBestVal.textContent = `${state.won} 枚（本局）`;
+      myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
       renderRankEmpty('🏆 全服排行榜仅在小红书小工具内可用。\n扫码在小红书 App 打开即可与全服玩家 PK 推币战绩！');
       return;
     }
@@ -1680,9 +1678,9 @@
       }
     } catch (err) {
       if (err && err.errCode === 1005) {
-        hideRankEntryOnUnauth();
-        rankModal.classList.remove('open');
-        showToast('需要授权头像和昵称才能查看全服榜');
+        myRankVal.textContent = '待授权/上线';
+        myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
+        renderRankEmpty('🏆 全服榜单需要「头像和昵称」权限。\n\n• 预览模式暂未开启云端榜单权限，送审发布后会自动生效。\n• 若已上线，请允许头像昵称授权后点击「上传本局」刷新。');
         return;
       }
       if (err && err.errCode === 2002 && retryCount < 3) {
@@ -1695,6 +1693,7 @@
         return;
       }
       myRankVal.textContent = '读取失败';
+      myBestVal.textContent = `${sessionBestWon} 枚（本次最高）`;
       renderRankEmpty('全服榜单加载失败，请稍后重试。');
     }
   }
