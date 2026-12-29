@@ -736,8 +736,9 @@
   var dpr = 1;
 
   function resizeCanvas() {
-    viewW = Math.max(300, window.innerWidth || 360);
-    viewH = Math.max(480, window.innerHeight || 640);
+    var rect = canvas.getBoundingClientRect();
+    viewW = Math.max(300, Math.round(rect.width || Math.min(480, window.innerWidth || 360)));
+    viewH = Math.max(480, Math.round(rect.height || window.innerHeight || 640));
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
@@ -1224,9 +1225,11 @@
     var dist = Math.hypot(dx, dy * 0.5);
     state.rawSpeedAccum += dist;
 
-    // Subtle visual knife follow across apple belly
+    // Subtle visual knife follow across apple belly (canvas-local X)
+    var rect = canvas.getBoundingClientRect();
+    var localX = e.clientX - rect.left;
     var geom = getAppleGeom();
-    var rel = (e.clientX - geom.cx) / Math.max(40, geom.rx);
+    var rel = (localX - geom.cx) / Math.max(40, geom.rx);
     state.knifeOffsetX = Math.max(-1, Math.min(1, rel));
   });
 
