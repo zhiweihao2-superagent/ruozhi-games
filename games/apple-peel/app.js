@@ -670,6 +670,7 @@
     shakeTimer: 0,
     particles: [],
     popups: [],
+    tablePiles: [],
   };
 
   var toastTimer = null;
@@ -744,6 +745,7 @@
     state.shakeTimer = 0;
     state.particles = [];
     state.popups = [];
+    state.tablePiles = [];
     resultModal.classList.remove('open');
     updatePeelSound(0, true);
     updateHUD();
@@ -907,6 +909,29 @@
     }
 
     if (state.appleProgress >= 1.0) {
+      // Archive this completed fruit's coiled peel permanently onto the wooden tabletop!
+      var pileIdx = state.tablePiles.length;
+      if (pileIdx < 32) {
+        // Staggered organic slots spreading from center-right -> left -> far-left -> far-right -> full table blanket
+        var slots = [
+          [0.64, 0.77], [0.30, 0.78], [0.16, 0.74], [0.82, 0.74],
+          [0.48, 0.81], [0.22, 0.82], [0.76, 0.81], [0.38, 0.73],
+          [0.60, 0.72], [0.12, 0.79], [0.88, 0.78], [0.50, 0.74],
+        ];
+        var baseSlot = slots[pileIdx % slots.length];
+        var layer = Math.floor(pileIdx / slots.length);
+        var jx = (Math.random() - 0.5) * 0.08;
+        var jy = (Math.random() - 0.5) * 0.035 - layer * 0.018;
+        state.tablePiles.push({
+          fruitKey: state.fruitKey,
+          seed: state.appleSeed,
+          xNorm: Math.max(0.08, Math.min(0.92, baseSlot[0] + jx)),
+          yNorm: Math.max(0.68, Math.min(0.84, baseSlot[1] + jy)),
+          turns: 2.6 + Math.random() * 1.4,
+          radius: 30 + Math.random() * 18 + Math.min(14, layer * 5),
+          rot: Math.random() * Math.PI * 2,
+        });
+      }
       state.applesDone += 1;
       state.appleSeed = Math.floor(Math.random() * 1e9);
       state.appleProgress = 0;
@@ -2213,6 +2238,113 @@
 
     ctx.restore();
   }
+  function drawTabletopPeelPiles() {
+    if (!state.tablePiles || !state.tablePiles.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    function shadeRGB(rgb, mult, add) {
+      var r = Math.max(0, Math.min(255, Math.round(rgb[0] * mult + (add || 0))));
+      var g = Math.max(0, Math.min(255, Math.round(rgb[1] * mult + (add || 0))));
+      var b = Math.max(0, Math.min(255, Math.round(rgb[2] * mult + (add || 0))));
+      return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+
+    // Painter's sort back-to-front by yNorm so foreground piles overlap background piles naturally
+    var sorted = state.tablePiles.slice().sort(function (a, b) { return a.yNorm - b.yNorm; });
+
+    for (var pIdx = 0; pIdx < sorted.length; pIdx++) {
+      var pile = sorted[pIdx];
+      var fr = FRUITS[pile.fruitKey] || FRUITS.red;
+      var outerRGB = fr.peelOuter;
+      var innerRGB = fr.peelInner;
+      var cx = viewW * pile.xNorm;
+      var cy = viewH * pile.yNorm;
+      var maxR = pile.radius;
+      var seedPhase = (pile.seed % 1000) * 0.00628;
+
+      // Soft contact shadow resting on the wooden tabletop
+      var shG = ctx.createRadialGradient(cx, cy + 5, 4, cx, cy + 5, maxR * 1.18);
+      shG.addColorStop(0, 'rgba(32, 12, 3, 0.36)');
+      shG.addColorStop(0.65, 'rgba(32, 12, 3, 0.14)');
+      shG.addColorStop(1, 'rgba(32, 12, 3, 0)');
+      ctx.fillStyle = shG;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 5, maxR * 1.18, maxR * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      var segs = 64;
+      var totalA = pile.turns * Math.PI * 2;
+      var pts = [];
+      for (var i = 0; i <= segs; i++) {
+        var u = i / segs;
+        var ang = pile.rot + u * totalA;
+        var rad = maxR * (0.28 + 0.72 * u) + Math.sin(ang * 1.7 + seedPhase) * 3.5;
+        var lift = (1 - u) * 11;
+        pts.push({
+          x: cx + Math.cos(ang) * rad,
+          y: cy + Math.sin(ang) * (rad * 0.29) - lift,
+          z: Math.sin(ang),
+          u: u,
+          ang: ang,
+          halfW: (6.8 - 1.4 * u) * (u > 0.88 ? Math.max(0.15, (1 - u) / 0.12) : 1),
+        });
+      }
+
+      // Draw back-facing coils first, then front-facing glossy coils on top
+      for (var pass = 0; pass < 2; pass++) {
+        var wantFront = pass === 1;
+        for (var k = 0; k < segs; k++) {
+          var p0 = pts[k];
+          var p1 = pts[k + 1];
+          var zMid = (p0.z + p1.z) * 0.5;
+          var isFront = zMid >= 0;
+          if (isFront !== wantFront) continue;
+
+          var h0 = p0.halfW * (0.55 + 0.45 * Math.abs(p0.z));
+          var h1 = p1.halfW * (0.55 + 0.45 * Math.abs(p1.z));
+
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y - h0);
+          ctx.lineTo(p1.x, p1.y - h1);
+          ctx.lineTo(p1.x, p1.y + h1);
+          ctx.lineTo(p0.x, p0.y + h0);
+          ctx.closePath();
+
+          if (!isFront) {
+            var cBack = shadeRGB(innerRGB, 0.74 + 0.20 * Math.abs(zMid), 0);
+            ctx.fillStyle = cBack;
+            ctx.fill();
+            ctx.strokeStyle = shadeRGB(outerRGB, 0.70, 0);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y + h0);
+            ctx.lineTo(p1.x, p1.y + h1);
+            ctx.stroke();
+          } else {
+            var nz = Math.max(0.1, zMid);
+            var lit = 0.56 + 0.46 * nz + Math.sin(p0.ang * 2.5 + seedPhase) * 0.06;
+            var spec = Math.pow(nz, 5) * 38;
+            var cFront = shadeRGB(outerRGB, lit, spec);
+            ctx.fillStyle = cFront;
+            ctx.fill();
+            ctx.strokeStyle = cFront;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 248, 224, 0.65)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y - h0);
+            ctx.lineTo(p1.x, p1.y - h1);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, viewW, viewH);
@@ -2227,6 +2359,7 @@
     var fruit = FRUITS[state.fruitKey] || FRUITS.red;
 
     drawSunlitKitchenScene(geom);
+    drawTabletopPeelPiles();
     draw3DAppleAndPeel(geom, fruit);
 
     // Sparkling translucent juice droplets & celebration confetti
