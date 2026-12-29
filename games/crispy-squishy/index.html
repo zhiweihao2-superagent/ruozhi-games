@@ -128,13 +128,29 @@
 <div id="hintTool"><svg fill="none" stroke="#5b4660" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path/></svg><i>👇</i></div>
 
 <div id="topright">
-  <button id="reset" class="pillbtn glass" title="把这只捏捏恢复成全新的">
+  <button id="btnTopTemp" class="pillbtn glass" title="切换冰脆 / 常温">🌡️ 常温</button>
+  <button id="reset" class="pillbtn glass" title="换一个全新的">
     <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-    <span>重置</span>
+    <span>换新</span>
   </button>
   <button id="sound" class="icon glass" title="声音" aria-label="切换声音">
     <svg class="ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
   </button>
+</div>
+
+<div id="hotDock" aria-label="脆皮款式与手势切换">
+  <div class="dock-gestures">
+    <button data-tool="poke" class="on">👆 戳</button>
+    <button data-tool="pinch">🤏 捏</button>
+    <button data-tool="palm">✋ 掌压</button>
+    <button data-tool="peel">🔪 剥壳</button>
+  </div>
+  <div class="dock-shapes">
+    <button data-toy="boiledegg" class="on"><span class="emo">🥚</span><span class="lbl">水煮蛋</span></button>
+    <button data-toy="tanghulu"><span class="emo">🍡</span><span class="lbl">冰糖葫芦</span></button>
+    <button data-toy="mochi"><span class="emo">🍡</span><span class="lbl">爆浆麻薯</span></button>
+    <button data-toy="goldbar"><span class="emo">🧱</span><span class="lbl">大金砖</span></button>
+  </div>
 </div>
 
 <div id="tools" class="glass">
@@ -368,7 +384,7 @@ import {
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
 import {
-  createWarmStudioEnv, createWaxSurfaceMaps,
+  createWarmStudioEnv, createWaxSurfaceMaps, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
@@ -492,6 +508,7 @@ const plate = new THREE.Mesh(
   new THREE.MeshPhysicalMaterial({ color: 0xfef8ff, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.12 })
 );
 plate.position.y = -0.055; plate.receiveShadow = true; scene.add(plate);
+const toyProps = createToyProps(scene);
 
 function setTray(kind, silent = false) {
   PRO.trayKind = kind;
@@ -2539,6 +2556,15 @@ function updateCrackHud() {
     if (st >= 128 || shDet[s] > 0) broken++;
   }
   const pct = total ? Math.round((broken / total) * 100) : 0;
+  if (typeof toyProps !== 'undefined') {
+    let topY = 0.92;
+    if (toyName === 'goldbar' && pos && pos.length) {
+      let mx = 0;
+      for (let i = 1; i < pos.length; i += 12) if (pos[i] > mx) mx = pos[i];
+      topY = mx;
+    }
+    toyProps.update(toyName, total ? broken / total : 0, topY);
+  }
   const lbl = document.getElementById('crackLabel');
   const bar = document.getElementById('crackBarFill');
   if (lbl) lbl.textContent = pct >= 96 ? '全碎达成' : `脆壳碎裂 ${pct}%`;
@@ -4011,29 +4037,29 @@ const TOYS = {
   // ── 猎奇/整活热点脆皮 4 款 ──
   boiledegg: {
     shape: boiledEggShape, face: () => makeBoiledEggTex(bakeTex),
-    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: boiledEggShellGrad, shellT: 0.046,
-    shellRoughness: 0.46, shellClearcoat: 0.32, crackAt: 0.058, shatterAt: 0.145,
+    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: boiledEggShellGrad, shellT: 0.044,
+    shellRoughness: 0.52, shellClearcoat: 0.24, crackAt: 0.058, shatterAt: 0.145,
     juice: { color: 0xff9b12, atten: 0xf07800, stain: [1.0, 0.55, 0.05] },
     tint: [0.98, 0.96, 0.92], feel: EGG_FEEL, look: CLAY_LOOK
   },
   tanghulu: {
     shape: tanghuluShape, face: () => makeTanghuluTex(bakeTex),
-    wax: true, yolk: true, stick: true, shellColor: 0xfff0d0, shellGrad: tanghuluShellGrad, clear: 0.78, shellT: 0.062,
-    shellRoughness: 0.09, shellClearcoat: 1.0, crackAt: 0.062, shatterAt: 0.15,
+    wax: true, yolk: true, stick: false, shellColor: 0xfff0d0, shellGrad: tanghuluShellGrad, clear: 0.85, shellT: 0.056,
+    shellRoughness: 0.05, shellClearcoat: 1.0, crackAt: 0.062, shatterAt: 0.15,
     juice: { color: 0xd92638, atten: 0x9e1120, stain: [0.85, 0.12, 0.16] },
     tint: [0.95, 0.32, 0.34], feel: EGG_FEEL, look: CLAY_LOOK
   },
   mochi: {
     shape: mochiShape, face: () => makeMochiTex(bakeTex),
-    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: mochiShellGrad, clear: 0.18, shellT: 0.042,
-    shellRoughness: 0.56, shellClearcoat: 0.25, crackAt: 0.054, shatterAt: 0.14,
-    juice: { fluid: 'cream', color: 0x76c468, atten: 0x4ca142, stain: [0.38, 0.72, 0.32] },
+    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: mochiShellGrad, clear: 0.14, shellT: 0.042,
+    shellRoughness: 0.58, shellClearcoat: 0.20, crackAt: 0.054, shatterAt: 0.14,
+    juice: { fluid: 'cream', color: 0x62b856, atten: 0x3e8f34, stain: [0.34, 0.68, 0.28] },
     tint: [0.82, 0.95, 0.78], feel: EGG_FEEL, look: CLAY_LOOK
   },
   goldbar: {
     shape: goldBarShape, face: () => makeGoldBarTex(bakeTex),
-    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: goldBarShellGrad, shellT: 0.072,
-    shellRoughness: 0.22, shellMetalness: 0.46, shellClearcoat: 0.92, crackAt: 0.076, shatterAt: 0.18,
+    wax: true, yolk: true, shellColor: 0xffffff, shellGrad: goldBarShellGrad, shellT: 0.068,
+    shellRoughness: 0.16, shellMetalness: 0.72, shellClearcoat: 0.96, crackAt: 0.074, shatterAt: 0.18,
     juice: { fluid: 'cream', color: 0xffc83d, atten: 0xe69f12, stain: [0.98, 0.74, 0.16] },
     tint: [1.0, 0.88, 0.52], feel: EGG_FEEL, look: CLAY_LOOK
   },
@@ -4087,6 +4113,7 @@ syncDiyToyConfig();
 
 function loadToy(name) {
   const toy = TOYS[name]; toyName = name;
+  if (typeof toyProps !== 'undefined') toyProps.setToy(name);
   sfx.kit = toy.soap ? 'soap' : toy.beads ? 'beads' : 'wax';
   for (const f of fingers) scene.remove(f.mesh);
   fingers.length = 0; touches.clear(); controls.enabled = true;
@@ -4148,8 +4175,8 @@ function homeCam() {
   const ratio = innerWidth / innerHeight;
   const tall = ratio < 0.8;
   const ipadPort = ratio >= 0.62 && ratio < 0.85 && innerWidth >= 641;
-  camera.position.set(0, tall ? (ipadPort ? 2.2 : 2.35) : 1.92, tall ? (ipadPort ? 6.6 : 7.6) : 5.85);
-  controls.target.set(0, tall ? 0.48 : 0.7, 0);
+  camera.position.set(0, tall ? (ipadPort ? 2.65 : 2.95) : 2.38, tall ? (ipadPort ? 6.8 : 7.8) : 5.95);
+  controls.target.set(0, tall ? 0.52 : 0.68, 0);
   controls.update();
 }
 /* ───────────────────────── 操作提示 ─────────────────────────
@@ -4418,11 +4445,56 @@ const recorder = createRecorder({
 recBtn.onclick = () => { sfx.wake(); recorder.toggle(); };
 recPill.onclick = () => recorder.stop();
 
-makeThumbs();
+// ───────────────────────── 极简抖音小站风：一打开直接开捏（仅保留 4 款热点精雕脆皮） ─────────────────────────
+const HOT_META = Object.fromEntries(HOT_TOYS_LIST.map(x => [x.id, x]));
+
+function selectHotToy(id) {
+  const meta = HOT_META[id] || HOT_TOYS_LIST[0];
+  document.body.classList.add('playing');
+  playing = true;
+  loadToy(meta.id);
+  resize();
+  homeCam();
+  const titleEl = document.getElementById('toyTitle');
+  if (titleEl) titleEl.textContent = `${meta.icon} ${meta.name}`;
+  for (const b of document.querySelectorAll('#hotDock .dock-shapes button')) {
+    b.classList.toggle('on', b.dataset.toy === meta.id);
+  }
+}
+
+for (const b of document.querySelectorAll('#hotDock .dock-shapes button')) {
+  b.onclick = () => {
+    sfx.wake();
+    selectHotToy(b.dataset.toy);
+  };
+}
+
+for (const b of document.querySelectorAll('#hotDock .dock-gestures button')) {
+  b.onclick = () => {
+    const t = b.dataset.tool;
+    const orig = document.querySelector(`#tools button[data-tool="${t}"]`);
+    if (orig) orig.click();
+    for (const x of document.querySelectorAll('#hotDock .dock-gestures button')) {
+      x.classList.toggle('on', x === b);
+    }
+  };
+}
+
+const topTempBtn = document.getElementById('btnTopTemp');
+if (topTempBtn) {
+  topTempBtn.onclick = () => {
+    const next = PRO.tempMode === 'chilled' ? 'room' : 'chilled';
+    setTempMode(next, true);
+    topTempBtn.classList.toggle('ice-on', PRO.tempMode === 'chilled');
+    topTempBtn.textContent = PRO.tempMode === 'chilled' ? '❄️ 冰脆' : '🌡️ 常温';
+  };
+}
+
+selectHotToy('boiledegg');
 requestAnimationFrame(frame);
 window.__loaded = true;
 
-window.__nie = { PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShard, shDet, SO, NSO, FIZZ, get volScale() { return volScale; }, stain, knead, colDir, camera, controls, press, q, pos, vel, fingers, get activity() { return activity; }, N, substep, volumeAndGrad, get V0() { return V0; }, loadToy, advance, sfx, waxSt, WAX, shell, YOLK, SL, MCG, sp, sv, slimeStep, slimeSurface, slimeMesh, bondJ, get pairN() { return pairN; } };
+window.__nie = { selectHotToy, PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShard, shDet, SO, NSO, FIZZ, get volScale() { return volScale; }, stain, knead, colDir, camera, controls, press, q, pos, vel, fingers, get activity() { return activity; }, N, substep, volumeAndGrad, get V0() { return V0; }, loadToy, advance, sfx, waxSt, WAX, shell, YOLK, SL, MCG, sp, sv, slimeStep, slimeSurface, slimeMesh, bondJ, get pairN() { return pairN; } };
 </script>
 </body>
 </html>

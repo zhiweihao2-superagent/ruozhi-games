@@ -722,3 +722,142 @@ body.clean :is(#rightRail, #diyDrawer) {
     transform: translateY(0);
   }
 }
+
+/* ───────────────────────── 极简抖音小站风直开界面（一打开即开捏） ───────────────────────── */
+#home,
+#back,
+#rightRail,
+#diyDrawer,
+#bottom,
+#tools,
+#recPill {
+  display: none !important;
+}
+
+header {
+  left: calc(14px + env(safe-area-inset-left)) !important;
+  top: calc(12px + env(safe-area-inset-top)) !important;
+  z-index: 12;
+  max-width: 54vw;
+}
+
+header h1 {
+  font-size: 19px !important;
+  letter-spacing: 0.5px !important;
+  color: #462c1c;
+}
+
+#topright {
+  right: calc(12px + env(safe-area-inset-right)) !important;
+  top: calc(12px + env(safe-area-inset-top)) !important;
+  gap: 6px !important;
+  z-index: 12;
+}
+
+#topright .pillbtn {
+  padding: 0 11px !important;
+  height: 36px !important;
+  font-size: 12px !important;
+  font-weight: 700;
+  color: #4a3122;
+}
+
+#topright .icon {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+#btnTopTemp.ice-on {
+  background: #e6f5ff !important;
+  color: #0e7490 !important;
+  border-color: rgba(14, 165, 233, 0.55) !important;
+}
+
+#hotDock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(430px, calc(100vw - 20px));
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.dock-gestures {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dock-gestures button {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 252, 247, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #5b3e2c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-shadow: 0 4px 12px rgba(95, 58, 30, 0.10);
+}
+
+.dock-gestures button.on {
+  background: #462c1c;
+  color: #fff8ef;
+  border-color: #462c1c;
+  transform: translateY(-1px);
+}
+
+.dock-shapes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  padding: 7px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(95, 58, 30, 0.16);
+}
+
+.dock-shapes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1.5px solid transparent;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.56);
+  color: #4c3324;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.dock-shapes button .emo {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.dock-shapes button .lbl {
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dock-shapes button.on {
+  background: linear-gradient(135deg, #fff5e6, #ffe3c4);
+  border-color: #e66a2c;
+  color: #9a3412;
+  box-shadow: 0 4px 12px rgba(230, 106, 44, 0.24);
+  transform: translateY(-1px);
+}
+
