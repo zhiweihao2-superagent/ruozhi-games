@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>削苹果不断皮 · 强迫症解压挑战</title>
+  <meta name="description" content="按住屏幕控制刀锋张力，把一整颗苹果皮一刀削到底不断！超解压ASMR音效，挑战全服最长苹果皮纪录。" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #fdf6ec;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #451a03;
+      touch-action: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff8ee 0%, #fcecd8 55%, #f3d6b5 100%);
+      overflow: hidden;
+    }
+
+    /* Top Header with safe-area notch clearance */
+    .top-bar {
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--xhs-safe-top, 12px));
+      padding-left: 14px;
+      padding-right: 14px;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #991b1b;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid rgba(180, 83, 9, 0.25);
+      background: rgba(255, 255, 255, 0.88);
+      color: #7c2d12;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(124, 45, 18, 0.08);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.1s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Length & Fruit HUD */
+    .hud-row {
+      padding: 2px 14px 6px;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid rgba(217, 119, 6, 0.22);
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: 0 3px 10px rgba(120, 53, 15, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-card.main-len {
+      flex: 1.55;
+      background: linear-gradient(135deg, #fffdf9 0%, #fff1e0 100%);
+      border-color: rgba(220, 38, 38, 0.28);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9a3412;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #b91c1c;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val small {
+      font-size: 13px;
+      font-weight: 800;
+      color: #c2410c;
+      margin-left: 2px;
+    }
+
+    .stat-val.green {
+      color: #15803d;
+      font-size: 20px;
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: #b45309;
+      font-weight: 700;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Fruit Selector Bar */
+    .fruit-bar {
+      padding: 2px 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      z-index: 15;
+    }
+
+    .fruit-chip {
+      border: 1.5px solid rgba(180, 83, 9, 0.2);
+      background: rgba(255, 255, 255, 0.72);
+      color: #7c2d12;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fruit-chip.active {
+      background: #dc2626;
+      color: #fffbeb;
+      border-color: #b91c1c;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Main Stage */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 260px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .float-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(124, 45, 18, 0.92);
+      color: #fffbeb;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(69, 26, 3, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      z-index: 18;
+    }
+
+    .float-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .milestone-banner {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.7);
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fffbeb;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid #fef08a;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+      white-space: nowrap;
+      z-index: 19;
+    }
+
+    .milestone-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Bottom Control Deck */
+    .control-deck {
+      padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
+      background: linear-gradient(180deg, rgba(255, 248, 238, 0) 0%, rgba(243, 214, 181, 0.92) 22%, #e8c39b 100%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Blade Tension Meter */
+    .tension-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(180, 83, 9, 0.22);
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 3px 10px rgba(120, 53, 15, 0.08);
+    }
+
+    .tension-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #7c2d12;
+      margin-bottom: 5px;
+    }
+
+    .tension-state {
+      color: #15803d;
+    }
+
+    .tension-state.warn {
+      color: #dc2626;
+    }
+
+    .tension-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fca5a5 0%, #fde68a 24%, #4ade80 35%, #22c55e 70%, #f59e0b 82%, #ef4444 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+      overflow: visible;
+    }
+
+    .sweet-zone-box {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      left: 34%;
+      width: 38%;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+      pointer-events: none;
+    }
+
+    .tension-needle {
+      position: absolute;
+      top: -4px;
+      width: 10px;
+      height: 24px;
+      border-radius: 5px;
+      background: #451a03;
+      border: 2px solid #fffbeb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transform: translateX(-50%);
+      left: 50%;
+      transition: left 0.04s linear;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .peel-btn {
+      flex: 1;
+      border: none;
+      border-radius: 18px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+      color: #fffbeb;
+      box-shadow: 0 6px 0 #7f1d1d, 0 10px 20px rgba(185, 28, 28, 0.32);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .peel-btn.holding, .peel-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7f1d1d, 0 4px 10px rgba(185, 28, 28, 0.28);
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 55%, #c2410c 100%);
+    }
+
+    .peel-btn .b-main {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+    }
+
+    .peel-btn .b-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .reset-mini-btn {
+      width: 72px;
+      border: 1.5px solid rgba(180, 83, 9, 0.28);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      color: #78350f;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #b45309;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .reset-mini-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(41, 18, 6, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .card-modal {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #fffdf9 0%, #fef3e2 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 22px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 18px 40px rgba(41, 18, 6, 0.35);
+      text-align: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card-modal h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #991b1b;
+      margin-bottom: 6px;
+    }
+
+    .big-score {
+      font-size: 40px;
+      font-weight: 900;
+      color: #dc2626;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+    }
+
+    .big-score small {
+      font-size: 18px;
+      color: #b45309;
+    }
+
+    .compare-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(180, 83, 9, 0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .stats-grid .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(180, 83, 9, 0.14);
+    }
+
+    .stats-grid .row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .m-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .m-btn.primary {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+      color: #fffbeb;
+      box-shadow: 0 3px 8px rgba(220, 38, 38, 0.3);
+    }
+
+    .m-btn.comment {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .m-btn.gold {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .m-btn.secondary {
+      background: #f5f5f4;
+      color: #57534e;
+    }
+
+    /* Leaderboard Modal */
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rank-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .rank-close {
+      border: none;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rank-tab {
+      flex: 1;
+      border: 1.5px solid rgba(180, 83, 9, 0.22);
+      background: #fff;
+      color: #7c2d12;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .rank-tab.active {
+      background: #dc2626;
+      color: #fffbeb;
+      border-color: #b91c1c;
+    }
+
+    .my-rank-box {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .rank-list {
+      max-height: 250px;
+      overflow-y: auto;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid rgba(180, 83, 9, 0.15);
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 8px;
+      border-bottom: 1px dashed rgba(180, 83, 9, 0.14);
+      font-size: 13px;
+    }
+
+    .rank-item:last-child {
+      border-bottom: none;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 22px;
+      text-align: center;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .rank-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fed7aa;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .rank-name {
+      font-weight: 700;
+      color: #451a03;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 130px;
+    }
+
+    .rank-score {
+      font-weight: 900;
+      color: #dc2626;
+      white-space: nowrap;
+    }
+
+    .rank-empty {
+      padding: 28px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #78716c;
+      line-height: 1.6;
+    }
+
+    .rank-foot {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #9a3412;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>🍎 削苹果不断皮</h1>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="btnRank" type="button">🏆 排行</button>
+        <button class="pill-btn" id="btnReward" type="button">❤️ 赞赏</button>
+        <button class="pill-btn" id="btnSound" type="button">🔊</button>
+      </div>
+    </header>
+
+    <section class="hud-row">
+      <div class="stat-card main-len">
+        <div class="stat-lbl">
+          <span>当前不断皮长度</span>
+          <span id="comboTag" style="color:#15803d;">刀法平稳</span>
+        </div>
+        <div class="stat-val" id="valLength">0.0<small>cm</small></div>
+        <div class="stat-sub" id="valCompare">按住下方按钮或屏幕开始削皮~</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl"><span>完整削完</span></div>
+        <div class="stat-val green" id="valApples">0<small>颗</small></div>
+        <div class="stat-sub" id="valBest">最高 0.0 cm</div>
+      </div>
+    </section>
+
+    <section class="fruit-bar" id="fruitBar">
+      <button class="fruit-chip active" data-fruit="red" type="button">🍎 红富士</button>
+      <button class="fruit-chip" data-fruit="green" type="button">🍏 青苹果</button>
+      <button class="fruit-chip" data-fruit="pear" type="button">🍐 黄金梨</button>
+      <button class="fruit-chip" data-fruit="peach" type="button">🍑 水蜜桃</button>
+    </section>
+
+    <section class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="float-toast" id="toastEl">按住不放开始削皮，松手减压！</div>
+      <div class="milestone-banner" id="milestoneEl">✨ 超过一根筷子啦！</div>
+    </section>
+
+    <footer class="control-deck">
+      <div class="tension-box">
+        <div class="tension-head">
+          <span>🔪 刀锋张力（保持在绿色甜区不断皮）</span>
+          <span class="tension-state" id="tensionState">准备就绪</span>
+        </div>
+        <div class="tension-track">
+          <div class="sweet-zone-box"></div>
+          <div class="tension-needle" id="tensionNeedle"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="peel-btn" id="btnPeel" type="button">
+          <span class="b-main" id="peelBtnMain">🔪 按住削皮</span>
+          <span class="b-sub" id="peelBtnSub">按住加力 · 松手减压 · 遇疙瘩轻放</span>
+        </button>
+        <button class="reset-mini-btn" id="btnResetQuick" type="button">
+          <span style="font-size:18px;">🔄</span>
+          <span>重削</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Settlement Modal -->
+    <div class="modal-bg" id="resultModal">
+      <div class="card-modal">
+        <div class="modal-badge" id="mBadge">果皮咔嚓断了！</div>
+        <h2 id="mTitle">就差一点点！</h2>
+        <div class="big-score" id="mScore">0.0<small>cm</small></div>
+        <div class="compare-tag" id="mCompare">相当于一根牙签</div>
+        <div class="stats-grid">
+          <div class="row"><span>完整削完果数</span><strong id="mApples">0 颗</strong></div>
+          <div class="row"><span>完美甜区占比</span><strong id="mPerfect">0%</strong></div>
+          <div class="row"><span>历史最长纪录</span><strong id="mBest" style="color:#dc2626;">0.0 cm</strong></div>
+          <div class="row"><span>断皮原因</span><strong id="mReason">力度过大</strong></div>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn comment" id="btnComment" type="button">💬 评论晒长度</button>
+          <button class="m-btn primary" id="btnPlayAgain" type="button">🍎 再削一颗</button>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn gold" id="btnModalRank" type="button">🏆 全服排行</button>
+          <button class="m-btn gold" id="btnModalReward" type="button">❤️ 赞赏作者</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal-bg" id="rankModal">
+      <div class="card-modal">
+        <div class="rank-head">
+          <h2>🏆 全服最长果皮榜</h2>
+          <button class="rank-close" id="btnRankClose" type="button">关闭</button>
+        </div>
+        <div class="rank-tabs">
+          <button class="rank-tab active" id="tabRankDay" type="button">🔥 今日榜</button>
+          <button class="rank-tab" id="tabRankAll" type="button">👑 总榜 TOP100</button>
+        </div>
+        <div class="my-rank-box">
+          <div>
+            <div>我的排名：<strong id="myRankVal">加载中…</strong></div>
+            <div style="color:#9a3412;margin-top:2px;">我的最长纪录：<strong id="myBestVal">--</strong></div>
+          </div>
+          <button class="pill-btn" id="btnRefreshRank" type="button">🔄 刷新</button>
+        </div>
+        <div class="rank-list" id="rankListEl">
+          <div class="rank-empty">正在读取全服榜单…</div>
+        </div>
+        <div class="rank-foot">按单局「不断皮总长度 (cm)」排名 · 小红书内自动同步</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
