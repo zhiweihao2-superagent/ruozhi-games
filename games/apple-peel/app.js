@@ -1191,12 +1191,429 @@
     return c;
   }
 
+  // ==========================================
+  // 7C. REAL-TIME 3D WEBGL RAYMARCHED PBR APPLE ENGINE
+  // ==========================================
+  var glApple = null;
+
+  function initWebGLApple() {
+    if (glApple !== null) return glApple;
+    try {
+      var c = document.createElement('canvas');
+      c.width = 448;
+      c.height = 448;
+      var gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true })
+        || c.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+      if (!gl) { glApple = false; return false; }
+
+      var vsSrc = [
+        'attribute vec2 aPos;',
+        'void main() { gl_Position = vec4(aPos, 0.0, 1.0); }',
+      ].join('\n');
+
+      var fsSrc = [
+        'precision highp float;',
+        'uniform vec2 uRes;',
+        'uniform float uRot;',
+        'uniform float uProgress;',
+        'uniform float uFruitType;', // 0=red, 1=green, 2=pear, 3=peach
+        'uniform float uSeed;',
+        'uniform float uBumpActive;',
+        'uniform float uBumpNorm;',
+        'uniform sampler2D uSkinTex;',
+        'uniform sampler2D uFleshTex;',
+        '',
+        'const float PI = 3.14159265;',
+        'const float TAU = 6.28318530;',
+        '',
+        'mat2 rot2(float a) {',
+        '  float s = sin(a), c = cos(a);',
+        '  return mat2(c, -s, s, c);',
+        '}',
+        '',
+        'float smin(float a, float b, float k) {',
+        '  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);',
+        '  return mix(b, a, h) - k * h * (1.0 - h);',
+        '}',
+        '',
+        'float sdCapsule(vec3 p, vec3 a, vec3 b, float r1, float r2) {',
+        '  vec3 pa = p - a, ba = b - a;',
+        '  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);',
+        '  return length(pa - ba * h) - mix(r1, r2, h);',
+        '}',
+        '',
+        '// World Y of the 3D spiral cut seam as a function of longitude',
+        'float getSeamY(vec3 q) {',
+        '  float lon = atan(q.z, q.x);',
+        '  float spiralOffset = (lon / PI) * 0.055;',
+        '  float baseSeam = mix(0.76, -0.78, uProgress);',
+        '  return baseSeam + spiralOffset;',
+        '}',
+        '',
+        '// Returns vec2(distance, materialId): 1=fruit, 2=stem, 3=leaf',
+        'vec2 mapScene(vec3 p) {',
+        '  // Shift fruit slightly down so stem & leaf have generous headroom',
+        '  vec3 q = p - vec3(0.0, -0.09, 0.0);',
+        '  q.xz = rot2(-uRot) * q.xz;',
+        '',
+        '  float lon = atan(q.z, q.x);',
+        '  float rXZ = length(q.xz);',
+        '',
+        '  // 1. Authentic 3D fruit body SDF with concave top stem dimple & bottom dimple',
+        '  vec3 fq = q;',
+        '  float lobe = 1.0 + 0.022 * sin(5.0 * lon + uSeed * 0.01);',
+        '  float yNorm = clamp(fq.y, -1.0, 1.0);',
+        '  float radProfile = 0.96;',
+        '  if (uFruitType > 1.5 && uFruitType < 2.5) {',
+        '    // Pear: slender upper neck, fuller bottom belly',
+        '    radProfile = (0.86 - 0.24 * yNorm - 0.14 * yNorm * yNorm) * lobe;',
+        '    fq.y *= 0.88;',
+        '  } else if (uFruitType > 2.5) {',
+        '    // Peach: heart-plump with classic vertical cleft crease',
+        '    radProfile = (0.95 + 0.09 * yNorm - 0.12 * yNorm * yNorm) * lobe;',
+        '    float cleft = exp(-pow(abs(lon - 0.4) * 3.8, 2.0)) * 0.055 * smoothstep(-0.7, 0.6, yNorm);',
+        '    radProfile -= cleft;',
+        '  } else {',
+        '    // Apple (Fuji / Green): full upper shoulders, gently tapered base',
+        '    radProfile = (0.97 + 0.12 * yNorm - 0.15 * yNorm * yNorm) * lobe;',
+        '  }',
+        '',
+        '  // Real 3D concave top stem cavity & bottom calyx dimple',
+        '  float topPit = exp(-rXZ * rXZ * 7.2) * 0.24 * smoothstep(0.05, 0.85, q.y);',
+        '  float botPit = exp(-rXZ * rXZ * 9.5) * 0.14 * smoothstep(-0.15, -0.85, q.y);',
+        '  vec3 sq = vec3(fq.x / radProfile, (fq.y + topPit - botPit) / 0.94, fq.z / radProfile);',
+        '  float dFruit = (length(sq) - 0.95) * 0.82;',
+        '',
+        '  // Physical 3D peeled-flesh recession step + subtle carved knife-facet ripples!',
+        '  if (uProgress > 0.004) {',
+        '    float seamY = getSeamY(q);',
+        '    float peeledMask = smoothstep(seamY - 0.025, seamY + 0.028, q.y);',
+        '    float carveFacet = (sin(lon * 14.0 + q.y * 8.0) * 0.5 + cos(lon * 9.0 - q.y * 12.0) * 0.5) * 0.0045;',
+        '    dFruit += peeledMask * (0.032 + carveFacet);',
+        '  }',
+        '',
+        '  // 2. Real 3D curved woody stem rising out of the concave top dimple',
+        '  vec3 stA = vec3(0.0, 0.56, 0.0);',
+        '  vec3 stMid = vec3(-0.04, 0.86, 0.02);',
+        '  vec3 stB = vec3(-0.11, 1.12, 0.05);',
+        '  float dStem = smin(sdCapsule(q, stA, stMid, 0.048, 0.038), sdCapsule(q, stMid, stB, 0.038, 0.052), 0.04);',
+        '',
+        '  // 3. Real 3D curved veined green leaf orbiting on the stem',
+        '  vec3 lq = q - vec3(0.03, 0.92, 0.03);',
+        '  lq.xy = rot2(-0.52) * lq.xy;',
+        '  lq.yz = rot2(0.28) * lq.yz;',
+        '  // Arch the leaf gently along its length',
+        '  float lx = lq.x;',
+        '  lq.y -= -0.22 * lx * lx + 0.10 * lx;',
+        '  // Teardrop leaf silhouette in XZ plane',
+        '  float leafT = clamp(lx / 0.58, 0.0, 1.0);',
+        '  float leafHalfW = sin(pow(leafT, 0.72) * PI) * 0.24;',
+        '  float dxLeaf = max(0.0, max(-lx, lx - 0.58));',
+        '  float dzLeaf = max(0.0, abs(lq.z) - leafHalfW);',
+        '  // Subtle midrib & V-fold cross section',
+        '  float vFold = abs(lq.z) * 0.18;',
+        '  float dyLeaf = abs(lq.y - vFold) - 0.014;',
+        '  float dLeaf = length(vec3(dxLeaf, max(0.0, dyLeaf), dzLeaf)) + min(0.0, max(dxLeaf, max(dyLeaf, dzLeaf)));',
+        '  dLeaf *= 0.72;',
+        '',
+        '  vec2 res = vec2(dFruit, 1.0);',
+        '  if (dStem < res.x) res = vec2(dStem, 2.0);',
+        '  if (dLeaf < res.x) res = vec2(dLeaf, 3.0);',
+        '  return res;',
+        '}',
+        '',
+        'vec3 calcNormal(vec3 p) {',
+        '  vec2 e = vec2(0.0022, -0.0022);',
+        '  return normalize(',
+        '    e.xyy * mapScene(p + e.xyy).x +',
+        '    e.yyx * mapScene(p + e.yyx).x +',
+        '    e.yxy * mapScene(p + e.yxy).x +',
+        '    e.xxx * mapScene(p + e.xxx).x',
+        '  );',
+        '}',
+        '',
+        'float calcSoftShadow(vec3 ro, vec3 rd) {',
+        '  float sh = 1.0;',
+        '  float t = 0.04;',
+        '  for (int i = 0; i < 14; i++) {',
+        '    float h = mapScene(ro + rd * t).x;',
+        '    if (h < 0.002) return 0.25;',
+        '    sh = min(sh, 7.0 * h / t);',
+        '    t += clamp(h, 0.03, 0.18);',
+        '    if (t > 1.4) break;',
+        '  }',
+        '  return clamp(sh, 0.25, 1.0);',
+        '}',
+        '',
+        'void main() {',
+        '  vec2 uv = (gl_FragCoord.xy / uRes - 0.5) * 2.0;',
+        '  // Slight elevated studio camera so player looks into the 3D concave top dimple!',
+        '  vec3 ro = vec3(0.0, 0.44, 3.12);',
+        '  vec3 ta = vec3(0.0, 0.04, 0.0);',
+        '  vec3 ww = normalize(ta - ro);',
+        '  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));',
+        '  vec3 vv = cross(uu, ww);',
+        '  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.82 * ww);',
+        '',
+        '  // Bounding sphere fast reject',
+        '  float b = dot(ro, rd);',
+        '  float c = dot(ro, ro) - 2.45;',
+        '  float disc = b * b - c;',
+        '  if (disc < 0.0) { gl_FragColor = vec4(0.0); return; }',
+        '',
+        '  float t = max(0.2, -b - sqrt(disc));',
+        '  float tMax = -b + sqrt(disc);',
+        '  float matId = 0.0;',
+        '  float hit = 0.0;',
+        '  float minD = 999.0;',
+        '  for (int i = 0; i < 42; i++) {',
+        '    vec3 p = ro + rd * t;',
+        '    vec2 res = mapScene(p);',
+        '    minD = min(minD, res.x);',
+        '    if (res.x < 0.0018) {',
+        '      hit = 1.0;',
+        '      matId = res.y;',
+        '      break;',
+        '    }',
+        '    t += res.x;',
+        '    if (t > tMax) break;',
+        '  }',
+        '',
+        '  if (hit < 0.5) { gl_FragColor = vec4(0.0); return; }',
+        '',
+        '  vec3 p = ro + rd * t;',
+        '  vec3 N = calcNormal(p);',
+        '  vec3 V = -rd;',
+        '',
+        '  // Apple-local coordinates for spherical 3D UV mapping',
+        '  vec3 q = p - vec3(0.0, -0.09, 0.0);',
+        '  q.xz = rot2(-uRot) * q.xz;',
+        '  float lon = atan(q.z, q.x);',
+        '  float texU = fract(lon / TAU + 0.5);',
+        '  float texV = clamp(0.5 - q.y * 0.52, 0.03, 0.97);',
+        '',
+        '  // Studio kitchen lighting: warm sunlit window (top-left), cool sky fill, wood bounce from below',
+        '  vec3 Lkey = normalize(vec3(-0.62, 0.62, 0.48));',
+        '  vec3 Lfill = normalize(vec3(0.70, 0.25, 0.55));',
+        '  vec3 Lrim = normalize(vec3(-0.35, 0.45, -0.82));',
+        '',
+        '  float sh = calcSoftShadow(p + N * 0.015, Lkey);',
+        '  float diffKey = max(dot(N, Lkey), 0.0) * sh;',
+        '  float diffFill = max(dot(N, Lfill), 0.0);',
+        '  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);',
+        '  float rimKey = pow(max(dot(N, Lrim), 0.0), 2.0) * fresnel;',
+        '  float woodBounce = max(-N.y, 0.0);',
+        '',
+        '  // Deep ambient occlusion inside the concave top stem pit',
+        '  float rXZ = length(q.xz);',
+        '  float pitAO = 1.0 - 0.68 * exp(-rXZ * rXZ * 8.5) * smoothstep(0.12, 0.78, q.y);',
+        '',
+        '  vec3 baseCol = vec3(0.8);',
+        '  float specPow = 56.0;',
+        '  float specStr = 0.55;',
+        '  float sssStr = 0.08;',
+        '',
+        '  if (matId < 1.5) {',
+        '    // Fruit body: sample real photographed 360-degree randomized skin & flesh textures!',
+        '    vec3 skinCol = texture2D(uSkinTex, vec2(texU, texV)).rgb;',
+        '    vec3 fleshCol = texture2D(uFleshTex, vec2(texU, texV)).rgb;',
+        '    // Keep skin rich & saturated; keep carved flesh warm juicy ivory-gold (never blown-out white)',
+        '    skinCol = pow(clamp(skinCol, 0.0, 1.0), vec3(1.22));',
+        '    fleshCol = mix(fleshCol, vec3(0.90, 0.82, 0.60), 0.18);',
+        '',
+        '    float seamY = getSeamY(q);',
+        '    float peeled = uProgress > 0.004 ? smoothstep(seamY - 0.012, seamY + 0.016, q.y) : 0.0;',
+        '    float rimBand = uProgress > 0.004 ? exp(-pow((q.y - seamY) * 62.0, 2.0)) : 0.0;',
+        '',
+        '    baseCol = mix(skinCol, fleshCol, peeled);',
+        '    // Crisp moist ivory cross-section cut edge along the 3D physical ledge',
+        '    baseCol = mix(baseCol, vec3(0.98, 0.94, 0.78), rimBand * 0.70);',
+        '',
+        '    // Skin is glossy waxy clearcoat; peeled flesh is soft moist matte with carved facets',
+        '    specPow = mix(68.0, 18.0, peeled);',
+        '    specStr = mix(0.58, 0.13, peeled);',
+        '    sssStr = mix(0.08, 0.14, peeled);',
+        '',
+        '    // Crisp 3D curved window-pane reflection on the glossy unpeeled skin',
+        '    vec3 R = reflect(-V, N);',
+        '    float winGlint = smoothstep(0.84, 0.94, dot(R, Lkey)) * (1.0 - peeled) * 0.24;',
+        '    baseCol += vec3(1.0, 0.98, 0.94) * winGlint;',
+        '',
+        '    // 3D Brown Bruise obstacle physically rotating on the apple surface',
+        '    if (uBumpActive > 0.5) {',
+        '      float bxWorld = 0.24 - uBumpNorm * 0.68;',
+        '      float byWorld = mix(0.68, -0.68, uProgress) - 0.14;',
+        '      vec2 bd = vec2(p.x - bxWorld, (p.y + 0.09) - byWorld);',
+        '      float bDist = length(vec2(bd.x, bd.y * 1.35));',
+        '      float bSpot = smoothstep(0.14, 0.04, bDist) * (1.0 - peeled);',
+        '      float bRing = smoothstep(0.032, 0.0, abs(bDist - 0.135)) * (1.0 - peeled);',
+        '      baseCol = mix(baseCol, vec3(0.22, 0.08, 0.02), bSpot * 0.90);',
+        '      baseCol = mix(baseCol, vec3(1.0, 0.92, 0.45), bRing * 0.92);',
+        '    }',
+        '  } else if (matId < 2.5) {',
+        '    // Woody 3D stem with bark grain',
+        '    float bark = 0.82 + 0.18 * sin(q.y * 42.0 + lon * 6.0);',
+        '    baseCol = vec3(0.32, 0.19, 0.10) * bark;',
+        '    specPow = 12.0;',
+        '    specStr = 0.12;',
+        '    sssStr = 0.03;',
+        '    pitAO = 1.0;',
+        '  } else {',
+        '    // Veined 3D green leaf with sunlit subsurface translucency',
+        '    float vein = smoothstep(0.02, 0.0, abs(q.z - 0.03)) * 0.18 + 0.08 * sin(q.x * 38.0 + abs(q.z) * 22.0);',
+        '    baseCol = vec3(0.22, 0.48, 0.14) + vec3(0.12, 0.20, 0.04) * vein;',
+        '    specPow = 28.0;',
+        '    specStr = 0.28;',
+        '    sssStr = 0.28;',
+        '    pitAO = 1.0;',
+        '  }',
+        '',
+        '  vec3 H = normalize(Lkey + V);',
+        '  float spec = pow(max(dot(N, H), 0.0), specPow) * specStr * sh;',
+        '  float wrapDiff = max(0.0, (dot(N, Lkey) + 0.35) / 1.35);',
+        '',
+        '  vec3 col = baseCol * (',
+        '    vec3(0.16, 0.13, 0.12) * pitAO +',
+        '    vec3(0.92, 0.86, 0.76) * diffKey * pitAO +',
+        '    vec3(0.22, 0.26, 0.32) * diffFill * 0.36 +',
+        '    vec3(0.42, 0.26, 0.14) * woodBounce * 0.46 +',
+        '    vec3(0.95, 0.82, 0.62) * wrapDiff * sssStr * pitAO',
+        '  );',
+        '  col += vec3(1.0, 0.98, 0.92) * spec;',
+        '  col += vec3(1.0, 0.94, 0.82) * (fresnel * 0.16 + rimKey * 0.34);',
+        '',
+        '  // Rich ACES filmic tone curve (deep shadows, juicy mids, clean non-clipped highlights)',
+        '  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);',
+        '  col = clamp(col, 0.0, 1.0);',
+        '',
+        '  // Smooth anti-aliased edge alpha',
+        '  float alpha = smoothstep(0.0, 0.18, max(dot(N, V), 0.0));',
+        '  gl_FragColor = vec4(col * alpha, alpha);',
+        '}',
+      ].join('\n');
+
+      function compile(type, src) {
+        var s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error('WebGL shader compile error:', gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      var vs = compile(gl.VERTEX_SHADER, vsSrc);
+      var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) { glApple = false; return false; }
+
+      var prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error('WebGL link error:', gl.getProgramInfoLog(prog));
+        glApple = false;
+        return false;
+      }
+
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      function makeTex() {
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        return tex;
+      }
+
+      glApple = {
+        canvas: c,
+        gl: gl,
+        prog: prog,
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uRot: gl.getUniformLocation(prog, 'uRot'),
+        uProgress: gl.getUniformLocation(prog, 'uProgress'),
+        uFruitType: gl.getUniformLocation(prog, 'uFruitType'),
+        uSeed: gl.getUniformLocation(prog, 'uSeed'),
+        uBumpActive: gl.getUniformLocation(prog, 'uBumpActive'),
+        uBumpNorm: gl.getUniformLocation(prog, 'uBumpNorm'),
+        uSkinTex: gl.getUniformLocation(prog, 'uSkinTex'),
+        uFleshTex: gl.getUniformLocation(prog, 'uFleshTex'),
+        skinTex: makeTex(),
+        fleshTex: makeTex(),
+        lastSkinId: '',
+        lastFleshId: '',
+      };
+      return glApple;
+    } catch (err) {
+      console.error('WebGL init failed:', err);
+      glApple = false;
+      return false;
+    }
+  }
+
+  function render3DWebGLApple(fruitKey, rotRad, progress, bumpActive, bumpNorm, appleSeed) {
+    var ctxGL = initWebGLApple();
+    if (!ctxGL) return null;
+    var skinStrip = getPhotoWrapStrip(fruitKey, appleSeed);
+    var fleshStrip = getPhotoWrapStrip('flesh', appleSeed);
+    if (!skinStrip || !fleshStrip) return null;
+
+    var gl = ctxGL.gl;
+    var skinId = fruitKey + '_' + appleSeed;
+    var fleshId = 'flesh_' + appleSeed;
+
+    if (ctxGL.lastSkinId !== skinId) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, ctxGL.skinTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, skinStrip);
+      ctxGL.lastSkinId = skinId;
+    }
+    if (ctxGL.lastFleshId !== fleshId) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, ctxGL.fleshTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fleshStrip);
+      ctxGL.lastFleshId = fleshId;
+    }
+
+    var fruitType = fruitKey === 'green' ? 1.0 : (fruitKey === 'pear' ? 2.0 : (fruitKey === 'peach' ? 3.0 : 0.0));
+
+    gl.viewport(0, 0, ctxGL.canvas.width, ctxGL.canvas.height);
+    gl.clearColor(0.0, 0.0, 0.0, 0.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(ctxGL.prog);
+    gl.enableVertexAttribArray(ctxGL.aPos);
+    gl.vertexAttribPointer(ctxGL.aPos, 2, gl.FLOAT, false, 0, 0);
+
+    gl.uniform2f(ctxGL.uRes, ctxGL.canvas.width, ctxGL.canvas.height);
+    gl.uniform1f(ctxGL.uRot, rotRad);
+    gl.uniform1f(ctxGL.uProgress, progress);
+    gl.uniform1f(ctxGL.uFruitType, fruitType);
+    gl.uniform1f(ctxGL.uSeed, (appleSeed || 1) % 10000);
+    gl.uniform1f(ctxGL.uBumpActive, bumpActive ? 1.0 : 0.0);
+    gl.uniform1f(ctxGL.uBumpNorm, bumpNorm || 0.0);
+    gl.uniform1i(ctxGL.uSkinTex, 0);
+    gl.uniform1i(ctxGL.uFleshTex, 1);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return ctxGL.canvas;
+  }
+
   var appleBuf = document.createElement('canvas');
   appleBuf.width = 320;
   appleBuf.height = 320;
   var appleBufCtx = appleBuf.getContext('2d');
 
   function renderSpinningPhotoApple(fruitKey, rotRad, progress, bumpActive, bumpNorm, appleSeed) {
+    var glCanvas = render3DWebGLApple(fruitKey, rotRad, progress, bumpActive, bumpNorm, appleSeed);
+    if (glCanvas) return glCanvas;
+
     var im = sprites[fruitKey] || sprites.red;
     var skinStrip = getPhotoWrapStrip(fruitKey, appleSeed);
     var fleshStrip = getPhotoWrapStrip('flesh', appleSeed);
