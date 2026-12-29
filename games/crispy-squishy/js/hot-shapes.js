@@ -205,12 +205,12 @@ export function createLightWoodDeskTextures() {
   const map = new THREE.CanvasTexture(cv);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(2.8, 2.8);
+  map.repeat.set(7.8, 7.8);
   map.anisotropy = 8;
 
   const bumpMap = new THREE.CanvasTexture(bcv);
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(2.8, 2.8);
+  bumpMap.repeat.set(7.8, 7.8);
   bumpMap.anisotropy = 4;
 
   _woodDeskCache = { map, bumpMap };
@@ -639,38 +639,187 @@ export function createToyProps(scene) {
   goldProp.visible = false;
   root.add(goldProp);
 
-  // 🛍️ 真 3D 立体透明手作密封袋（随 3D 视角自由旋转，四边热压贴桌、中央柔和鼓起包住捏捏）
+  // 🛍️ 真 3D 立体透明手作密封袋（随 3D 视角自由旋转，四边热压贴桌、中央柔和鼓起，支持手指按压局部凹陷与动态塑料高光褶皱）
   const pouchTexCanvas = document.createElement('canvas');
   pouchTexCanvas.width = pouchTexCanvas.height = 1024;
   const pouchTex = new THREE.CanvasTexture(pouchTexCanvas);
   pouchTex.colorSpace = THREE.SRGBColorSpace;
   pouchTex.anisotropy = 8;
 
-  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, 36, 36);
+  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, 48, 48);
   pouchGeo.rotateX(-Math.PI * 0.5);
   const pPos = pouchGeo.attributes.position;
-  for (let i = 0; i < pPos.count; i++) {
+  const vCount = pPos.count;
+  const baseX = new Float32Array(vCount);
+  const baseZ = new Float32Array(vCount);
+  const baseY = new Float32Array(vCount);
+  const curY = new Float32Array(vCount);
+  const edgeMask = new Float32Array(vCount);
+  const creaseArr = new Float32Array(vCount);
+
+  for (let i = 0; i < vCount; i++) {
     const px = pPos.getX(i), pz = pPos.getZ(i);
-    pPos.setY(i, pouchCeilY(px, pz));
+    const y0 = pouchCeilY(px, pz);
+    baseX[i] = px;
+    baseZ[i] = pz;
+    baseY[i] = y0;
+    curY[i] = y0;
+    const edge = Math.max(Math.abs(px / 2.02), Math.abs(pz / 2.02));
+    edgeMask[i] = sm01((0.96 - edge) / 0.24);
+    pPos.setY(i, y0);
   }
+  pPos.setUsage(THREE.DynamicDrawUsage);
+  const creaseAttr = new THREE.BufferAttribute(creaseArr, 1).setUsage(THREE.DynamicDrawUsage);
+  pouchGeo.setAttribute('crease', creaseAttr);
   pouchGeo.computeVertexNormals();
 
   const pouchMat = new THREE.MeshPhysicalMaterial({
     map: pouchTex,
     transparent: true,
     opacity: 0.96,
-    roughness: 0.14,
+    roughness: 0.11,
     metalness: 0.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.06,
+    reflectivity: 0.95,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+
+  // 注入动态塑料高光褶皱着色：按压凹陷与放射状折痕处叠加清透 PVC 膜反光与微弱边缘菲涅尔
+  pouchMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float crease;\nvarying float vCrease;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrease = crease;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vCrease;')
+      .replace(
+        '#include <dithering_fragment>',
+        `{
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(vViewPosition);
+          float ndv = abs(dot(N, V));
+          float fresnel = pow(1.0 - ndv, 2.4);
+          // 窗光斜向反射条纹（随法线褶皱剧烈闪烁，模拟透明塑料袋反光）
+          vec3 L1 = normalize(vec3(-0.42, 0.78, 0.46));
+          vec3 H1 = normalize(L1 + V);
+          float spec1 = pow(max(0.0, abs(dot(N, H1))), 44.0);
+          vec3 L2 = normalize(vec3(0.55, 0.52, -0.65));
+          vec3 H2 = normalize(L2 + V);
+          float spec2 = pow(max(0.0, abs(dot(N, H2))), 28.0);
+          float sheen = (spec1 * 0.48 + spec2 * 0.24) * (0.28 + vCrease * 1.45) + vCrease * (0.14 + 0.26 * fresnel);
+          gl_FragColor.rgb += vec3(1.0, 0.99, 0.97) * sheen;
+          gl_FragColor.a = min(0.99, gl_FragColor.a + sheen * 0.42);
+        }
+        #include <dithering_fragment>`
+      );
+  };
+
   const pouch3D = new THREE.Mesh(pouchGeo, pouchMat);
   pouch3D.renderOrder = 6;
   root.add(pouch3D);
 
+  let pouchActive = false;
+  let pouchPhase = 0;
+
+  function updatePouch(fingers, dt = 1 / 60) {
+    const hasFingers = fingers && fingers.length > 0;
+    if (!hasFingers && !pouchActive) return 0;
+
+    const kFollow = 1 - Math.exp(-Math.min(0.1, dt) * (hasFingers ? 22 : 11));
+    if (hasFingers) pouchPhase += dt * 4.2;
+
+    // 预提取手指按压参数，避免内层循环重复分配
+    const fCount = hasFingers ? fingers.length : 0;
+    let totalPress = 0;
+    for (let j = 0; j < fCount; j++) {
+      const f = fingers[j];
+      totalPress += Math.min(1, f.depth / Math.max(0.15, f.maxDepth));
+    }
+    // 密封袋内空气受压时，周边区域微微鼓起（体积守恒感）
+    const airBulge = Math.min(0.075, totalPress * 0.042);
+
+    let maxDelta = 0;
+    let maxVel = 0;
+
+    for (let i = 0; i < vCount; i++) {
+      const mask = edgeMask[i];
+      if (mask <= 0.0001) {
+        creaseArr[i] = 0;
+        continue;
+      }
+      const px = baseX[i];
+      const pz = baseZ[i];
+      const y0 = baseY[i];
+      let targetY = y0 + airBulge * mask * (0.4 + 0.6 * (y0 / 1.19));
+      let cr = 0;
+
+      for (let j = 0; j < fCount; j++) {
+        const f = fingers[j];
+        const pNorm = Math.min(1, f.depth / Math.max(0.15, f.maxDepth));
+        if (pNorm <= 0.005) continue;
+
+        const dx = px - f.c.x;
+        const dz = pz - f.c.z;
+        const r2 = dx * dx + dz * dz;
+        const rad = f.plate ? Math.min(1.28, f.r * 0.68) : Math.max(0.42, f.r * 2.35);
+        const inv2R2 = 1 / (2 * rad * rad);
+
+        // 1) 局部手指按压凹陷
+        const w = Math.exp(-r2 * inv2R2);
+        if (w > 0.002) {
+          const fingerY = f.plate
+            ? Math.max(0.24, f.c.y + 0.07)
+            : Math.max(0.16, f.c.y - f.r * 0.35 + 0.08);
+          const dipTarget = Math.min(targetY, fingerY);
+          const dipAmt = (targetY - dipTarget) * w * (0.35 + 0.65 * pNorm) * mask;
+          targetY -= dipAmt;
+          cr += w * pNorm * 0.65;
+        }
+
+        // 2) 围绕指尖向外放射的动态塑料薄膜褶皱（产生真实闪烁高光条）
+        if (r2 < rad * rad * 6.2) {
+          const d = Math.sqrt(r2);
+          const ring = Math.exp(-Math.pow((d - rad * 0.92) / (rad * 0.72), 2));
+          if (ring > 0.02) {
+            const ang = Math.atan2(dz, dx);
+            const fold =
+              Math.sin(ang * 7.0 + d * 4.2 + pouchPhase * 0.35) * 0.58 +
+              Math.cos(ang * 11.0 - d * 3.1) * 0.42;
+            const creaseWave = 0.042 * pNorm * ring * mask * fold;
+            targetY += creaseWave;
+            cr += Math.abs(fold) * ring * pNorm * 0.92;
+          }
+        }
+      }
+
+      targetY = Math.max(0.06, targetY);
+      const prev = curY[i];
+      const next = prev + (targetY - prev) * kFollow;
+      curY[i] = next;
+      pPos.setY(i, next);
+
+      const cPrev = creaseArr[i];
+      const cTarget = Math.min(1, cr * mask);
+      const cNext = cPrev + (cTarget - cPrev) * kFollow;
+      creaseArr[i] = cNext;
+
+      const delta = Math.abs(next - y0) + cNext * 0.05;
+      if (delta > maxDelta) maxDelta = delta;
+      const vel = Math.abs(next - prev) / Math.max(0.004, dt);
+      if (vel > maxVel) maxVel = vel;
+    }
+
+    pPos.needsUpdate = true;
+    creaseAttr.needsUpdate = true;
+    pouchGeo.computeVertexNormals();
+
+    pouchActive = hasFingers || maxDelta > 0.0012;
+    return maxVel;
+  }
+
   return {
+    pouch3D,
     setToy(name) {
       tanghuluProp.visible = name === 'tanghulu';
       goldProp.visible = name === 'goldbar';
@@ -679,10 +828,21 @@ export function createToyProps(scene) {
       const meta = HOT_TOYS_LIST.find(x => x.id === name) || HOT_TOYS_LIST[0];
       renderPouchOverlayCanvas(pouchTexCanvas, meta);
       pouchTex.needsUpdate = true;
+      // 切换玩具时重置袋面回弹
+      for (let i = 0; i < vCount; i++) {
+        curY[i] = baseY[i];
+        creaseArr[i] = 0;
+        pPos.setY(i, baseY[i]);
+      }
+      pPos.needsUpdate = true;
+      creaseAttr.needsUpdate = true;
+      pouchGeo.computeVertexNormals();
+      pouchActive = false;
     },
     setSquish(active) {
       pouch3D.scale.set(active ? 1.015 : 1, active ? 0.94 : 1, active ? 1.015 : 1);
     },
+    updatePouch,
     update(name, crackRatio, topY) {
       if (name === 'goldbar') {
         goldStamp.visible = crackRatio < 0.14;

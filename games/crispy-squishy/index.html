@@ -524,11 +524,16 @@ renderer.localClippingEnabled = true;          // 蛋黄浆的液面用裁剪平
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
+// 暖日光柔雾过渡：低角度 360° 旋转时木桌远景自然融进暖白日光里，彻底消除白边穿帮
+const _horizonColor = new THREE.Color(0xefdfc9);
+scene.background = _horizonColor;
+scene.fog = new THREE.Fog(_horizonColor, 13.5, 40);
+
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = createWarmStudioEnv(pmrem);
 scene.environmentIntensity = 1.06;
 
-const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
 camera.position.set(0, 1.9, 5.9);
 
 const key = new THREE.DirectionalLight(0xfff2df, 2.45);
@@ -541,10 +546,10 @@ scene.add(key);
 const rim = new THREE.DirectionalLight(0xffdfb8, 1.15); rim.position.set(3.2, 2.4, -3.2); scene.add(rim);
 const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9a888, 0.44); scene.add(hemi);
 
-// 全屏浅色原木桌面（去掉圆形托盘，真实 ASMR 桌面俯拍质感）
+// 超大浅色原木桌面 + 暖雾柔光边缘过渡（低角度旋转无白边穿帮，真实 ASMR 桌面质感）
 const _deskTex = createLightWoodDeskTextures();
 const plate = new THREE.Mesh(
-  new THREE.PlaneGeometry(34, 34),
+  new THREE.PlaneGeometry(96, 96),
   new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     map: _deskTex.map,
@@ -1077,7 +1082,7 @@ const controls = (() => {
   canvas.addEventListener('pointerdown', onDown);
   const c = new OrbitControls(camera, canvas);
   c.target.set(0, 0.25, 0); c.enablePan = false; c.enableDamping = true;
-  c.minDistance = 3.5; c.maxDistance = 13; c.maxPolarAngle = Math.PI * 0.49; c.minPolarAngle = 0.08;
+  c.minDistance = 3.5; c.maxDistance = 13; c.maxPolarAngle = Math.PI * 0.472; c.minPolarAngle = 0.08;
   c.update();
   return c;
 })();
@@ -1211,6 +1216,7 @@ function onDown(e) {
   const snd = TOYS[toyName].sound;
   const pan = worldToPan(hit.point.x, hit.point.y, hit.point.z);
   fluid || snd === 'gel' ? sfx.slimePress() : TOYS[toyName].wax || snd === 'crisp' || snd === 'fizz' || snd === 'sponge' ? sfx.wake() : sfx.press(pan);
+  sfx.pouchCrinkle(activeTool === 'palm' ? 0.95 : 0.72, pan);
 }
 function onMove(e) {
   const touch = touches.get(e.pointerId);
@@ -1245,6 +1251,7 @@ function onUp(e) {
   if (touch.traySweep || touch.peel) return;
   const pan = touch.anchor ? worldToPan(touch.anchor.x, touch.anchor.y, touch.anchor.z) : 0;
   TOYS[toyName].fluid || TOYS[toyName].sound === 'gel' ? sfx.slimeRelease() : TOYS[toyName].sound === 'sponge' ? sfx.slimeRelease() : TOYS[toyName].wax || TOYS[toyName].sound === 'crisp' || TOYS[toyName].sound === 'fizz' ? 0 : sfx.release(pan);
+  sfx.pouchCrinkle(0.45, pan);
 }
 canvas.addEventListener('pointermove', onMove);
 canvas.addEventListener('pointerup', onUp);
@@ -1602,6 +1609,56 @@ const sfx = (() => {
       const k = Math.min(1, (ctx.currentTime - pressAt) / 0.55), v = 0.12 + 0.88 * k * k;
       if (!grain('squish', 0.34 * v, 0, 0, 1.05 + Math.random() * 0.2, 0.1, 1, null, pan)) blip(210, 420, 0.12 * v, 0.07, pan);
     },
+    pouchCrinkle(intensity = 0.7, pan = 0) {
+      if (!on || !ctx || !noiseBuf) return;
+      const t0 = ctx.currentTime;
+      const hits = Math.max(2, Math.min(6, Math.round(2 + intensity * 4)));
+      for (let i = 0; i < hits; i++) {
+        const at = t0 + i * (0.008 + Math.random() * 0.022);
+        const dur = 0.006 + Math.random() * 0.014;
+        const src = ctx.createBufferSource();
+        const bp = ctx.createBiquadFilter();
+        const hp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        src.buffer = noiseBuf;
+        // PVC 薄膜弯折微爆声：高频窄带共振（3.4k~8.6kHz）+ 短促包络
+        bp.type = 'bandpass';
+        bp.frequency.value = 3400 + Math.random() * 5200;
+        bp.Q.value = 3.2 + Math.random() * 3.8;
+        hp.type = 'highpass';
+        hp.frequency.value = 2200;
+        const amp = (0.045 + Math.random() * 0.055) * intensity * (1 - i * 0.1);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(amp, at + 0.0012);
+        g.gain.exponentialRampToValueAtTime(0.0004, at + dur);
+        src.connect(hp).connect(bp).connect(g);
+        routePan(g, Math.max(-0.85, Math.min(0.85, pan + (Math.random() - 0.5) * 0.24)));
+        src.start(at, Math.random() * 1.6, dur + 0.012);
+      }
+    },
+    pouchRustle(vel, dt, pan = 0) {
+      if (!on || !ctx || !noiseBuf || vel < 0.08) return;
+      // 持续隔袋揉搓沙沙声：按袋面形变速度概率触发轻柔塑料摩擦微响
+      const rate = Math.min(26, (vel - 0.08) * 14);
+      const prob = rate * dt;
+      if (Math.random() >= prob) return;
+      const t = ctx.currentTime;
+      const dur = 0.010 + Math.random() * 0.018;
+      const src = ctx.createBufferSource();
+      const bp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      src.buffer = noiseBuf;
+      bp.type = 'bandpass';
+      bp.frequency.value = 4100 + Math.random() * 4400;
+      bp.Q.value = 2.6 + Math.random() * 3.2;
+      const amp = Math.min(0.075, 0.018 + vel * 0.022) * (0.7 + Math.random() * 0.5);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
+      src.connect(bp).connect(g);
+      routePan(g, Math.max(-0.85, Math.min(0.85, pan + (Math.random() - 0.5) * 0.2)));
+      src.start(t, Math.random() * 1.6, dur + 0.01);
+    },
     update(act) {
       if (!ctx || !on) return;
       const t = ctx.currentTime;
@@ -1726,6 +1783,12 @@ function advance(dt) {
       if (TOYS[toyName].yolk) yolkUpdate(dt);
     }
     for (const f of fingers) f.mesh.position.copy(f.c);
+    const pouchVel = toyProps.updatePouch(fingers, dt);
+    if (pouchVel > 0.08) {
+      const f0 = fingers[0];
+      const pPan = f0 ? worldToPan(f0.c.x, f0.c.y, f0.c.z) : 0;
+      sfx.pouchRustle(pouchVel, dt, pPan);
+    }
     const snd = TOYS[toyName].sound;
     if (TOYS[toyName].fluid || snd === 'gel') sfx.slimeMove(activity, dt, fingers.some(f => f.depth < f.maxDepth * 0.97));
     else if (snd === 'crisp') { sfx.update(0); sfx.crunch(activity * 5 + (fingers.some(f => f.depth < f.maxDepth * 0.985) ? 0.85 : 0), dt); }
@@ -4624,7 +4687,7 @@ selectHotToy('boiledegg');
 requestAnimationFrame(frame);
 window.__loaded = true;
 
-window.__nie = { selectHotToy, PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShard, shDet, SO, NSO, FIZZ, get volScale() { return volScale; }, stain, knead, colDir, camera, controls, press, q, pos, vel, fingers, get activity() { return activity; }, N, substep, volumeAndGrad, get V0() { return V0; }, loadToy, advance, sfx, waxSt, WAX, shell, YOLK, SL, MCG, sp, sv, slimeStep, slimeSurface, slimeMesh, bondJ, get pairN() { return pairN; } };
+window.__nie = { selectHotToy, toyProps, PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShard, shDet, SO, NSO, FIZZ, get volScale() { return volScale; }, stain, knead, colDir, camera, controls, press, q, pos, vel, fingers, get activity() { return activity; }, N, substep, volumeAndGrad, get V0() { return V0; }, loadToy, advance, sfx, waxSt, WAX, shell, YOLK, SL, MCG, sp, sv, slimeStep, slimeSurface, slimeMesh, bondJ, get pairN() { return pairN; } };
 </script>
 </body>
 </html>
