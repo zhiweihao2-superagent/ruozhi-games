@@ -2746,16 +2746,48 @@
   var btnFollowClose = document.getElementById('btnFollowClose');
   var followReviveRow = document.getElementById('followReviveRow');
   var btnFollowRevive = document.getElementById('btnFollowRevive');
+  var followModalBlurAt = 0;
+  var followModalFromSettlement = false;
+
   function openFollowModal(fromSettlement) {
+    followModalFromSettlement = Boolean(fromSettlement);
+    followModalBlurAt = 0;
     if (followReviveRow) {
-      var showRev = Boolean(fromSettlement) && state.phase === 'snapped' && !state.reviveUsed;
+      var showRev = followModalFromSettlement && state.phase === 'snapped' && !state.reviveUsed;
       followReviveRow.style.display = showRev ? 'flex' : 'none';
     }
     if (followModal) followModal.classList.add('open');
   }
   function closeFollowModal() {
+    followModalBlurAt = 0;
+    followModalFromSettlement = false;
     if (followModal) followModal.classList.remove('open');
   }
+
+  function handleFollowLeave() {
+    if (followModal && followModal.classList.contains('open') && !followModalBlurAt) {
+      followModalBlurAt = Date.now();
+    }
+  }
+  function handleFollowReturn() {
+    if (!followModal || !followModal.classList.contains('open') || !followModalBlurAt) return;
+    var awayMs = Date.now() - followModalBlurAt;
+    followModalBlurAt = 0;
+    if (awayMs < 280) return;
+    if (followModalFromSettlement && state.phase === 'snapped' && !state.reviveUsed) {
+      reviveCurrentRun('关注');
+    } else {
+      closeFollowModal();
+      showToast('❤️ 感谢支持！祝你刀刀不断皮~');
+    }
+  }
+  window.addEventListener('blur', handleFollowLeave);
+  window.addEventListener('focus', handleFollowReturn);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) handleFollowLeave();
+    else handleFollowReturn();
+  });
+
   if (btnFollow) btnFollow.addEventListener('click', function () { openFollowModal(false); });
   if (btnModalFollow) btnModalFollow.addEventListener('click', function () { openFollowModal(true); });
   if (btnFollowClose) btnFollowClose.addEventListener('click', closeFollowModal);
@@ -2765,6 +2797,23 @@
       if (e.target === followModal) closeFollowModal();
     });
   }
+
+  // First-open gentle welcome follow card (once per day per user, dismissible anytime)
+  (function scheduleFirstOpenFollowCard() {
+    var todayKey = (function () {
+      var d = new Date();
+      return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    })();
+    var seenDay = '';
+    try { seenDay = localStorage.getItem('apple_peel_welcome_follow_day') || ''; } catch (_) {}
+    if (seenDay === todayKey) return;
+    try { localStorage.setItem('apple_peel_welcome_follow_day', todayKey); } catch (_) {}
+    setTimeout(function () {
+      if (state.phase === 'ready' && (!rankModal || !rankModal.classList.contains('open')) && (!resultModal || !resultModal.classList.contains('open'))) {
+        openFollowModal(false);
+      }
+    }, 450);
+  })();
 
   tabRankDay.addEventListener('click', function () {
     activeRankTab = 'day';
