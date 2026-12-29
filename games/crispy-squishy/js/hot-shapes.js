@@ -564,6 +564,15 @@ function makeGoldStampTexture() {
   return map;
 }
 
+export function pouchCeilY(x, z) {
+  const nx = x / 2.02, nz = z / 2.02;
+  const edge = Math.max(Math.abs(nx), Math.abs(nz));
+  if (edge >= 1) return 0.03;
+  const dome = Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.88, nz * 0.88)) * Math.PI * 0.5), 0.68);
+  const pinch = 1 - edge * edge;
+  return 0.03 + 1.16 * dome * Math.min(1, pinch * 2.2);
+}
+
 export function createToyProps(scene) {
   const root = new THREE.Group();
   scene.add(root);
@@ -642,13 +651,7 @@ export function createToyProps(scene) {
   const pPos = pouchGeo.attributes.position;
   for (let i = 0; i < pPos.count; i++) {
     const px = pPos.getX(i), pz = pPos.getZ(i);
-    const nx = px / 2.02, nz = pz / 2.02;
-    const edge = Math.max(Math.abs(nx), Math.abs(nz));
-    // 封口边缘贴紧木桌 (y=0.03)，中间柔和鼓起立体包裹 3D 捏捏
-    const dome = edge >= 1 ? 0 : Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.88, nz * 0.88)) * Math.PI * 0.5), 0.72);
-    const pinch = edge >= 1 ? 0 : (1 - edge * edge);
-    const py = 0.03 + 1.02 * dome * Math.min(1, pinch * 2.2);
-    pPos.setY(i, py);
+    pPos.setY(i, pouchCeilY(px, pz));
   }
   pouchGeo.computeVertexNormals();
 
