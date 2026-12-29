@@ -384,7 +384,7 @@ import {
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
 import {
-  createWarmStudioEnv, createWaxSurfaceMaps, createToyProps, HOT_TOYS_LIST,
+  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
@@ -496,36 +496,38 @@ const key = new THREE.DirectionalLight(0xfff2df, 2.45);
 key.position.set(-2.5, 5.2, 3.6);
 key.castShadow = true;
 key.shadow.mapSize.set(isLowEndPhone ? 1024 : 2048, isLowEndPhone ? 1024 : 2048);
-Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 12 });
+Object.assign(key.shadow.camera, { left: -4.6, right: 4.6, top: 4.6, bottom: -4.6, near: 1, far: 14 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xffdfb8, 1.15); rim.position.set(3.2, 2.4, -3.2); scene.add(rim);
 const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9a888, 0.44); scene.add(hemi);
 
-// 托盘（支持陶瓷盘 / 胡桃木板 / 硅胶垫材质与声学切换）
+// 全屏浅色原木桌面（去掉圆形托盘，真实 ASMR 桌面俯拍质感）
+const _deskTex = createLightWoodDeskTextures();
 const plate = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.3, 2.38, 0.11, 96),
-  new THREE.MeshPhysicalMaterial({ color: 0xfef8ff, roughness: 0.24, clearcoat: 0.85, clearcoatRoughness: 0.12 })
+  new THREE.PlaneGeometry(34, 34),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    map: _deskTex.map,
+    bumpMap: _deskTex.bumpMap,
+    bumpScale: 0.009,
+    roughness: 0.62,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.48
+  })
 );
-plate.position.y = -0.055; plate.receiveShadow = true; scene.add(plate);
+plate.rotation.x = -Math.PI * 0.5;
+plate.position.y = 0;
+plate.receiveShadow = true;
+scene.add(plate);
 const toyProps = createToyProps(scene);
 
 function setTray(kind, silent = false) {
-  PRO.trayKind = kind;
-  const { map, bumpMap, preset } = getTrayTextures(kind);
-  plate.material.map = map;
-  plate.material.bumpMap = bumpMap;
-  plate.material.bumpScale = kind === 'silicone' ? 0.012 : 0.006;
-  plate.material.color.setHex(preset.color);
-  plate.material.roughness = preset.roughness;
-  plate.material.clearcoat = preset.clearcoat;
-  plate.material.clearcoatRoughness = preset.clearcoatRoughness;
-  plate.material.needsUpdate = true;
+  PRO.trayKind = 'wood';
   const lbl = document.getElementById('btnTrayLabel');
-  if (lbl) lbl.textContent = preset.label;
-  if (!silent) showToast('托盘已切换：' + preset.label);
+  if (lbl) lbl.textContent = '浅色木桌';
 }
-setTray('ceramic', true);
+setTray('wood', true);
 
 /* ───────────────────────── 建模：二十面球细分 + 小熊外形 ───────────────────────── */
 function icosphere(level) {

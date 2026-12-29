@@ -145,6 +145,92 @@ export function createWaxSurfaceMaps() {
   return _waxMapsCache;
 }
 
+// ───────────────────────── 2.5 浅色原木桌面程序化贴图（替换圆盘） ─────────────────────────
+let _woodDeskCache = null;
+
+export function createLightWoodDeskTextures() {
+  if (_woodDeskCache) return _woodDeskCache;
+  const S = 1024;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+
+  const bcv = document.createElement('canvas');
+  bcv.width = bcv.height = S;
+  const bg = bcv.getContext('2d');
+
+  let seed = 211;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // 浅橡木 / 白蜡木暖奶油底色
+  g.fillStyle = '#e9d6bc';
+  g.fillRect(0, 0, S, S);
+  bg.fillStyle = '#808080';
+  bg.fillRect(0, 0, S, S);
+
+  // 6 块横向拼接原木板，每块略有自然色差与独立木纹相位
+  const planks = 6;
+  const ph = S / planks;
+  for (let p = 0; p < planks; p++) {
+    const y0 = Math.floor(p * ph);
+    const y1 = Math.floor((p + 1) * ph);
+    const toneShift = (rnd() - 0.5) * 14;
+    const phase = rnd() * 20;
+    const freq = 0.032 + rnd() * 0.018;
+
+    for (let y = y0; y < y1; y++) {
+      const ly = y - y0;
+      const wave = Math.sin(ly * freq + phase) * 9 + Math.sin(ly * 0.012 + phase * 1.7) * 16;
+      const ring = Math.sin((ly + wave) * 0.21) * 0.5 + 0.5;
+      const grain = Math.pow(ring, 1.35);
+      const r = Math.round(224 + grain * 18 + toneShift + (rnd() - 0.5) * 3);
+      const gr = Math.round(200 + grain * 19 + toneShift * 0.88 + (rnd() - 0.5) * 3);
+      const b = Math.round(168 + grain * 18 + toneShift * 0.72 + (rnd() - 0.5) * 3);
+      g.fillStyle = `rgb(${r},${gr},${b})`;
+      g.fillRect(0, y, S, 1.5);
+
+      const bv = Math.round(118 + grain * 22);
+      bg.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bg.fillRect(0, y, S, 1.5);
+    }
+
+    // 木板拼缝微暗线
+    if (p > 0) {
+      g.fillStyle = 'rgba(138, 104, 72, 0.22)';
+      g.fillRect(0, y0, S, 2);
+      g.fillStyle = 'rgba(255, 246, 232, 0.28)';
+      g.fillRect(0, y0 + 2, S, 1.5);
+      bg.fillStyle = '#525252';
+      bg.fillRect(0, y0, S, 2);
+    }
+  }
+
+  // 细腻浅木纤维导管
+  for (let i = 0; i < 1600; i++) {
+    const x = rnd() * S, y = rnd() * S, len = 24 + rnd() * 95;
+    g.strokeStyle = rnd() < 0.55 ? 'rgba(165, 130, 92, 0.10)' : 'rgba(255, 248, 235, 0.12)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + len, y + (rnd() - 0.5) * 2.2);
+    g.stroke();
+  }
+
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3.2, 3.2);
+  map.anisotropy = 8;
+
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(3.2, 3.2);
+  bumpMap.anisotropy = 4;
+
+  _woodDeskCache = { map, bumpMap };
+  return _woodDeskCache;
+}
+
 // ───────────────────────── 3. 精雕 4 款写实热点脆皮造型 ─────────────────────────
 
 // 1) 🥚 脆皮水煮蛋：经典饱满卵形（坐于白瓷蛋托）+ 细腻暖褐土鸡蛋壳 + 水润蛋白 + 金黄溏心爆浆
