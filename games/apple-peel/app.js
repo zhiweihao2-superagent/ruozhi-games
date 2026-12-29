@@ -671,6 +671,7 @@
     particles: [],
     popups: [],
     tablePiles: [],
+    reviveUsed: false,
   };
 
   var toastTimer = null;
@@ -746,9 +747,38 @@
     state.particles = [];
     state.popups = [];
     state.tablePiles = [];
+    state.reviveUsed = false;
     resultModal.classList.remove('open');
     updatePeelSound(0, true);
     updateHUD();
+  }
+
+  function reviveCurrentRun(viaLabel) {
+    if (state.phase !== 'snapped' || state.reviveUsed) return false;
+    state.reviveUsed = true;
+    state.phase = 'ready';
+    state.dragging = false;
+    state.pointerId = null;
+    state.glideSpeed = 0;
+    state.rawSpeedAccum = 0;
+    state.idleTimer = 0;
+    state.overSpeedTimer = 0;
+    state.snapFallY = 0;
+    state.snapFallVy = 0;
+    state.snapAngle = 0;
+    state.bumpActive = false;
+    state.nextBumpAt = Math.min(0.92, state.appleProgress + 0.24);
+    resultModal.classList.remove('open');
+    var fm = document.getElementById('followModal');
+    if (fm) fm.classList.remove('open');
+
+    var geom = getAppleGeom();
+    spawnConfetti(geom.cx, geom.cy);
+    playAppleCompleteSfx();
+    addPopup(geom.cx, geom.cy - 44, '🩹 ' + (viaLabel || '接皮') + '复活成功！', '#15803d');
+    showToast('🩹 复活成功！已保留 ' + state.lengthCm.toFixed(1) + ' cm，手指贴着苹果继续削！');
+    updateHUD();
+    return true;
   }
 
   function snapPeel(reason) {
@@ -785,6 +815,23 @@
       mPerfect.textContent = perfPct + '%';
       mBest.textContent = localBestCm.toFixed(1) + ' cm';
       mReason.textContent = reason;
+
+      var canRevive = !state.reviveUsed;
+      var rBanner = document.getElementById('reviveBanner');
+      var bFollow = document.getElementById('btnModalFollow');
+      if (rBanner) {
+        rBanner.className = canRevive ? 'revive-banner' : 'revive-banner used';
+        rBanner.textContent = canRevive
+          ? '🩹 本局还有 1 次接皮复活机会！评论 / 赞赏 / 关注任选其一，保留全部长度与桌面果皮！'
+          : '本局复活机会已用完（1/1）· 点「再削一颗」重新获得复活机会';
+      }
+      if (btnComment) btnComment.textContent = canRevive ? '💬 评论晒长度·复活' : '💬 评论晒长度';
+      if (btnModalReward) btnModalReward.textContent = canRevive ? '❤️ 赞赏作者·复活' : '❤️ 赞赏作者';
+      if (bFollow) {
+        bFollow.textContent = canRevive
+          ? '🔔 点右上角「···」关注作者 · 立即复活 ↗'
+          : '🔔 点右上角「···」关注作者，后续更新不迷路 ↗';
+      }
       resultModal.classList.add('open');
     }, 620);
   }
@@ -2515,27 +2562,39 @@
     loadLeaderboard();
   }
 
-  function triggerRewardAuthor() {
+  function triggerRewardAuthor(allowRevive) {
+    var canRevive = Boolean(allowRevive) && state.phase === 'snapped' && !state.reviveUsed;
     if (xhs && typeof xhs.rewardAuthor === 'function') {
       try {
         xhs.rewardAuthor({
-          success: function () { showToast('❤️ 感谢赞赏支持，祝你刀刀不断皮！'); },
+          success: function () {
+            if (canRevive) reviveCurrentRun('赞赏');
+            else showToast('❤️ 感谢赞赏支持，祝你刀刀不断皮！');
+          },
           fail: function () { showToast('❤️ 谢谢你的喜欢~'); },
         });
         return;
       } catch (_) {}
     }
-    showToast('❤️ 感谢喜欢！小红书内打开可赞赏作者~');
+    if (canRevive) {
+      reviveCurrentRun('赞赏');
+    } else {
+      showToast('❤️ 感谢喜欢！小红书内打开可赞赏作者~');
+    }
   }
 
   function triggerCommentShare() {
+    var canRevive = state.phase === 'snapped' && !state.reviveUsed;
     var cm = (Math.round(state.lengthCm * 10) / 10).toFixed(1);
     var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(state.lengthCm) + '），完整削完 ' + state.applesDone + ' 颗！有人能超过我吗？🍎🔪';
     if (xhs && xhs.interactionOpenApi && typeof xhs.interactionOpenApi.publishComment === 'function') {
       try {
         xhs.interactionOpenApi.publishComment({
           content: text,
-          success: function () { showToast('💬 已填入评论草稿，去晒长度吧！'); },
+          success: function () {
+            if (canRevive) reviveCurrentRun('评论');
+            else showToast('💬 已拉起评论并填入战绩，去晒长度吧！');
+          },
           fail: function () { showToast('💬 战绩已备好，欢迎去评论区晒图！'); },
         });
         return;
@@ -2543,12 +2602,15 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        showToast('💬 战绩文案已复制，去评论区晒长度吧！');
+        if (canRevive) reviveCurrentRun('评论');
+        else showToast('💬 战绩文案已复制，去评论区晒长度吧！');
       }).catch(function () {
-        showToast('💬 你的纪录：' + cm + ' cm！');
+        if (canRevive) reviveCurrentRun('评论');
+        else showToast('💬 你的纪录：' + cm + ' cm！');
       });
     } else {
-      showToast('💬 你的纪录：' + cm + ' cm！');
+      if (canRevive) reviveCurrentRun('评论');
+      else showToast('💬 你的纪录：' + cm + ' cm！');
     }
   }
 
@@ -2558,23 +2620,30 @@
   btnModalRank.addEventListener('click', openRankModal);
   btnRankClose.addEventListener('click', function () { rankModal.classList.remove('open'); });
   btnRefreshRank.addEventListener('click', loadLeaderboard);
-  btnReward.addEventListener('click', triggerRewardAuthor);
-  btnModalReward.addEventListener('click', triggerRewardAuthor);
+  btnReward.addEventListener('click', function () { triggerRewardAuthor(false); });
+  btnModalReward.addEventListener('click', function () { triggerRewardAuthor(true); });
   btnComment.addEventListener('click', triggerCommentShare);
 
   var followModal = document.getElementById('followModal');
   var btnFollow = document.getElementById('btnFollow');
   var btnModalFollow = document.getElementById('btnModalFollow');
   var btnFollowClose = document.getElementById('btnFollowClose');
-  function openFollowModal() {
+  var followReviveRow = document.getElementById('followReviveRow');
+  var btnFollowRevive = document.getElementById('btnFollowRevive');
+  function openFollowModal(fromSettlement) {
+    if (followReviveRow) {
+      var showRev = Boolean(fromSettlement) && state.phase === 'snapped' && !state.reviveUsed;
+      followReviveRow.style.display = showRev ? 'flex' : 'none';
+    }
     if (followModal) followModal.classList.add('open');
   }
   function closeFollowModal() {
     if (followModal) followModal.classList.remove('open');
   }
-  if (btnFollow) btnFollow.addEventListener('click', openFollowModal);
-  if (btnModalFollow) btnModalFollow.addEventListener('click', openFollowModal);
+  if (btnFollow) btnFollow.addEventListener('click', function () { openFollowModal(false); });
+  if (btnModalFollow) btnModalFollow.addEventListener('click', function () { openFollowModal(true); });
   if (btnFollowClose) btnFollowClose.addEventListener('click', closeFollowModal);
+  if (btnFollowRevive) btnFollowRevive.addEventListener('click', function () { reviveCurrentRun('关注'); });
   if (followModal) {
     followModal.addEventListener('click', function (e) {
       if (e.target === followModal) closeFollowModal();
