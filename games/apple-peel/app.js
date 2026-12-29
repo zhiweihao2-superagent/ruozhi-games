@@ -33,7 +33,7 @@
       if (xhs && typeof xhs.vibrateShort === 'function') {
         xhs.vibrateShort({ type: 'light' });
       } else if (navigator && navigator.vibrate) {
-        navigator.vibrate(10);
+        navigator.vibrate(8);
       }
     } catch (_) {}
   }
@@ -43,7 +43,7 @@
       if (xhs && typeof xhs.vibrateLong === 'function') {
         xhs.vibrateLong({});
       } else if (navigator && navigator.vibrate) {
-        navigator.vibrate([40, 30, 60]);
+        navigator.vibrate([45, 30, 65]);
       }
     } catch (_) {}
   }
@@ -81,7 +81,7 @@
       var buf = ac.createBuffer(1, len, ac.sampleRate);
       var ch = buf.getChannelData(0);
       for (var i = 0; i < len; i++) {
-        ch[i] = (Math.random() * 2 - 1) * 0.45;
+        ch[i] = (Math.random() * 2 - 1) * 0.5;
       }
       var src = ac.createBufferSource();
       src.buffer = buf;
@@ -89,8 +89,8 @@
 
       var filter = ac.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = 2600;
-      filter.Q.value = 1.8;
+      filter.frequency.value = 2800;
+      filter.Q.value = 2.0;
 
       var gain = ac.createGain();
       gain.gain.value = 0.0001;
@@ -106,17 +106,17 @@
     } catch (_) {}
   }
 
-  function updatePeelSound(active, speedNorm, inSweet) {
+  function updatePeelSound(speedNorm, inSweet) {
     if (soundMuted || !audioCtx || !peelGainNode || !peelFilterNode) return;
     var now = audioCtx.currentTime;
-    if (!active) {
-      peelGainNode.gain.setTargetAtTime(0.0001, now, 0.04);
+    if (speedNorm < 0.04) {
+      peelGainNode.gain.setTargetAtTime(0.0001, now, 0.035);
       return;
     }
-    var vol = Math.min(0.16, 0.03 + speedNorm * 0.11);
-    var freq = inSweet ? (2500 + speedNorm * 1400) : (1600 + speedNorm * 2200);
-    peelGainNode.gain.setTargetAtTime(vol, now, 0.03);
-    peelFilterNode.frequency.setTargetAtTime(freq, now, 0.04);
+    var vol = Math.min(0.18, 0.03 + speedNorm * 0.13);
+    var freq = inSweet ? (2600 + speedNorm * 1400) : (1800 + speedNorm * 2400);
+    peelGainNode.gain.setTargetAtTime(vol, now, 0.025);
+    peelFilterNode.frequency.setTargetAtTime(freq, now, 0.035);
   }
 
   function playTone(freq, dur, type, vol, slideTo) {
@@ -139,86 +139,181 @@
   }
 
   function playMilestoneSfx() {
-    playTone(587.3, 0.11, 'triangle', 0.14);
-    setTimeout(function () { playTone(880, 0.18, 'triangle', 0.16); }, 70);
+    playTone(587.3, 0.10, 'triangle', 0.14);
+    setTimeout(function () { playTone(880, 0.16, 'triangle', 0.15); }, 65);
   }
 
   function playAppleCompleteSfx() {
     playTone(523.2, 0.10, 'triangle', 0.14);
-    setTimeout(function () { playTone(659.3, 0.10, 'triangle', 0.15); }, 80);
-    setTimeout(function () { playTone(784.0, 0.12, 'triangle', 0.16); }, 160);
-    setTimeout(function () { playTone(1046.5, 0.28, 'sine', 0.18); }, 240);
+    setTimeout(function () { playTone(659.3, 0.10, 'triangle', 0.15); }, 75);
+    setTimeout(function () { playTone(784.0, 0.12, 'triangle', 0.16); }, 150);
+    setTimeout(function () { playTone(1046.5, 0.28, 'sine', 0.18); }, 225);
   }
 
   function playSnapSfx() {
-    playTone(420, 0.08, 'sawtooth', 0.18, 95);
-    setTimeout(function () { playTone(210, 0.24, 'triangle', 0.14, 110); }, 90);
+    playTone(440, 0.08, 'sawtooth', 0.18, 90);
+    setTimeout(function () { playTone(200, 0.25, 'triangle', 0.14, 105); }, 85);
   }
 
   // ==========================================
-  // 3. FRUIT SKINS & LENGTH COMPARISONS
+  // 3. PHOTOREALISTIC FRUIT PALETTES & TEXTURES
   // ==========================================
   var FRUITS = {
     red: {
       name: '红富士苹果',
-      skinTop: '#f87171',
-      skinMid: '#dc2626',
-      skinDark: '#7f1d1d',
-      skinRim: '#ef4444',
-      fleshLight: '#fffbeb',
-      fleshMid: '#fef3c7',
-      fleshShadow: '#fde68a',
-      peelOuter: '#dc2626',
-      peelInner: '#fef3c7',
-      juice: '#fecaca',
-      leaf: '#22c55e',
+      baseLight: '#f6d186',
+      stripeA: '#c9231d',
+      stripeB: '#9e1312',
+      stripeC: '#e34a2d',
+      shadow: '#520709',
+      dotColor: 'rgba(255, 240, 195, 0.42)',
+      fleshTop: '#fffdf2',
+      fleshMid: '#f7ecc9',
+      fleshEdge: '#e6cf95',
+      peelOuter: '#c81e1e',
+      peelHi: '#f87171',
+      peelInner: '#faecc2',
+      juice: '#fee2e2',
+      leafA: '#2e8b3c',
+      leafB: '#165224',
     },
     green: {
       name: '脆甜青苹果',
-      skinTop: '#bef264',
-      skinMid: '#65a30d',
-      skinDark: '#365314',
-      skinRim: '#84cc16',
-      fleshLight: '#f7fee7',
-      fleshMid: '#ecfccb',
-      fleshShadow: '#d9f99d',
-      peelOuter: '#65a30d',
-      peelInner: '#ecfccb',
-      juice: '#d9f99d',
-      leaf: '#16a34a',
+      baseLight: '#e5f5a4',
+      stripeA: '#6ea820',
+      stripeB: '#44760f',
+      stripeC: '#90c735',
+      shadow: '#224208',
+      dotColor: 'rgba(245, 255, 210, 0.48)',
+      fleshTop: '#fbfff0',
+      fleshMid: '#ebf5cc',
+      fleshEdge: '#d2e69c',
+      peelOuter: '#5b9417',
+      peelHi: '#a3e635',
+      peelInner: '#edf7cf',
+      juice: '#ecfccb',
+      leafA: '#228b22',
+      leafB: '#14532d',
     },
     pear: {
       name: '黄金脆雪梨',
-      skinTop: '#fef08a',
-      skinMid: '#eab308',
-      skinDark: '#854d0e',
-      skinRim: '#facc15',
-      fleshLight: '#fffef5',
-      fleshMid: '#fef9c3',
-      fleshShadow: '#fde68a',
-      peelOuter: '#ca8a04',
-      peelInner: '#fef9c3',
-      juice: '#fef08a',
-      leaf: '#22c55e',
+      baseLight: '#fff3b8',
+      stripeA: '#d9a426',
+      stripeB: '#a87612',
+      stripeC: '#ecc246',
+      shadow: '#5e3c06',
+      dotColor: 'rgba(130, 82, 22, 0.36)',
+      fleshTop: '#fffff7',
+      fleshMid: '#faf2cc',
+      fleshEdge: '#ebd996',
+      peelOuter: '#c99318',
+      peelHi: '#fde047',
+      peelInner: '#fcf5d4',
+      juice: '#fef9c3',
+      leafA: '#2e8b3c',
+      leafB: '#165224',
     },
     peach: {
       name: '粉嫩水蜜桃',
-      skinTop: '#fbcfe8',
-      skinMid: '#f472b6',
-      skinDark: '#9d174d',
-      skinRim: '#f9a8d4',
-      fleshLight: '#fff5f7',
-      fleshMid: '#ffe4e6',
-      fleshShadow: '#fecdd3',
-      peelOuter: '#ec4899',
-      peelInner: '#ffe4e6',
-      juice: '#fbcfe8',
-      leaf: '#16a34a',
+      baseLight: '#ffe8d6',
+      stripeA: '#e85d88',
+      stripeB: '#b83260',
+      stripeC: '#f58ca8',
+      shadow: '#6b1433',
+      dotColor: 'rgba(255, 245, 248, 0.36)',
+      fleshTop: '#fff9fa',
+      fleshMid: '#fde2e7',
+      fleshEdge: '#f6bcc8',
+      peelOuter: '#db4676',
+      peelHi: '#f9a8d4',
+      peelInner: '#fde4e9',
+      juice: '#fce7f3',
+      leafA: '#2e8b3c',
+      leafB: '#165224',
     },
   };
 
+  // Pre-bake seamless photorealistic fruit skin texture (512x256) with organic striations + lenticels
+  var skinTexCache = {};
+  function getSkinTexture(key) {
+    if (skinTexCache[key]) return skinTexCache[key];
+    var f = FRUITS[key] || FRUITS.red;
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    var g = c.getContext('2d');
+
+    // Warm yellow-red apple base
+    var bg = g.createLinearGradient(0, 0, 0, 256);
+    bg.addColorStop(0, f.baseLight);
+    bg.addColorStop(0.18, f.stripeC);
+    bg.addColorStop(0.55, f.stripeA);
+    bg.addColorStop(0.88, f.stripeB);
+    bg.addColorStop(1, f.baseLight);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 512, 256);
+
+    // 140 organic vertical Fuji apple striations (wrapping seamlessly across x=0..512)
+    var seed = 1337;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+    for (var i = 0; i < 150; i++) {
+      var x = rand() * 512;
+      var w = 1.5 + rand() * 5.5;
+      var col = i % 3 === 0 ? f.stripeB : (i % 3 === 1 ? f.stripeC : f.baseLight);
+      g.fillStyle = col;
+      g.globalAlpha = i % 3 === 2 ? 0.14 : (0.16 + rand() * 0.22);
+      g.fillRect(x, 0, w, 256);
+      if (x + w > 512) g.fillRect(x - 512, 0, w, 256);
+    }
+
+    // 320 tiny natural apple lenticel skin pores
+    g.globalAlpha = 1;
+    g.fillStyle = f.dotColor;
+    for (var d = 0; d < 320; d++) {
+      var dx = rand() * 512;
+      var dy = 14 + rand() * 228;
+      var dr = 0.7 + rand() * 1.4;
+      g.beginPath();
+      g.arc(dx, dy, dr, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    skinTexCache[key] = c;
+    return c;
+  }
+
+  // Pre-bake warm sunlit oak kitchen table texture
+  var woodTex = null;
+  function getWoodTexture() {
+    if (woodTex) return woodTex;
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 256);
+    bg.addColorStop(0, '#c8925a');
+    bg.addColorStop(0.5, '#b67d47');
+    bg.addColorStop(1, '#8c5a2d');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 512, 256);
+
+    for (var y = 0; y < 256; y += 3) {
+      g.strokeStyle = y % 9 === 0 ? 'rgba(72, 36, 12, 0.16)' : 'rgba(255, 224, 178, 0.08)';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(170, y + Math.sin(y * 0.08) * 5, 340, y - Math.cos(y * 0.06) * 5, 512, y);
+      g.stroke();
+    }
+    woodTex = c;
+    return c;
+  }
+
   var COMPARISONS = [
-    { cm: 0, text: '刚下刀，稳住别抖~' },
+    { cm: 0, text: '手指在苹果上左右匀速滑动开削！' },
     { cm: 12, text: '超过一根牙签啦！' },
     { cm: 25, text: '超过一根筷子！' },
     { cm: 45, text: '超过一把机械键盘！' },
@@ -244,24 +339,20 @@
   // ==========================================
   var canvas = document.getElementById('gameCanvas');
   var ctx = canvas.getContext('2d');
-  var stageWrap = document.getElementById('stageWrap');
   var valLength = document.getElementById('valLength');
   var valApples = document.getElementById('valApples');
   var valBest = document.getElementById('valBest');
   var valCompare = document.getElementById('valCompare');
   var comboTag = document.getElementById('comboTag');
-  var tensionState = document.getElementById('tensionState');
-  var tensionNeedle = document.getElementById('tensionNeedle');
-  var btnPeel = document.getElementById('btnPeel');
-  var peelBtnMain = document.getElementById('peelBtnMain');
-  var peelBtnSub = document.getElementById('peelBtnSub');
+  var speedStatus = document.getElementById('speedStatus');
+  var speedDot = document.getElementById('speedDot');
+  var tipBadge = document.getElementById('tipBadge');
   var btnResetQuick = document.getElementById('btnResetQuick');
   var btnSound = document.getElementById('btnSound');
   var btnRank = document.getElementById('btnRank');
   var btnReward = document.getElementById('btnReward');
   var fruitBar = document.getElementById('fruitBar');
   var toastEl = document.getElementById('toastEl');
-  var milestoneEl = document.getElementById('milestoneEl');
 
   var resultModal = document.getElementById('resultModal');
   var mBadge = document.getElementById('mBadge');
@@ -287,7 +378,7 @@
   var btnRefreshRank = document.getElementById('btnRefreshRank');
 
   // ==========================================
-  // 5. GAME STATE
+  // 5. DIRECT FINGER-GLIDE GAMEPLAY STATE
   // ==========================================
   var BEST_STORAGE_KEY = 'apple_peel_best_cm_v1';
   var localBestCm = 0;
@@ -298,34 +389,37 @@
   var state = {
     fruitKey: 'red',
     phase: 'ready', // 'ready' | 'peeling' | 'snapped'
-    holding: false,
+    dragging: false,
+    pointerId: null,
+    lastPx: 0,
+    lastPy: 0,
+
+    // Real-time smoothed knife glide speed (0..1.3; sweet zone 0.24..0.70; danger > 0.85)
+    glideSpeed: 0,
+    rawSpeedAccum: 0,
+    idleTimer: 0,
+    overSpeedTimer: 0,
+
     lengthCm: 0,
     applesDone: 0,
-    appleProgress: 0, // 0..1 top to bottom on current apple
-    spinAngle: 0,
-    tension: 0.45, // 0..1 (sweet zone 0.34..0.72)
-    dangerTimer: 0, // accumulates when out of safe zone
+    appleProgress: 0, // 0..1 top to bottom
+    skinScrollX: 0,   // scrolls photorealistic texture horizontally as apple spins!
+    knifeOffsetX: 0,  // -1..1 subtle live blade slide across apple face
     sweetTime: 0,
     totalPeelTime: 0,
     lastMilestoneIdx: 0,
     hapticTick: 0,
     time: 0,
 
-    // Incoming skin bump obstacle (progress 0..1 on current apple)
-    nextBumpAt: 0.32,
+    // Visible bruise / bump spot on apple skin (must slow down when passing!)
+    nextBumpAt: 0.28,
     bumpActive: false,
-    bumpAngle: 0,
-    bumpPassedCount: 0,
 
-    // Detached falling peel animation after snap
+    // Snap & FX
     snapFallY: 0,
     snapFallVy: 0,
     snapAngle: 0,
-    snapReason: '',
     shakeTimer: 0,
-    celebrateTimer: 0,
-
-    // Visual particles & floating popups
     particles: [],
     popups: [],
   };
@@ -341,29 +435,17 @@
     }, 1800);
   }
 
-  var milestoneTimer = null;
-  function showMilestone(msg) {
-    if (!milestoneEl) return;
-    milestoneEl.textContent = msg;
-    milestoneEl.classList.add('show');
-    if (milestoneTimer) clearTimeout(milestoneTimer);
-    milestoneTimer = setTimeout(function () {
-      milestoneEl.classList.remove('show');
-    }, 2000);
-  }
-
   function addPopup(x, y, text, color) {
     state.popups.push({ x: x, y: y, text: text, color: color || '#15803d', life: 1.0 });
   }
 
   function spawnJuice(x, y, color, count) {
-    var n = count || 4;
+    var n = count || 3;
     for (var i = 0; i < n; i++) {
-      var a = -Math.PI * 0.25 + (Math.random() - 0.5) * 1.4;
-      var spd = 40 + Math.random() * 90;
+      var a = -Math.PI * 0.35 + (Math.random() - 0.5) * 1.4;
+      var spd = 45 + Math.random() * 95;
       state.particles.push({
-        x: x,
-        y: y,
+        x: x, y: y,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd - 20,
         r: 2 + Math.random() * 2.5,
@@ -375,12 +457,11 @@
 
   function spawnConfetti(cx, cy) {
     var cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899'];
-    for (var i = 0; i < 28; i++) {
+    for (var i = 0; i < 32; i++) {
       var a = Math.random() * Math.PI * 2;
-      var spd = 70 + Math.random() * 170;
+      var spd = 80 + Math.random() * 180;
       state.particles.push({
-        x: cx,
-        y: cy,
+        x: cx, y: cy,
         vx: Math.cos(a) * spd,
         vy: Math.sin(a) * spd - 60,
         r: 3.5 + Math.random() * 3,
@@ -390,51 +471,45 @@
     }
   }
 
-  // ==========================================
-  // 6. GAMEPLAY LOGIC
-  // ==========================================
-  function resetGame(keepFruit) {
+  function resetGame() {
     state.phase = 'ready';
-    state.holding = false;
+    state.dragging = false;
+    state.pointerId = null;
+    state.glideSpeed = 0;
+    state.rawSpeedAccum = 0;
+    state.idleTimer = 0;
+    state.overSpeedTimer = 0;
     state.lengthCm = 0;
     state.applesDone = 0;
     state.appleProgress = 0;
-    state.spinAngle = 0;
-    state.tension = 0.48;
-    state.dangerTimer = 0;
+    state.skinScrollX = 0;
+    state.knifeOffsetX = 0;
     state.sweetTime = 0;
     state.totalPeelTime = 0;
     state.lastMilestoneIdx = 0;
     state.nextBumpAt = 0.28 + Math.random() * 0.14;
     state.bumpActive = false;
-    state.bumpPassedCount = 0;
     state.snapFallY = 0;
     state.snapFallVy = 0;
     state.snapAngle = 0;
-    state.snapReason = '';
     state.shakeTimer = 0;
-    state.celebrateTimer = 0;
     state.particles = [];
     state.popups = [];
-    if (!keepFruit) state.fruitKey = state.fruitKey || 'red';
     resultModal.classList.remove('open');
-    btnPeel.classList.remove('holding');
-    peelBtnMain.textContent = '🔪 按住削皮';
-    peelBtnSub.textContent = '按住加力 · 松手减压 · 遇疙瘩轻放';
-    updatePeelSound(false, 0, true);
+    updatePeelSound(0, true);
     updateHUD();
   }
 
   function snapPeel(reason) {
     if (state.phase === 'snapped') return;
     state.phase = 'snapped';
-    state.holding = false;
-    state.snapReason = reason;
+    state.dragging = false;
+    state.pointerId = null;
+    state.glideSpeed = 0;
     state.snapFallY = 0;
-    state.snapFallVy = 40;
-    state.shakeTimer = 0.35;
-    btnPeel.classList.remove('holding');
-    updatePeelSound(false, 0, false);
+    state.snapFallVy = 45;
+    state.shakeTimer = 0.36;
+    updatePeelSound(0, false);
     playSnapSfx();
     hapticSnap();
 
@@ -443,12 +518,7 @@
       localBestCm = finalCm;
       try { localStorage.setItem(BEST_STORAGE_KEY, String(localBestCm)); } catch (_) {}
     }
-
-    // Auto-sync score to Xiaohongshu full-server leaderboard
-    if (finalCm >= 1) {
-      submitCloudScore(Math.round(finalCm * 10));
-    }
-
+    if (finalCm >= 1) submitCloudScore(Math.round(finalCm * 10));
     updateHUD();
 
     setTimeout(function () {
@@ -468,171 +538,142 @@
     }, 620);
   }
 
-  function startHolding() {
-    if (resultModal.classList.contains('open') || rankModal.classList.contains('open')) return;
-    if (state.phase === 'snapped') return;
-    ensurePeelLoop();
-    if (state.phase === 'ready') {
-      state.phase = 'peeling';
-      state.tension = 0.46;
-      showToast('稳住绿色甜区，遇到小疙瘩轻放手！');
-    }
-    state.holding = true;
-    btnPeel.classList.add('holding');
-    peelBtnMain.textContent = '🔪 正在削皮...';
-    peelBtnSub.textContent = '松手减速减压 · 保持在绿色区';
-  }
-
-  function stopHolding() {
-    state.holding = false;
-    btnPeel.classList.remove('holding');
-    if (state.phase === 'peeling') {
-      peelBtnMain.textContent = '🔪 按住继续削';
-      peelBtnSub.textContent = '别停太久，会断皮哦！';
-    }
-  }
-
+  // ==========================================
+  // 6. UPDATE & PHYSICS LOOP
+  // ==========================================
   function update(dt) {
     state.time += dt;
     if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
-    if (state.celebrateTimer > 0) state.celebrateTimer = Math.max(0, state.celebrateTimer - dt);
 
-    // Update particles
     for (var i = state.particles.length - 1; i >= 0; i--) {
       var p = state.particles[i];
       p.life -= dt;
-      if (p.life <= 0) {
-        state.particles.splice(i, 1);
-      } else {
-        p.vy += 320 * dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+      else {
+        p.vy += 360 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
       }
     }
-
-    // Update popups
     for (var j = state.popups.length - 1; j >= 0; j--) {
       var pop = state.popups[j];
       pop.life -= dt * 1.15;
-      pop.y -= 36 * dt;
+      pop.y -= 38 * dt;
       if (pop.life <= 0) state.popups.splice(j, 1);
     }
 
     if (state.phase === 'snapped') {
       state.snapFallVy += 560 * dt;
       state.snapFallY += state.snapFallVy * dt;
-      state.snapAngle += 1.6 * dt;
+      state.snapAngle += 1.4 * dt;
       return;
     }
 
-    if (state.phase !== 'peeling') {
-      state.spinAngle += dt * 0.45;
+    if (state.phase === 'ready') {
+      state.skinScrollX = (state.skinScrollX + 26 * dt) % 512;
       return;
     }
 
-    // Difficulty scales gently with each completed apple
-    var diff = 1 + state.applesDone * 0.16;
-    var riseRate = (0.46 + 0.08 * Math.sin(state.time * 2.1)) * diff;
-    var fallRate = 0.42 * diff;
+    // Convert finger movement accumulated this frame into normalized glide speed (0..1.25)
+    var instSpeed = Math.min(1.3, (state.rawSpeedAccum / Math.max(0.012, dt)) / 420);
+    state.rawSpeedAccum = 0;
 
-    if (state.holding) {
-      state.tension = Math.min(1.0, state.tension + riseRate * dt);
+    // Smooth response so finger feel is super responsive yet tactile
+    var smooth = state.dragging ? 0.28 : 0.16;
+    state.glideSpeed += (instSpeed - state.glideSpeed) * smooth;
+    if (!state.dragging) state.glideSpeed *= Math.pow(0.06, dt);
+
+    var spd = state.glideSpeed;
+    var inSweet = spd >= 0.24 && spd <= 0.70;
+    var tooFast = spd > 0.86;
+    var diff = 1 + state.applesDone * 0.14;
+
+    if (spd > 0.05) {
+      state.idleTimer = 0;
+      state.totalPeelTime += dt;
+      if (inSweet) state.sweetTime += dt;
+
+      var peelStep = (0.065 + spd * 0.14) * diff * dt;
+      var cmGain = (inSweet ? 18.5 : 11.5) * spd * dt;
+      state.appleProgress += peelStep;
+      state.lengthCm += cmGain;
+      state.skinScrollX = (state.skinScrollX + (140 + spd * 380) * dt) % 512;
+
+      updatePeelSound(spd, inSweet);
+      state.hapticTick += dt;
+      if (state.hapticTick >= (inSweet ? 0.19 : 0.12)) {
+        state.hapticTick = 0;
+        hapticShort();
+      }
+
+      if (Math.random() < (inSweet ? 0.38 : 0.22)) {
+        var geom = getAppleGeom();
+        var seamY = geom.cy - geom.ry * 0.82 + state.appleProgress * (geom.ry * 1.64);
+        var fruit = FRUITS[state.fruitKey];
+        spawnJuice(geom.cx + geom.rx * 0.35 + state.knifeOffsetX * 26, seamY, fruit.juice, 1);
+      }
     } else {
-      state.tension = Math.max(0.0, state.tension - fallRate * dt);
+      updatePeelSound(0, false);
+      // Allow brief pause (~1.6s) to reposition finger on screen without unfairly breaking!
+      state.idleTimer += dt;
+      if (state.idleTimer >= 1.85) {
+        snapPeel('停刀太久，果皮拉断啦！');
+        return;
+      }
     }
 
-    var inSweet = state.tension >= 0.34 && state.tension <= 0.72;
-    var tooHigh = state.tension > 0.86;
-    var tooLow = state.tension < 0.10;
-
-    state.totalPeelTime += dt;
-    if (inSweet) state.sweetTime += dt;
-
-    // Peel speed & length gain
-    var speedNorm = Math.max(0.12, state.tension);
-    var peelRate = (0.072 + speedNorm * 0.095) * (1 + state.applesDone * 0.08);
-    var cmGain = (inSweet ? 14.5 : 9.2) * speedNorm * dt;
-
-    state.appleProgress += peelRate * dt;
-    state.lengthCm += cmGain;
-    state.spinAngle += (2.4 + speedNorm * 4.2) * dt;
-
-    // Audio & subtle haptic rhythm
-    updatePeelSound(true, speedNorm, inSweet);
-    state.hapticTick += dt;
-    if (state.hapticTick >= (inSweet ? 0.22 : 0.14)) {
-      state.hapticTick = 0;
-      if (inSweet || tooHigh) hapticShort();
+    // Over-speed break check
+    if (tooFast) {
+      state.overSpeedTimer += dt * 1.75 * diff;
+      if (state.overSpeedTimer >= 0.42) {
+        snapPeel('划刀太快太猛，果皮崩断啦！');
+        return;
+      }
+    } else {
+      state.overSpeedTimer = Math.max(0, state.overSpeedTimer - dt * 2.2);
     }
 
-    // Juicy droplets from knife contact point
-    if (Math.random() < (inSweet ? 0.32 : 0.15)) {
-      var geom = getAppleGeom();
-      var ky = geom.cy - geom.ry * 0.76 + state.appleProgress * (geom.ry * 1.52);
-      var fruit = FRUITS[state.fruitKey];
-      spawnJuice(geom.cx + geom.rx * 0.62, ky, fruit.juice, 1);
-    }
-
-    // Check fruit skin bump obstacle
-    if (!state.bumpActive && state.appleProgress >= state.nextBumpAt - 0.09) {
+    // Bruise / knot obstacle check
+    if (!state.bumpActive && state.appleProgress >= state.nextBumpAt - 0.10) {
       state.bumpActive = true;
-      showToast('⚠️ 遇到果皮小疙瘩！轻放手慢过！');
+      showToast('⚠️ 前方褐色小疙瘩！放慢滑刀速度！');
     }
     if (state.bumpActive && state.appleProgress >= state.nextBumpAt) {
       state.bumpActive = false;
-      state.bumpPassedCount += 1;
       var geomB = getAppleGeom();
-      var kyB = geomB.cy - geomB.ry * 0.76 + state.appleProgress * (geomB.ry * 1.52);
-      if (state.tension > 0.68) {
-        snapPeel('遇小疙瘩未减速，卡断啦！');
+      var kyB = geomB.cy - geomB.ry * 0.82 + state.appleProgress * (geomB.ry * 1.64);
+      if (spd > 0.62) {
+        snapPeel('遇褐斑没减速，一刀卡断啦！');
         return;
       } else {
-        state.lengthCm += 5.0;
-        addPopup(geomB.cx, kyB - 18, '+5.0 cm 丝滑过坎！', '#15803d');
+        state.lengthCm += 6.0;
+        addPopup(geomB.cx, kyB - 20, '+6.0 cm 丝滑过疙瘩！', '#15803d');
         playMilestoneSfx();
-        state.nextBumpAt = state.appleProgress + 0.24 + Math.random() * 0.16;
+        state.nextBumpAt = state.appleProgress + 0.25 + Math.random() * 0.16;
       }
     }
 
-    // Danger timer for too high or too low tension
-    if (tooHigh) {
-      state.dangerTimer += dt * 1.65;
-      if (state.dangerTimer >= 0.55) {
-        snapPeel('用力过猛，一刀削断啦！');
-        return;
-      }
-    } else if (tooLow) {
-      state.dangerTimer += dt * 1.35;
-      if (state.dangerTimer >= 0.65) {
-        snapPeel('停顿太久，果皮扯断啦！');
-        return;
-      }
-    } else {
-      state.dangerTimer = Math.max(0, state.dangerTimer - dt * 1.8);
-    }
-
-    // Check milestone banners
+    // Milestone toast
     for (var m = COMPARISONS.length - 1; m > state.lastMilestoneIdx; m--) {
       if (state.lengthCm >= COMPARISONS[m].cm) {
         state.lastMilestoneIdx = m;
-        showMilestone('✨ ' + COMPARISONS[m].text);
+        showToast('✨ ' + COMPARISONS[m].text);
         playMilestoneSfx();
         break;
       }
     }
 
-    // Completed whole apple! Seamless endless next apple!
+    // Completed full apple -> seamless next apple!
     if (state.appleProgress >= 1.0) {
       state.applesDone += 1;
       state.appleProgress = 0;
-      state.nextBumpAt = 0.25 + Math.random() * 0.14;
+      state.nextBumpAt = 0.26 + Math.random() * 0.14;
       state.bumpActive = false;
-      state.celebrateTimer = 1.4;
-      state.lengthCm += 10.0;
+      state.lengthCm += 12.0;
       var geomC = getAppleGeom();
       spawnConfetti(geomC.cx, geomC.cy);
-      addPopup(geomC.cx, geomC.cy - 40, '🎉 整颗不断皮！+10 cm', '#dc2626');
-      showMilestone('🍎 完整削完第 ' + state.applesDone + ' 颗！速度升级！');
+      addPopup(geomC.cx, geomC.cy - 44, '🎉 整颗完美不断皮！+12 cm', '#dc2626');
+      showToast('🍎 削完第 ' + state.applesDone + ' 颗！无缝接下一颗！');
       playAppleCompleteSfx();
     }
 
@@ -645,251 +686,345 @@
     valApples.innerHTML = state.applesDone + '<small>颗</small>';
     valBest.textContent = '最高 ' + Math.max(localBestCm, cm).toFixed(1) + ' cm';
     valCompare.textContent = state.phase === 'ready'
-      ? '按住下方按钮或屏幕开始削皮~'
+      ? '手指在苹果上左右匀速滑动开削'
       : getComparison(cm);
 
-    var pct = Math.max(2, Math.min(98, Math.round(state.tension * 100)));
-    tensionNeedle.style.left = pct + '%';
+    var dotPct = Math.max(2, Math.min(98, Math.round(state.glideSpeed * 100)));
+    speedDot.style.left = dotPct + '%';
 
     if (state.phase === 'ready') {
-      tensionState.textContent = '准备就绪';
-      tensionState.className = 'tension-state';
+      speedStatus.textContent = '等待滑动';
+      speedStatus.className = 'speed-status';
       comboTag.textContent = '等待下刀';
       comboTag.style.color = '#9a3412';
+      tipBadge.textContent = '👆 手指贴着苹果左右匀速滑动，像真削皮一样！';
     } else if (state.phase === 'snapped') {
-      tensionState.textContent = '果皮已断';
-      tensionState.className = 'tension-state warn';
+      speedStatus.textContent = '果皮已断';
+      speedStatus.className = 'speed-status warn';
       comboTag.textContent = '咔嚓断皮';
       comboTag.style.color = '#dc2626';
-    } else if (state.tension > 0.82) {
-      tensionState.textContent = '⚠️ 太用力！快松手！';
-      tensionState.className = 'tension-state warn';
-      comboTag.textContent = '即将削断！';
+    } else if (state.glideSpeed > 0.82) {
+      speedStatus.textContent = '⚠️ 太快了！快放慢！';
+      speedStatus.className = 'speed-status warn';
+      comboTag.textContent = '即将崩断！';
       comboTag.style.color = '#dc2626';
-    } else if (state.tension < 0.18) {
-      tensionState.textContent = '⚠️ 太慢了！快按住！';
-      tensionState.className = 'tension-state warn';
-      comboTag.textContent = '快要扯断！';
-      comboTag.style.color = '#ea580c';
-    } else if (state.tension >= 0.34 && state.tension <= 0.72) {
-      tensionState.textContent = '✨ 完美甜区 · 丝滑不断';
-      tensionState.className = 'tension-state';
+      tipBadge.textContent = '⚠️ 滑动太快！慢一点稳住果皮！';
+    } else if (state.glideSpeed >= 0.24 && state.glideSpeed <= 0.70) {
+      speedStatus.textContent = '✨ 完美匀速 · 极度丝滑';
+      speedStatus.className = 'speed-status';
       comboTag.textContent = '🔥 刀神丝滑';
       comboTag.style.color = '#15803d';
+      tipBadge.textContent = state.bumpActive ? '⚠️ 褐色疙瘩来了！放慢一点滑过去！' : '✨ 保持这个节奏左右滑，果皮越卷越长！';
+    } else if (state.glideSpeed < 0.08) {
+      speedStatus.textContent = '⚠️ 快继续滑（' + Math.max(0, 1.8 - state.idleTimer).toFixed(1) + 's）';
+      speedStatus.className = 'speed-status warn';
+      comboTag.textContent = '停顿中';
+      comboTag.style.color = '#ea580c';
     } else {
-      tensionState.textContent = '刀法平稳';
-      tensionState.className = 'tension-state';
-      comboTag.textContent = '继续稳住';
+      speedStatus.textContent = '刀法平稳';
+      speedStatus.className = 'speed-status';
+      comboTag.textContent = '继续滑动';
       comboTag.style.color = '#b45309';
     }
   }
 
   // ==========================================
-  // 7. COZY 3D CANVAS RENDERING
+  // 7. PHOTOREALISTIC 3D KITCHEN & APPLE RENDER
   // ==========================================
   var viewW = 360;
-  var viewH = 380;
+  var viewH = 640;
   var dpr = 1;
 
   function resizeCanvas() {
-    var rect = stageWrap.getBoundingClientRect();
-    viewW = Math.max(280, rect.width || 360);
-    viewH = Math.max(240, rect.height || 380);
+    viewW = Math.max(300, window.innerWidth || 360);
+    viewH = Math.max(480, window.innerHeight || 640);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
   }
 
   function getAppleGeom() {
-    var r = Math.min(viewW * 0.25, viewH * 0.24, 92);
+    var r = Math.min(viewW * 0.30, viewH * 0.185, 118);
     return {
-      cx: viewW * 0.48,
-      cy: viewH * 0.42,
-      rx: r * 1.04,
-      ry: r * 0.98,
+      cx: viewW * 0.46,
+      cy: viewH * 0.50,
+      rx: r * 1.05,
+      ry: r * 0.99,
     };
   }
 
-  function drawSunlitKitchenBg() {
-    // Soft warm sunlight rays
-    var g = ctx.createRadialGradient(viewW * 0.22, viewH * 0.12, 10, viewW * 0.45, viewH * 0.45, viewW * 0.95);
-    g.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
-    g.addColorStop(0.55, 'rgba(254, 240, 215, 0.35)');
-    g.addColorStop(1, 'rgba(243, 214, 181, 0.15)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, viewW, viewH);
-
-    // Subtle wooden table horizon at bottom
-    var tableY = viewH * 0.80;
-    var tg = ctx.createLinearGradient(0, tableY, 0, viewH);
-    tg.addColorStop(0, '#e5b887');
-    tg.addColorStop(0.12, '#d9a46c');
-    tg.addColorStop(1, '#c48a4f');
-    ctx.fillStyle = tg;
-    ctx.fillRect(0, tableY, viewW, viewH - tableY);
-
-    ctx.strokeStyle = 'rgba(120, 53, 15, 0.18)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, tableY);
-    ctx.lineTo(viewW, tableY);
-    ctx.stroke();
-
-    // Soft wooden cutting board ellipse
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.14)';
-    ctx.beginPath();
-    ctx.ellipse(viewW * 0.48, tableY + 26, viewW * 0.32, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   function traceApplePath(cx, cy, rx, ry) {
-    // Classic charming apple silhouette with subtle top/bottom dimples
     ctx.beginPath();
-    ctx.moveTo(cx, cy - ry * 0.82);
-    ctx.bezierCurveTo(cx + rx * 0.55, cy - ry * 1.08, cx + rx * 1.12, cy - ry * 0.52, cx + rx * 0.98, cy + ry * 0.12);
-    ctx.bezierCurveTo(cx + rx * 0.88, cy + ry * 0.78, cx + rx * 0.42, cy + ry * 1.05, cx, cy + ry * 0.88);
-    ctx.bezierCurveTo(cx - rx * 0.42, cy + ry * 1.05, cx - rx * 0.88, cy + ry * 0.78, cx - rx * 0.98, cy + ry * 0.12);
-    ctx.bezierCurveTo(cx - rx * 1.12, cy - ry * 0.52, cx - rx * 0.55, cy - ry * 1.08, cx, cy - ry * 0.82);
+    ctx.moveTo(cx, cy - ry * 0.80);
+    ctx.bezierCurveTo(cx + rx * 0.52, cy - ry * 1.08, cx + rx * 1.12, cy - ry * 0.50, cx + rx * 0.98, cy + ry * 0.14);
+    ctx.bezierCurveTo(cx + rx * 0.86, cy + ry * 0.80, cx + rx * 0.40, cy + ry * 1.05, cx, cy + ry * 0.86);
+    ctx.bezierCurveTo(cx - rx * 0.40, cy + ry * 1.05, cx - rx * 0.86, cy + ry * 0.80, cx - rx * 0.98, cy + ry * 0.14);
+    ctx.bezierCurveTo(cx - rx * 1.12, cy - ry * 0.50, cx - rx * 0.52, cy - ry * 1.08, cx, cy - ry * 0.80);
     ctx.closePath();
   }
 
-  function drawAppleAndPeel(geom, fruit) {
+  function drawSunlitKitchenScene(geom) {
+    // 1. Warm cozy sunlit kitchen wall with bokeh sunlight
+    var wall = ctx.createLinearGradient(0, 0, 0, viewH * 0.76);
+    wall.addColorStop(0, '#7c4d2b');
+    wall.addColorStop(0.28, '#c9935f');
+    wall.addColorStop(0.65, '#f2d3ad');
+    wall.addColorStop(1, '#e6bd8d');
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Diagonal golden morning window sunbeams
+    ctx.save();
+    var beam = ctx.createRadialGradient(viewW * 0.15, viewH * 0.22, 10, viewW * 0.32, viewH * 0.38, viewW * 0.85);
+    beam.addColorStop(0, 'rgba(255, 251, 232, 0.55)');
+    beam.addColorStop(0.5, 'rgba(255, 235, 195, 0.22)');
+    beam.addColorStop(1, 'rgba(255, 235, 195, 0)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(0, 0, viewW, viewH * 0.78);
+
+    // Soft kitchen bokeh circles
+    var bokeh = [
+      [0.14, 0.28, 34, 0.18], [0.84, 0.26, 46, 0.14],
+      [0.24, 0.42, 22, 0.16], [0.76, 0.44, 28, 0.13],
+    ];
+    for (var b = 0; b < bokeh.length; b++) {
+      ctx.fillStyle = 'rgba(255, 248, 225, ' + bokeh[b][3] + ')';
+      ctx.beginPath();
+      ctx.arc(viewW * bokeh[b][0], viewH * bokeh[b][1], bokeh[b][2], 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Oak wooden kitchen counter (bottom 26%)
+    var tableY = viewH * 0.72;
+    var wt = getWoodTexture();
+    ctx.drawImage(wt, 0, tableY, viewW, viewH - tableY);
+
+    // Table edge highlight
+    ctx.fillStyle = 'rgba(255, 240, 210, 0.35)';
+    ctx.fillRect(0, tableY, viewW, 3);
+
+    // Realistic oak cutting board sitting under the apple
+    var boardY = geom.cy + geom.ry * 0.92;
+    ctx.save();
+    ctx.fillStyle = 'rgba(42, 18, 6, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(geom.cx + 8, boardY + 18, geom.rx * 1.18, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Apple contact shadow on table
+    var sh = ctx.createRadialGradient(geom.cx, boardY + 12, 8, geom.cx, boardY + 12, geom.rx * 0.95);
+    sh.addColorStop(0, 'rgba(35, 12, 4, 0.48)');
+    sh.addColorStop(0.6, 'rgba(35, 12, 4, 0.18)');
+    sh.addColorStop(1, 'rgba(35, 12, 4, 0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.ellipse(geom.cx, boardY + 12, geom.rx * 0.95, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRealisticApple(geom, fruit) {
     var cx = geom.cx;
     var cy = geom.cy;
     var rx = geom.rx;
     var ry = geom.ry;
 
-    // 1. Stem & fresh leaf on top
+    // 1. Woody Stem + Realistic Shaded Leaf
     ctx.save();
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#5c2d0c';
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx, cy - ry * 0.78);
-    ctx.quadraticCurveTo(cx + 4, cy - ry * 1.15, cx + 12, cy - ry * 1.24);
+    ctx.moveTo(cx, cy - ry * 0.74);
+    ctx.quadraticCurveTo(cx + 3, cy - ry * 1.14, cx + 14, cy - ry * 1.24);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 224, 178, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 1, cy - ry * 0.78);
+    ctx.quadraticCurveTo(cx + 1, cy - ry * 1.12, cx + 11, cy - ry * 1.22);
     ctx.stroke();
 
-    // Green leaf
-    ctx.fillStyle = fruit.leaf;
+    // Leaf with two-tone sunlight shading
+    var leafG = ctx.createLinearGradient(cx + 6, cy - ry * 1.18, cx + 52, cy - ry * 0.90);
+    leafG.addColorStop(0, fruit.leafA);
+    leafG.addColorStop(1, fruit.leafB);
+    ctx.fillStyle = leafG;
     ctx.beginPath();
     ctx.moveTo(cx + 5, cy - ry * 1.02);
-    ctx.quadraticCurveTo(cx + 34, cy - ry * 1.26, cx + 44, cy - ry * 0.95);
-    ctx.quadraticCurveTo(cx + 22, cy - ry * 0.84, cx + 5, cy - ry * 1.02);
+    ctx.bezierCurveTo(cx + 22, cy - ry * 1.32, cx + 48, cy - ry * 1.18, cx + 54, cy - ry * 0.94);
+    ctx.bezierCurveTo(cx + 34, cy - ry * 0.80, cx + 16, cy - ry * 0.88, cx + 5, cy - ry * 1.02);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(220, 252, 231, 0.5)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(cx + 8, cy - ry * 1.01);
-    ctx.quadraticCurveTo(cx + 24, cy - ry * 1.06, cx + 38, cy - ry * 0.97);
+    ctx.quadraticCurveTo(cx + 28, cy - ry * 1.08, cx + 48, cy - ry * 0.96);
     ctx.stroke();
     ctx.restore();
 
-    // 2. Clipped Apple Body (Unpeeled Skin + Peeled Creamy Flesh on top portion)
+    // 2. Clipped Photorealistic Apple Sphere
     ctx.save();
     traceApplePath(cx, cy, rx, ry);
     ctx.clip();
 
-    // Base unpeeled glossy skin gradient
-    var skinGrad = ctx.createRadialGradient(cx - rx * 0.34, cy - ry * 0.3, rx * 0.08, cx, cy, rx * 1.15);
-    skinGrad.addColorStop(0, fruit.skinTop);
-    skinGrad.addColorStop(0.5, fruit.skinMid);
-    skinGrad.addColorStop(1, fruit.skinDark);
-    ctx.fillStyle = skinGrad;
+    // Draw scrolling pre-baked striped & speckled Fuji apple texture!
+    var tex = getSkinTexture(state.fruitKey);
+    var scrollX = Math.floor(state.skinScrollX) % 512;
+    var destW = rx * 2.3;
+    var destH = ry * 2.2;
+    var destX = cx - destW * 0.5;
+    var destY = cy - destH * 0.5;
+    var pxOffset = (scrollX / 512) * destW;
+    ctx.drawImage(tex, destX - pxOffset, destY, destW, destH);
+    ctx.drawImage(tex, destX - pxOffset + destW, destY, destW, destH);
+
+    // 3D Spherical Volume Lighting Overlay (multiply-like shadow + warm bounce rim light)
+    var sphereShadow = ctx.createRadialGradient(
+      cx - rx * 0.34, cy - ry * 0.32, rx * 0.12,
+      cx + rx * 0.08, cy + ry * 0.08, rx * 1.18
+    );
+    sphereShadow.addColorStop(0, 'rgba(255, 255, 245, 0.24)');
+    sphereShadow.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+    sphereShadow.addColorStop(0.80, 'rgba(65, 8, 8, 0.34)');
+    sphereShadow.addColorStop(1, 'rgba(40, 4, 4, 0.62)');
+    ctx.fillStyle = sphereShadow;
     ctx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
 
-    // Rotating subtle apple vertical stripes/speckles to show real rotation!
-    ctx.save();
-    for (var s = 0; s < 6; s++) {
-      var ang = (state.spinAngle + s * (Math.PI / 3)) % (Math.PI * 2);
-      var sinA = Math.sin(ang);
-      if (Math.cos(ang) > -0.2) {
-        var sx = cx + sinA * rx * 0.85;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
-        ctx.lineWidth = 6 * (1 - Math.abs(sinA) * 0.5);
-        ctx.beginPath();
-        ctx.moveTo(sx, cy - ry * 0.95);
-        ctx.quadraticCurveTo(sx + sinA * 14, cy, sx, cy + ry * 0.95);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
+    // Top stem-cavity natural dimple shadow
+    var dimple = ctx.createRadialGradient(cx, cy - ry * 0.78, 3, cx, cy - ry * 0.78, rx * 0.36);
+    dimple.addColorStop(0, 'rgba(72, 30, 8, 0.55)');
+    dimple.addColorStop(0.6, 'rgba(130, 65, 18, 0.18)');
+    dimple.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = dimple;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - ry * 0.76, rx * 0.38, ry * 0.18, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Peeled creamy-white apple flesh revealing smoothly from top down!
-    var seamY = cy - ry * 0.86 + state.appleProgress * (ry * 1.72);
-    if (state.appleProgress > 0.005) {
-      var fleshGrad = ctx.createRadialGradient(cx - rx * 0.25, cy - ry * 0.3, rx * 0.1, cx, cy, rx * 1.15);
-      fleshGrad.addColorStop(0, fruit.fleshLight);
-      fleshGrad.addColorStop(0.6, fruit.fleshMid);
-      fleshGrad.addColorStop(1, fruit.fleshShadow);
-      ctx.fillStyle = fleshGrad;
+    // 3. Exposed Juicy Creamy-White Apple Flesh (top peeled portion)
+    var seamY = cy - ry * 0.80 + state.appleProgress * (ry * 1.62);
+    if (state.appleProgress > 0.004) {
+      var fleshG = ctx.createRadialGradient(cx - rx * 0.28, cy - ry * 0.34, rx * 0.06, cx, cy, rx * 1.18);
+      fleshG.addColorStop(0, fruit.fleshTop);
+      fleshG.addColorStop(0.55, fruit.fleshMid);
+      fleshG.addColorStop(1, fruit.fleshEdge);
+      ctx.fillStyle = fleshG;
 
       ctx.beginPath();
       ctx.moveTo(cx - rx * 1.2, cy - ry * 1.2);
       ctx.lineTo(cx + rx * 1.2, cy - ry * 1.2);
-      ctx.lineTo(cx + rx * 1.2, seamY);
-      // Slight spiral diagonal cut across the front
-      ctx.bezierCurveTo(cx + rx * 0.4, seamY + 10, cx - rx * 0.4, seamY - 8, cx - rx * 1.2, seamY - 12);
+      ctx.lineTo(cx + rx * 1.2, seamY + 4);
+      ctx.bezierCurveTo(cx + rx * 0.35, seamY + 14, cx - rx * 0.35, seamY - 8, cx - rx * 1.2, seamY - 12);
       ctx.closePath();
       ctx.fill();
 
-      // Subtle spiral knife-mark grooves on peeled flesh
-      ctx.strokeStyle = 'rgba(217, 119, 6, 0.13)';
+      // Subtle knife-carved spiral facet lines on juicy flesh
+      ctx.strokeStyle = 'rgba(180, 120, 40, 0.14)';
       ctx.lineWidth = 1.6;
-      for (var gy = cy - ry * 0.82; gy < seamY - 6; gy += 13) {
+      for (var fy = cy - ry * 0.76; fy < seamY - 5; fy += 12) {
         ctx.beginPath();
-        ctx.moveTo(cx - rx, gy - 4);
-        ctx.quadraticCurveTo(cx, gy + 5, cx + rx, gy - 2);
+        ctx.moveTo(cx - rx, fy - 5);
+        ctx.quadraticCurveTo(cx, fy + 6, cx + rx, fy - 1);
         ctx.stroke();
       }
 
-      // Crisp red rim line along the active cut seam
-      ctx.strokeStyle = fruit.skinRim;
-      ctx.lineWidth = 2.5;
+      // 3D shadow cast on peeled flesh
+      var fSh = ctx.createRadialGradient(cx - rx * 0.3, cy - ry * 0.3, rx * 0.2, cx, cy, rx * 1.15);
+      fSh.addColorStop(0, 'rgba(255,255,255,0)');
+      fSh.addColorStop(0.78, 'rgba(120, 72, 20, 0.14)');
+      fSh.addColorStop(1, 'rgba(80, 40, 10, 0.36)');
+      ctx.fillStyle = fSh;
+      ctx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, seamY - (cy - ry * 1.2) + 20);
+
+      // Crisp bevel edge where skin meets peeled flesh
+      ctx.strokeStyle = fruit.peelOuter;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx - rx * 1.1, seamY - 11);
-      ctx.bezierCurveTo(cx - rx * 0.4, seamY - 8, cx + rx * 0.4, seamY + 10, cx + rx * 1.1, seamY);
+      ctx.bezierCurveTo(cx - rx * 0.35, seamY - 8, cx + rx * 0.35, seamY + 14, cx + rx * 1.1, seamY + 4);
       ctx.stroke();
     }
 
-    // Incoming Skin Bump Obstacle (visible dark apple knot approaching the blade!)
+    // 4. Visible Brown Fruit Bruise / Knot approaching blade!
     if (state.bumpActive) {
-      var distLeft = Math.max(0, state.nextBumpAt - state.appleProgress); // 0.09 -> 0
-      var norm = distLeft / 0.09; // 1 -> 0
-      var bx = cx + rx * 0.56 - norm * rx * 1.05;
-      var by = seamY + 6;
-      ctx.fillStyle = '#78350f';
+      var distLeft = Math.max(0, state.nextBumpAt - state.appleProgress);
+      var norm = distLeft / 0.10;
+      var bx = cx + rx * 0.35 - norm * rx * 0.95;
+      var by = seamY + 8;
+      var bGrad = ctx.createRadialGradient(bx, by, 2, bx, by, 14);
+      bGrad.addColorStop(0, '#451a03');
+      bGrad.addColorStop(0.65, '#78350f');
+      bGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
+      ctx.fillStyle = bGrad;
       ctx.beginPath();
-      ctx.ellipse(bx, by, 10, 8, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(bx, by, 14, 11, 0.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 12, 9, 0.15, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Glossy specular highlight on left cheek
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+    // 5. Realistic Glossy Studio Specular Highlight (window reflection on wet apple!)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(cx - rx * 0.46, cy - ry * 0.24, rx * 0.16, ry * 0.34, -0.32, 0, Math.PI * 2);
+    ctx.ellipse(cx - rx * 0.44, cy - ry * 0.26, rx * 0.17, ry * 0.32, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(cx - rx * 0.47, cy - ry * 0.34, rx * 0.06, ry * 0.12, -0.35, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore(); // end apple clip
 
-    // Soft outer rim stroke
-    ctx.strokeStyle = 'rgba(124, 45, 18, 0.22)';
-    ctx.lineWidth = 2;
-    traceApplePath(cx, cy, rx, ry);
-    ctx.stroke();
-
-    // 3. Dangling Curling Unbroken Peel Ribbon!
-    if (state.lengthCm > 0.3) {
-      drawPeelRibbon(cx + rx * 0.62, seamY, fruit);
+    // 6. Guided Dotted Golden Peel Track across the apple belly (so user IMMEDIATELY sees where & how to glide!)
+    if (state.phase !== 'snapped') {
+      ctx.save();
+      ctx.strokeStyle = state.phase === 'ready'
+        ? 'rgba(254, 240, 138, 0.85)'
+        : 'rgba(254, 240, 138, 0.38)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -state.time * 42;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx * 0.72, seamY - 4);
+      ctx.quadraticCurveTo(cx, seamY + 12, cx + rx * 0.74, seamY + 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
 
-    // 4. Sleek Wooden-Handle Paring Knife right at the cut seam
-    drawParingKnife(cx + rx * 0.58, seamY);
+    // 7. Realistic 3D Curling Unbroken Peel Ribbon draping & coiling down!
+    var contactX = cx + rx * 0.36 + state.knifeOffsetX * 22;
+    var contactY = seamY + 6;
+    if (state.lengthCm > 0.3) {
+      drawRealisticPeelRibbon(contactX, contactY, fruit);
+    }
+
+    // 8. Photorealistic Paring Knife right at the cut point
+    drawRealisticKnife(contactX, contactY);
+
+    // 9. Animated Finger Swipe Guide on ready screen so user knows in 0.5s how to play!
+    if (state.phase === 'ready') {
+      var wave = Math.sin(state.time * 3.2);
+      var gx = cx + wave * (rx * 0.65);
+      var gy = seamY + 42;
+      ctx.save();
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+      ctx.beginPath();
+      ctx.arc(gx, gy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👆', gx + 4, gy + 4);
+      ctx.restore();
+    }
   }
 
-  function drawPeelRibbon(startX, startY, fruit) {
+  function drawRealisticPeelRibbon(startX, startY, fruit) {
     ctx.save();
     if (state.phase === 'snapped') {
       ctx.translate(0, state.snapFallY);
@@ -898,115 +1033,120 @@
       ctx.translate(-startX, -startY);
     }
 
-    var coils = Math.min(9, Math.max(1.2, state.lengthCm / 16));
-    var sway = Math.sin(state.time * 4.2) * (state.phase === 'peeling' ? 7 : 3);
-    var segs = Math.floor(coils * 14);
-    var ribbonW = 13;
+    var coils = Math.min(8.5, Math.max(1.1, state.lengthCm / 15));
+    var sway = Math.sin(state.time * 4.5) * (state.glideSpeed > 0.1 ? 8 : 3);
+    var segs = Math.floor(coils * 16);
+    var ribbonW = 15;
 
-    // Draw back-side cream coils then front-side bright skin coils for real 3D spiral depth!
     for (var pass = 0; pass < 2; pass++) {
       for (var i = 0; i < segs; i++) {
-        var t0 = i / 14;
-        var t1 = (i + 1) / 14;
+        var t0 = i / 16;
+        var t1 = (i + 1) / 16;
         var a0 = t0 * Math.PI * 2;
         var a1 = t1 * Math.PI * 2;
         var isFront = Math.cos((a0 + a1) * 0.5) >= 0;
         if ((pass === 0 && isFront) || (pass === 1 && !isFront)) continue;
 
-        var rad0 = 20 + Math.min(18, t0 * 3.2);
-        var rad1 = 20 + Math.min(18, t1 * 3.2);
-        var x0 = startX + 16 + Math.sin(a0) * rad0 + sway * (t0 / Math.max(1, coils));
-        var y0 = startY + t0 * 24 + Math.cos(a0) * 4;
-        var x1 = startX + 16 + Math.sin(a1) * rad1 + sway * (t1 / Math.max(1, coils));
-        var y1 = startY + t1 * 24 + Math.cos(a1) * 4;
+        var rad0 = 24 + Math.min(22, t0 * 4.2);
+        var rad1 = 24 + Math.min(22, t1 * 4.2);
+        var x0 = startX + 22 + Math.sin(a0) * rad0 + sway * (t0 / Math.max(1, coils));
+        var y0 = startY + t0 * 24 + Math.cos(a0) * 5;
+        var x1 = startX + 22 + Math.sin(a1) * rad1 + sway * (t1 / Math.max(1, coils));
+        var y1 = startY + t1 * 24 + Math.cos(a1) * 5;
 
+        // Drop shadow behind peel coil
+        ctx.strokeStyle = 'rgba(42, 16, 4, 0.24)';
+        ctx.lineWidth = ribbonW + 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0 + 3, y0 + 5);
+        ctx.lineTo(x1 + 3, y1 + 5);
+        ctx.stroke();
+
+        // Main peel body (bright outer skin on front, pale creamy flesh on inner curl!)
         ctx.strokeStyle = isFront ? fruit.peelOuter : fruit.peelInner;
         ctx.lineWidth = ribbonW;
-        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
         ctx.stroke();
 
+        // Glossy specular sheen along outer red peel
         if (isFront) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = fruit.peelHi;
+          ctx.lineWidth = 3.2;
           ctx.beginPath();
-          ctx.moveTo(x0, y0 - 3);
-          ctx.lineTo(x1, y1 - 3);
+          ctx.moveTo(x0, y0 - 3.5);
+          ctx.lineTo(x1, y1 - 3.5);
           ctx.stroke();
         }
       }
     }
-
     ctx.restore();
   }
 
-  function drawParingKnife(contactX, contactY) {
+  function drawRealisticKnife(contactX, contactY) {
     ctx.save();
-    var vib = state.phase === 'peeling' ? Math.sin(state.time * 42) * (1.2 + state.tension * 2.5) : 0;
-    var tilt = -0.38 - (state.tension - 0.5) * 0.26;
-    ctx.translate(contactX + vib * 0.5, contactY + vib * 0.3);
+    var vib = state.glideSpeed > 0.1 ? Math.sin(state.time * 48) * (1 + state.glideSpeed * 2.4) : 0;
+    var tilt = -0.44 - Math.min(0.22, state.glideSpeed * 0.16);
+    ctx.translate(contactX + vib * 0.4, contactY + vib * 0.25);
     ctx.rotate(tilt);
 
-    // Glow aura around blade when in danger or sweet zone
-    if (state.phase === 'peeling') {
-      if (state.tension > 0.82) {
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
-        ctx.beginPath();
-        ctx.arc(0, 0, 26, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (state.tension >= 0.34 && state.tension <= 0.72) {
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Stainless steel blade
-    var bladeGrad = ctx.createLinearGradient(-22, -10, 38, 12);
-    bladeGrad.addColorStop(0, '#f8fafc');
-    bladeGrad.addColorStop(0.5, '#cbd5e1');
-    bladeGrad.addColorStop(1, '#64748b');
-    ctx.fillStyle = bladeGrad;
+    // Contact shadow on apple
+    ctx.fillStyle = 'rgba(30, 10, 4, 0.26)';
     ctx.beginPath();
-    ctx.moveTo(-26, 2);
-    ctx.quadraticCurveTo(-8, -11, 36, -9);
-    ctx.lineTo(36, 8);
-    ctx.quadraticCurveTo(-4, 10, -26, 2);
+    ctx.ellipse(24, 12, 62, 10, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brushed stainless-steel blade
+    var bladeG = ctx.createLinearGradient(-34, -12, 42, 12);
+    bladeG.addColorStop(0, '#ffffff');
+    bladeG.addColorStop(0.4, '#e2e8f0');
+    bladeG.addColorStop(0.75, '#94a3b8');
+    bladeG.addColorStop(1, '#475569');
+    ctx.fillStyle = bladeG;
+    ctx.beginPath();
+    ctx.moveTo(-36, 3);
+    ctx.quadraticCurveTo(-14, -13, 42, -11);
+    ctx.lineTo(42, 9);
+    ctx.quadraticCurveTo(-8, 12, -36, 3);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.5;
+
+    // Razor edge gleam
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-34, 3);
+    ctx.quadraticCurveTo(-8, 10, 40, 8);
     ctx.stroke();
 
-    // Metallic bolster
+    // Steel bolster
     ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(34, -10, 9, 20);
+    ctx.fillRect(40, -12, 10, 23);
 
-    // Warm wooden handle
-    var handleGrad = ctx.createLinearGradient(43, -11, 112, 11);
-    handleGrad.addColorStop(0, '#d97706');
-    handleGrad.addColorStop(0.5, '#b45309');
-    handleGrad.addColorStop(1, '#78350f');
-    ctx.fillStyle = handleGrad;
+    // Walnut wooden handle
+    var handleG = ctx.createLinearGradient(50, -13, 132, 13);
+    handleG.addColorStop(0, '#c27834');
+    handleG.addColorStop(0.5, '#8c4a19');
+    handleG.addColorStop(1, '#542608');
+    ctx.fillStyle = handleG;
     ctx.beginPath();
-    ctx.moveTo(43, -10);
-    ctx.lineTo(106, -12);
-    ctx.quadraticCurveTo(118, -12, 118, 0);
-    ctx.quadraticCurveTo(118, 12, 106, 12);
-    ctx.lineTo(43, 10);
+    ctx.moveTo(50, -11);
+    ctx.lineTo(124, -14);
+    ctx.quadraticCurveTo(138, -14, 138, 0);
+    ctx.quadraticCurveTo(138, 14, 124, 14);
+    ctx.lineTo(50, 11);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = '#451a03';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#3b1905';
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Rivets
+    // Brass rivets
     ctx.fillStyle = '#fde68a';
-    ctx.beginPath(); ctx.arc(62, 0, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(92, 0, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(72, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(106, 0, 3.2, 0, Math.PI * 2); ctx.fill();
 
     ctx.restore();
   }
@@ -1017,17 +1157,17 @@
 
     ctx.save();
     if (state.shakeTimer > 0) {
-      var mag = state.shakeTimer * 22;
+      var mag = state.shakeTimer * 24;
       ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
     }
 
-    drawSunlitKitchenBg();
-
     var geom = getAppleGeom();
     var fruit = FRUITS[state.fruitKey] || FRUITS.red;
-    drawAppleAndPeel(geom, fruit);
 
-    // Particles (juice droplets & celebration confetti)
+    drawSunlitKitchenScene(geom);
+    drawRealisticApple(geom, fruit);
+
+    // Particles
     for (var i = 0; i < state.particles.length; i++) {
       var p = state.particles[i];
       ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6));
@@ -1038,10 +1178,10 @@
     }
     ctx.globalAlpha = 1;
 
-    // Floating popups
+    // Popups
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.font = '900 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     for (var j = 0; j < state.popups.length; j++) {
       var pop = state.popups[j];
       ctx.globalAlpha = Math.max(0, Math.min(1, pop.life));
@@ -1057,30 +1197,62 @@
   }
 
   // ==========================================
-  // 8. FULL-SERVER LEADERBOARD (apiCloudStore)
+  // 8. DIRECT TOUCH / MOUSE GLIDE INPUT
+  // ==========================================
+  canvas.addEventListener('pointerdown', function (e) {
+    if (resultModal.classList.contains('open') || rankModal.classList.contains('open')) return;
+    if (state.phase === 'snapped') return;
+    e.preventDefault();
+    ensurePeelLoop();
+    if (state.phase === 'ready') {
+      state.phase = 'peeling';
+      state.idleTimer = 0;
+    }
+    state.dragging = true;
+    state.pointerId = e.pointerId;
+    state.lastPx = e.clientX;
+    state.lastPy = e.clientY;
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!state.dragging || e.pointerId !== state.pointerId || state.phase !== 'peeling') return;
+    var dx = e.clientX - state.lastPx;
+    var dy = e.clientY - state.lastPy;
+    state.lastPx = e.clientX;
+    state.lastPy = e.clientY;
+
+    var dist = Math.hypot(dx, dy * 0.5);
+    state.rawSpeedAccum += dist;
+
+    // Subtle visual knife follow across apple belly
+    var geom = getAppleGeom();
+    var rel = (e.clientX - geom.cx) / Math.max(40, geom.rx);
+    state.knifeOffsetX = Math.max(-1, Math.min(1, rel));
+  });
+
+  function stopDrag(e) {
+    if (e && state.pointerId !== null && e.pointerId !== state.pointerId) return;
+    state.dragging = false;
+    state.pointerId = null;
+  }
+  window.addEventListener('pointerup', stopDrag);
+  window.addEventListener('pointercancel', stopDrag);
+  window.addEventListener('blur', function () { state.dragging = false; state.pointerId = null; });
+
+  // ==========================================
+  // 9. FULL-SERVER LEADERBOARD & SDK ACTIONS
   // ==========================================
   var activeRankTab = 'day';
 
   function getDayBoardId() {
     var d = new Date();
-    var y = d.getFullYear();
-    var m = String(d.getMonth() + 1).padStart(2, '0');
-    var day = String(d.getDate()).padStart(2, '0');
-    return 'apple_peel_day_' + y + m + day;
+    return 'apple_peel_day_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   }
 
   function submitCloudScore(scoreInt) {
     if (!xhs || !xhs.apiCloudStore || typeof xhs.apiCloudStore.setScore !== 'function') return;
-    var boards = [getDayBoardId(), 'apple_peel_all'];
-    boards.forEach(function (bid) {
-      try {
-        xhs.apiCloudStore.setScore({
-          rankId: bid,
-          score: scoreInt,
-          success: function () {},
-          fail: function () {},
-        });
-      } catch (_) {}
+    [getDayBoardId(), 'apple_peel_all'].forEach(function (bid) {
+      try { xhs.apiCloudStore.setScore({ rankId: bid, score: scoreInt, success: function () {}, fail: function () {} }); } catch (_) {}
     });
   }
 
@@ -1097,14 +1269,11 @@
       var name = item.nickname || item.nickName || item.name || ('削皮达人#' + rankNo);
       var cmStr = ((Number(item.score) || 0) / 10).toFixed(1) + ' cm';
       var avatar = item.avatar || item.avatarUrl || '';
-      html += '<div class="rank-item">' +
-        '<div class="rank-left">' +
+      html += '<div class="rank-item"><div class="rank-left">' +
         '<span class="rank-num">' + medal + '</span>' +
         (avatar ? '<img class="rank-avatar" src="' + avatar + '" alt="" />' : '<span class="rank-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:13px;">🍎</span>') +
         '<span class="rank-name">' + String(name).replace(/</g, '&lt;') + '</span>' +
-        '</div>' +
-        '<span class="rank-score">' + cmStr + '</span>' +
-        '</div>';
+        '</div><span class="rank-score">' + cmStr + '</span></div>';
     }
     rankListEl.innerHTML = html;
   }
@@ -1126,21 +1295,14 @@
         success: function (res) {
           var list = (res && (res.list || res.data || res.rankList)) || [];
           renderRankRows(list);
-          if (res && res.selfRank) {
-            myRankVal.textContent = '第 ' + res.selfRank + ' 名';
-          } else {
-            myRankVal.textContent = '暂未上榜';
-          }
+          myRankVal.textContent = (res && res.selfRank) ? ('第 ' + res.selfRank + ' 名') : '暂未上榜';
         },
         fail: function (err) {
           var code = err && (err.errCode || err.code);
-          if (code === 1005) {
-            myRankVal.textContent = '预览模式暂不支持';
-            rankListEl.innerHTML = '<div class="rank-empty">正式发布后将在小红书内自动同步全服排行榜！</div>';
-          } else {
-            myRankVal.textContent = '加载失败';
-            rankListEl.innerHTML = '<div class="rank-empty">榜单加载失败，请点右上角「刷新」重试</div>';
-          }
+          myRankVal.textContent = code === 1005 ? '预览模式暂不支持' : '加载失败';
+          rankListEl.innerHTML = code === 1005
+            ? '<div class="rank-empty">正式发布后将在小红书内自动同步全服排行榜！</div>'
+            : '<div class="rank-empty">榜单加载失败，请点「刷新」重试</div>';
         },
       });
     } catch (_) {
@@ -1169,13 +1331,13 @@
 
   function triggerCommentShare() {
     var cm = (Math.round(state.lengthCm * 10) / 10).toFixed(1);
-    var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(state.lengthCm) + '），完整削完 ' + state.applesDone + ' 颗！强迫症极度舒适，有人能超过我吗？🍎🔪';
+    var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(state.lengthCm) + '），完整削完 ' + state.applesDone + ' 颗！有人能超过我吗？🍎🔪';
     if (xhs && xhs.interactionOpenApi && typeof xhs.interactionOpenApi.publishComment === 'function') {
       try {
         xhs.interactionOpenApi.publishComment({
           content: text,
           success: function () { showToast('💬 已填入评论草稿，去晒长度吧！'); },
-          fail: function () { showToast('💬 已准备好战绩文案，欢迎在评论区晒图！'); },
+          fail: function () { showToast('💬 战绩已备好，欢迎去评论区晒图！'); },
         });
         return;
       } catch (_) {}
@@ -1184,42 +1346,15 @@
       navigator.clipboard.writeText(text).then(function () {
         showToast('💬 战绩文案已复制，去评论区晒长度吧！');
       }).catch(function () {
-        showToast('💬 你的纪录：' + cm + ' cm！快去评论区晒单吧~');
+        showToast('💬 你的纪录：' + cm + ' cm！');
       });
     } else {
-      showToast('💬 你的纪录：' + cm + ' cm！快去评论区晒单吧~');
+      showToast('💬 你的纪录：' + cm + ' cm！');
     }
   }
 
-  // ==========================================
-  // 9. EVENT LISTENERS & LOOP
-  // ==========================================
-  function bindHoldTarget(el) {
-    el.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      startHolding();
-    });
-  }
-  bindHoldTarget(btnPeel);
-  bindHoldTarget(canvas);
-
-  window.addEventListener('pointerup', stopHolding);
-  window.addEventListener('pointercancel', stopHolding);
-  window.addEventListener('blur', stopHolding);
-
-  // Keyboard support for desktop testing
-  window.addEventListener('keydown', function (e) {
-    if (e.code === 'Space' && !e.repeat) {
-      e.preventDefault();
-      startHolding();
-    }
-  });
-  window.addEventListener('keyup', function (e) {
-    if (e.code === 'Space') stopHolding();
-  });
-
-  btnResetQuick.addEventListener('click', function () { resetGame(true); });
-  btnPlayAgain.addEventListener('click', function () { resetGame(true); });
+  btnResetQuick.addEventListener('click', resetGame);
+  btnPlayAgain.addEventListener('click', resetGame);
   btnRank.addEventListener('click', openRankModal);
   btnModalRank.addEventListener('click', openRankModal);
   btnRankClose.addEventListener('click', function () { rankModal.classList.remove('open'); });
@@ -1244,7 +1379,7 @@
   btnSound.addEventListener('click', function () {
     soundMuted = !soundMuted;
     btnSound.textContent = soundMuted ? '🔇' : '🔊';
-    if (soundMuted) updatePeelSound(false, 0, false);
+    if (soundMuted) updatePeelSound(0, false);
   });
 
   fruitBar.addEventListener('click', function (e) {
@@ -1261,7 +1396,7 @@
 
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
-  resetGame(true);
+  resetGame();
 
   var lastTime = performance.now();
   function tick(now) {
