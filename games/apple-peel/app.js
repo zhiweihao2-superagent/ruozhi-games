@@ -1967,38 +1967,68 @@
 
     var outerRGB = fruit.peelOuter;
     var innerRGB = fruit.peelInner;
-    var turns = Math.min(4.2, Math.max(0.42, state.lengthCm / 22));
+    var cmTotal = Math.max(2, state.lengthCm);
+    // Allow continuous visible growth well past 300+ cm!
+    var turns = Math.min(16.0, Math.max(0.32, cmTotal / 18));
     var totalTheta = turns * Math.PI * 2;
-    var segs = Math.max(28, Math.min(148, Math.round(turns * 34)));
-    var flow = state.lengthCm * 0.19;
-    var swayAmp = Math.sin(state.time * 3.2) * (state.glideSpeed > 0.08 ? 9 : 3.2);
+    var segs = Math.max(32, Math.min(440, Math.round(turns * 32)));
+    var flow = cmTotal * 0.22;
+    var swayAmp = Math.sin(state.time * 3.2) * (state.glideSpeed > 0.08 ? 8.5 : 3.0);
     var seedPhase = (state.appleSeed % 1000) * 0.00628;
+    var tableY = viewH * 0.76;
+    var tableCenterX = bladeX + 18;
+    var maxDrop = cmTotal * 2.75; // grows continuously with real lengthCm!
 
-    // Build continuous 3D centerline points from knife edge downward
+    // Soft growing contact shadow on the wooden tabletop once the peel reaches the table
+    var totalExcess = Math.max(0, (bladeY + 2 + maxDrop) - tableY);
+    if (totalExcess > 2) {
+      var shR = Math.min(135, 36 + Math.sqrt(totalExcess) * 5.2);
+      var pileSh = ctx.createRadialGradient(tableCenterX, tableY + 6, 8, tableCenterX, tableY + 6, shR);
+      pileSh.addColorStop(0, 'rgba(32, 12, 3, 0.42)');
+      pileSh.addColorStop(0.65, 'rgba(32, 12, 3, 0.18)');
+      pileSh.addColorStop(1, 'rgba(32, 12, 3, 0)');
+      ctx.fillStyle = pileSh;
+      ctx.beginPath();
+      ctx.ellipse(tableCenterX, tableY + 6, shR, shR * 0.30, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Build continuous 3D centerline points from knife edge downward -> coiling onto tabletop!
     var pts = [];
     for (var i = 0; i <= segs; i++) {
-      var u = i / segs; // 0 = freshly sliced at knife blade, 1 = dangling bottom start-tip
+      var u = i / segs; // 0 = freshly sliced at knife blade, 1 = oldest start-tip
       var theta = u * totalTheta;
-      var spiralEnv = Math.min(1, u * 4.2); // smooth launch off the blade into spiral
-      var radius = (12 + 22 * Math.sin(Math.min(1, u * 1.45) * Math.PI * 0.5) * (1 - 0.18 * u)) * spiralEnv;
-      // Slight organic waviness so it looks like real fruit peel, not a rigid spring
-      var orgWobble = Math.sin(theta * 0.63 + seedPhase) * 3.2 * spiralEnv;
-      var rNow = radius + orgWobble;
+      var spiralEnv = Math.min(1, u * 4.5);
+      var lipX = Math.min(1, u * 6.5) * 24;
+      var lipLiftY = -Math.sin(Math.min(1, u * 6.8) * Math.PI) * 9.5;
+      var rawY = bladeY + 2 + lipLiftY + u * maxDrop;
 
-      // Launch lip: lift slightly up & right over the razor edge before cascading down
-      var lipX = Math.min(1, u * 6.0) * 26;
-      var lipLiftY = -Math.sin(Math.min(1, u * 6.5) * Math.PI) * 9.5;
-      var gravY = u * (38 + turns * 42) + Math.pow(u, 1.45) * (12 + turns * 10);
-      var swayX = swayAmp * Math.pow(u, 1.35);
+      var px, py, pz;
+      if (rawY <= tableY) {
+        // Hanging freely in mid-air: swaying 3D helix
+        var hangFrac = Math.min(1, (rawY - bladeY) / Math.max(40, tableY - bladeY));
+        var radius = (12 + 20 * Math.sin(Math.min(1, u * 2.2) * Math.PI * 0.5)) * spiralEnv;
+        var orgWobble = Math.sin(theta * 0.63 + seedPhase) * 3.0 * spiralEnv;
+        var rNow = radius + orgWobble;
+        var swayX = swayAmp * Math.pow(hangFrac, 1.35) * (1 - 0.65 * Math.pow(hangFrac, 3));
+        px = bladeX - 4 + lipX + Math.cos(theta - 0.55) * rNow + swayX;
+        py = rawY + Math.sin(theta - 0.55) * (rNow * 0.26);
+        pz = Math.sin(theta - 0.55);
+      } else {
+        // Landed on the wooden tabletop: smoothly coil outward into an ever-growing 3D spiral pile!
+        var excess = rawY - tableY;
+        var pileAngle = theta - 0.55 + excess * 0.012;
+        var pileR = 26 + Math.min(108, Math.sqrt(excess) * 4.9) + Math.sin(pileAngle * 1.3 + seedPhase) * 5.0;
+        var stackLift = Math.min(24, excess * 0.028);
+        px = tableCenterX + Math.cos(pileAngle) * pileR;
+        py = tableY + Math.sin(pileAngle) * (pileR * 0.25) - stackLift + Math.min(14, excess * 0.04);
+        pz = Math.sin(pileAngle);
+      }
 
-      var px = bladeX - 4 + lipX + Math.cos(theta - 0.55) * rNow + swayX;
-      var py = bladeY + 2 + lipLiftY + gravY + Math.sin(theta - 0.55) * (rNow * 0.28);
-      var pz = Math.sin(theta - 0.55); // +1 front of coil (facing camera), -1 back of coil
-
-      // Ribbon width: crisp 17px near blade, tapering naturally to a pointed crescent tip at bottom end
-      var tipTaper = u > 0.84 ? Math.max(0.06, 1 - (u - 0.84) / 0.16) : 1.0;
-      var bladeTaper = u < 0.06 ? (0.45 + 0.55 * (u / 0.06)) : 1.0;
-      var halfW = (8.8 - 1.4 * u) * tipTaper * bladeTaper;
+      // Keep crisp ribbon width along the entire length, tapering only at the very oldest start-tip
+      var tipTaper = u > 0.90 ? Math.max(0.08, 1 - (u - 0.90) / 0.10) : 1.0;
+      var bladeTaper = u < 0.05 ? (0.48 + 0.52 * (u / 0.05)) : 1.0;
+      var halfW = (8.6 - 1.2 * Math.min(1, u)) * tipTaper * bladeTaper;
 
       pts.push({
         x: px,
