@@ -2490,12 +2490,15 @@ function stepDetachedShards(dt) {
       shQuat[s].premultiply(_dq).normalize();
     }
 
-    // 托盘边界轻弹回，让碎蜡留在盘子里方便二次捏碎
-    const rad = Math.hypot(shPos[o], shPos[o+2]);
-    if (rad > 2.16) {
-      const sc = 2.16 / rad;
-      shPos[o] *= sc; shPos[o+2] *= sc;
-      shVel[o] *= -0.4; shVel[o+2] *= -0.4;
+    // 透明手作袋四壁边界轻弹回，让所有碎蜡片稳稳留在密封袋里
+    const limX = 1.74, limZ = 1.70;
+    if (Math.abs(shPos[o]) > limX) {
+      shPos[o] = Math.sign(shPos[o]) * limX;
+      shVel[o] *= -0.35;
+    }
+    if (Math.abs(shPos[o+2]) > limZ) {
+      shPos[o+2] = Math.sign(shPos[o+2]) * limZ;
+      shVel[o+2] *= -0.35;
     }
 
     // 桌面碰撞 + 托盘材质碰撞音（陶瓷叮嗒 / 木板空心敲击 / 硅胶闷扑）
@@ -4211,14 +4214,22 @@ function makeThumbs() {
   step();
 }
 function homeCam() {
-  const ratio = innerWidth / innerHeight;
-  const tall = ratio < 0.8;
-  const ipadPort = ratio >= 0.62 && ratio < 0.85 && innerWidth >= 641;
-  // 纯正 90° 平铺正俯视机位（拉远焦距让 4 款捏捏完整包在透明手作袋内，四周留白呼吸感）
-  camera.position.set(0, tall ? (ipadPort ? 9.6 : 10.8) : 8.0, 0.42);
+  const availW = Math.max(240, innerWidth - 28);
+  const availH = Math.max(240, innerHeight - 275);
+  const targetPx = Math.round(Math.min(availW, availH, 520));
+  const pouchEl = document.getElementById('pouchOverlay');
+  if (pouchEl) {
+    pouchEl.style.width = targetPx + 'px';
+    pouchEl.style.height = targetPx + 'px';
+  }
+  // 4.55 世界单位对应整个透明袋画布（内封口区约 4.0 世界单位，完整包裹 2.9 宽的捏捏与碎壳）
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+  const distY = Math.max(6.5, (4.55 * innerHeight) / (2 * tanHalf * targetPx));
+  camera.position.set(0, distY, 0.35);
   controls.target.set(0, 0.12, 0);
   controls.update();
 }
+addEventListener('resize', () => { if (playing) homeCam(); });
 /* ───────────────────────── 操作提示 ─────────────────────────
    不写字，只用小手演示。一次只出现一个，最长 6 秒；做过那个动作就永远不再出现，没做的话最多出现三次。
    rot = 在空白处拖动可以转视角；tool = 可以换手势；holdF / holdS = 汽水袋里的蜡皮、肥皂球要按住一会儿才碎（肥皂球要用“捏”）。
