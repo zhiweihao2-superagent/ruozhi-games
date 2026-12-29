@@ -77,7 +77,8 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .pill-btn {
@@ -85,14 +86,15 @@
       background: rgba(45, 22, 10, 0.55);
       backdrop-filter: blur(8px);
       color: #fffbeb;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      white-space: nowrap;
     }
 
     .pill-btn:active {
@@ -575,6 +577,74 @@
       font-size: 11px;
       color: #9a3412;
     }
+
+    .follow-tip-bar {
+      margin-top: 10px;
+      width: 100%;
+      border: 1px dashed #fbbf24;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .follow-arrow-box {
+      position: absolute;
+      top: calc(var(--safe-top, 10px) + 12px);
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .follow-arrow-icon {
+      font-size: 32px;
+      line-height: 1;
+      animation: bounceUpRight 0.9s ease-in-out infinite;
+      filter: drop-shadow(0 2px 8px rgba(251, 191, 36, 0.85));
+    }
+
+    .follow-arrow-pill {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #fef08a;
+    }
+
+    @keyframes bounceUpRight {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(5px, -7px); }
+    }
+
+    .follow-steps {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0 14px;
+      font-size: 13px;
+      color: #451a03;
+      line-height: 1.75;
+    }
+
+    .follow-steps b {
+      color: #dc2626;
+    }
   </style>
 </head>
 <body>
@@ -589,6 +659,7 @@
         <div class="top-actions">
           <button class="pill-btn" id="btnRank" type="button">🏆 排行</button>
           <button class="pill-btn" id="btnReward" type="button">❤️ 赞赏</button>
+          <button class="pill-btn" id="btnFollow" type="button">🔔 关注</button>
           <button class="pill-btn" id="btnSound" type="button">🔊</button>
         </div>
       </header>
@@ -657,6 +728,27 @@
           <button class="m-btn gold" id="btnModalRank" type="button">🏆 全服排行</button>
           <button class="m-btn gold" id="btnModalReward" type="button">❤️ 赞赏作者</button>
         </div>
+        <button class="follow-tip-bar" id="btnModalFollow" type="button">🔔 点右上角「···」关注作者，后续更新不迷路 ↗</button>
+      </div>
+    </div>
+
+    <!-- Follow-for-Updates Visual Guide Modal -->
+    <div class="modal-bg" id="followModal">
+      <div class="follow-arrow-box">
+        <div class="follow-arrow-icon">↗️</div>
+        <div class="follow-arrow-pill">点这里「···」关注作者</div>
+      </div>
+      <div class="card-modal">
+        <div class="modal-badge">🔔 关注更新不迷路</div>
+        <h2>喜欢这款解压小游戏吗？</h2>
+        <div class="follow-steps">
+          <div>1️⃣ 点击屏幕右上角 <b>「···」</b> 按钮</div>
+          <div>2️⃣ 点击 <b>「关注作者」</b></div>
+          <div>✨ 后续上新更多水果、新玩法与解压小游戏，第一时间不错过～</div>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn primary" id="btnFollowClose" type="button">我知道啦，继续削 🍎</button>
+        </div>
       </div>
     </div>
 
@@ -686,6 +778,6 @@
     </div>
   </main>
 
-  <script src="./app.js?v=10"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>

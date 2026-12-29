@@ -2399,6 +2399,25 @@
   btnModalReward.addEventListener('click', triggerRewardAuthor);
   btnComment.addEventListener('click', triggerCommentShare);
 
+  var followModal = document.getElementById('followModal');
+  var btnFollow = document.getElementById('btnFollow');
+  var btnModalFollow = document.getElementById('btnModalFollow');
+  var btnFollowClose = document.getElementById('btnFollowClose');
+  function openFollowModal() {
+    if (followModal) followModal.classList.add('open');
+  }
+  function closeFollowModal() {
+    if (followModal) followModal.classList.remove('open');
+  }
+  if (btnFollow) btnFollow.addEventListener('click', openFollowModal);
+  if (btnModalFollow) btnModalFollow.addEventListener('click', openFollowModal);
+  if (btnFollowClose) btnFollowClose.addEventListener('click', closeFollowModal);
+  if (followModal) {
+    followModal.addEventListener('click', function (e) {
+      if (e.target === followModal) closeFollowModal();
+    });
+  }
+
   tabRankDay.addEventListener('click', function () {
     activeRankTab = 'day';
     tabRankDay.classList.add('active');
