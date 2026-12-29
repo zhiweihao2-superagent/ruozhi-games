@@ -723,141 +723,328 @@ body.clean :is(#rightRail, #diyDrawer) {
   }
 }
 
-/* ───────────────────────── 极简抖音小站风直开界面（一打开即开捏） ───────────────────────── */
+/* ───────────────────────── 日系治愈实拍手作袋界面（对齐抖音参考布局） ───────────────────────── */
 #home,
 #back,
 #rightRail,
 #diyDrawer,
 #bottom,
 #tools,
-#recPill {
+#recPill,
+header,
+#topright,
+#hotDock {
   display: none !important;
 }
 
-header {
-  left: calc(14px + env(safe-area-inset-left)) !important;
-  top: calc(12px + env(safe-area-inset-top)) !important;
-  z-index: 12;
-  max-width: 54vw;
+/* 柔和阳光暗角与斜向光线残影层（叠在全屏木桌上，不拦截点击） */
+#sunlightOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(95% 75% at 50% 48%, rgba(255, 250, 240, 0.08) 0%, rgba(110, 74, 42, 0.14) 100%),
+    linear-gradient(128deg, rgba(84, 54, 28, 0.18) 0%, rgba(255, 248, 232, 0.16) 28%, rgba(255, 248, 232, 0.0) 52%, rgba(92, 60, 32, 0.16) 76%, rgba(255, 246, 228, 0.12) 100%);
 }
 
-header h1 {
-  font-size: 19px !important;
-  letter-spacing: 0.5px !important;
-  color: #462c1c;
+/* 透明手作密封袋层（居中精准套住 3D 捏捏，pointer-events: none 透传全部捏压手势） */
+#pouchOverlay {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -51%);
+  width: min(88vw, 410px);
+  height: min(88vw, 410px);
+  pointer-events: none;
+  z-index: 6;
+  transition: transform 0.14s ease-out;
 }
 
-#topright {
-  right: calc(12px + env(safe-area-inset-right)) !important;
-  top: calc(12px + env(safe-area-inset-top)) !important;
-  gap: 6px !important;
-  z-index: 12;
+#pouchOverlay.squish {
+  transform: translate(-50%, -51%) scale(1.018, 0.988);
 }
 
-#topright .pillbtn {
-  padding: 0 11px !important;
-  height: 36px !important;
-  font-size: 12px !important;
-  font-weight: 700;
-  color: #4a3122;
-}
-
-#topright .icon {
-  width: 36px !important;
-  height: 36px !important;
-}
-
-#btnTopTemp.ice-on {
-  background: #e6f5ff !important;
-  color: #0e7490 !important;
-  border-color: rgba(14, 165, 233, 0.55) !important;
-}
-
-#hotDock {
+/* 顶部居中标题栏：左图鉴圆钮 · 中央编号+宋体标题 · 右震动圆钮 */
+#zenTop {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  width: min(430px, calc(100vw - 20px));
-  z-index: 14;
+  top: calc(18px + env(safe-area-inset-top));
+  width: min(410px, calc(100vw - 32px));
+  z-index: 15;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.zen-circle-btn {
   pointer-events: auto;
-}
-
-.dock-gestures {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.dock-gestures button {
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 252, 247, 0.76);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #5b3e2c;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 13px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.16s ease;
-  box-shadow: 0 4px 12px rgba(95, 58, 30, 0.10);
-}
-
-.dock-gestures button.on {
-  background: #462c1c;
-  color: #fff8ef;
-  border-color: #462c1c;
-  transform: translateY(-1px);
-}
-
-.dock-shapes {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-  padding: 7px;
-  border-radius: 22px;
-  background: rgba(255, 252, 247, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 28px rgba(95, 58, 30, 0.16);
-}
-
-.dock-shapes button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ece0 100%);
+  box-shadow: 0 6px 16px rgba(96, 64, 36, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+  color: #1e594b;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 8px 4px;
-  border: 1.5px solid transparent;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.56);
-  color: #4c3324;
   cursor: pointer;
-  transition: all 0.16s ease;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.18s;
 }
 
-.dock-shapes button .emo {
-  font-size: 20px;
-  line-height: 1.1;
+.zen-circle-btn:active {
+  transform: scale(0.94);
 }
 
-.dock-shapes button .lbl {
-  font-size: 11px;
-  font-weight: 800;
+.zen-circle-btn.off {
+  opacity: 0.55;
+  color: #7c6b5c;
+}
+
+.zen-circle-btn svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zen-circle-btn span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4b3a2c;
+  line-height: 1;
+}
+
+.zen-title-box {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.zen-index {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b523d;
+  letter-spacing: 2px;
+}
+
+.zen-title {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: #2f231a;
+  letter-spacing: 3px;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.7);
+  margin: 0;
+  line-height: 1.15;
+}
+
+/* 袋子下方温柔小字引导 */
+#zenTip {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(118px + env(safe-area-inset-bottom));
+  z-index: 14;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5b4534;
+  letter-spacing: 0.8px;
+  text-shadow: 0 1px 0 rgba(255, 248, 238, 0.6);
+  pointer-events: none;
   white-space: nowrap;
 }
 
-.dock-shapes button.on {
-  background: linear-gradient(135deg, #fff5e6, #ffe3c4);
-  border-color: #e66a2c;
-  color: #9a3412;
-  box-shadow: 0 4px 12px rgba(230, 106, 44, 0.24);
-  transform: translateY(-1px);
+/* 底部双大胶囊操作栏：↺ 重捏 + 下一个 → */
+#zenBottom {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  width: min(370px, calc(100vw - 44px));
+  z-index: 15;
+  display: grid;
+  grid-template-columns: 0.88fr 1.25fr;
+  gap: 14px;
+  pointer-events: none;
 }
+
+.zen-pill-btn {
+  pointer-events: auto;
+  height: 54px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.zen-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.zen-pill-btn.cream {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, #fffdf8 0%, #f3e9da 100%);
+  color: #2f231a;
+  box-shadow: 0 7px 18px rgba(96, 64, 36, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+}
+
+.zen-pill-btn.emerald {
+  border: 1.5px solid #2b7563;
+  background: linear-gradient(180deg, #276e5d 0%, #194d40 100%);
+  color: #fffdf8;
+  box-shadow: 0 8px 20px rgba(22, 72, 58, 0.34), inset 0 2px 2px rgba(255, 255, 255, 0.22);
+}
+
+/* 右下角独立静音圆钮 */
+#zenMute {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(74, 54, 38, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fffaf2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 16;
+  transition: transform 0.14s ease, opacity 0.15s;
+}
+
+#zenMute:active {
+  transform: scale(0.92);
+}
+
+#zenMute.muted {
+  opacity: 0.55;
+}
+
+#zenMute svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 图鉴轻弹窗（选择 4 款手作袋捏捏） */
+#catalogModal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(42, 28, 16, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#catalogModal.open {
+  display: flex;
+}
+
+.catalog-card {
+  width: min(360px, 100%);
+  background: linear-gradient(180deg, #fffcf6 0%, #f5ead9 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  padding: 18px 16px 16px;
+  box-shadow: 0 20px 50px rgba(48, 30, 14, 0.28);
+}
+
+.catalog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.catalog-head h3 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: #2f231a;
+}
+
+.catalog-close {
+  border: none;
+  background: rgba(110, 82, 56, 0.12);
+  color: #4b3a2c;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.catalog-item {
+  border: 1.5px solid rgba(180, 148, 114, 0.30);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.catalog-item.on {
+  border-color: #1f5c4e;
+  background: #edf7f4;
+  box-shadow: 0 4px 12px rgba(31, 92, 78, 0.16);
+}
+
+.catalog-item .c-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c6f54;
+}
+
+.catalog-item .c-name {
+  margin-top: 4px;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: #2f231a;
+}
+
+.catalog-item .c-desc {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #7c624b;
+}
+
 

@@ -101,6 +101,45 @@
 </head>
 <body>
 <canvas id="stage"></canvas>
+<div id="sunlightOverlay" aria-hidden="true"></div>
+<canvas id="pouchOverlay" aria-hidden="true"></canvas>
+
+<div id="zenTop">
+  <button id="btnCatalog" class="zen-circle-btn" type="button" aria-label="图鉴">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13z"/></svg>
+    <span>图鉴</span>
+  </button>
+  <div class="zen-title-box">
+    <div id="zenIndex" class="zen-index">— 01 / 04 —</div>
+    <h1 id="zenTitle" class="zen-title">流心咸鸭蛋</h1>
+  </div>
+  <button id="btnVibe" class="zen-circle-btn" type="button" aria-label="震动">
+    <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8M11 17h2"/></svg>
+    <span>震动</span>
+  </button>
+</div>
+
+<div id="zenTip">按住捏碎脆壳，滑动揉捏更解压</div>
+
+<div id="zenBottom">
+  <button id="btnZenReset" class="zen-pill-btn cream" type="button">↺ 重捏</button>
+  <button id="btnZenNext" class="zen-pill-btn emerald" type="button">下一个 →</button>
+</div>
+
+<button id="zenMute" type="button" aria-label="切换声音">
+  <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+</button>
+
+<div id="catalogModal" role="dialog" aria-modal="true" aria-label="脆皮手作图鉴">
+  <div class="catalog-card">
+    <div class="catalog-head">
+      <h3>脆皮手作图鉴</h3>
+      <button id="btnCatalogClose" class="catalog-close" type="button">×</button>
+    </div>
+    <div id="catalogGrid" class="catalog-grid"></div>
+  </div>
+</div>
+
 <div id="frostOverlay" aria-hidden="true"></div>
 <div id="snapRipple" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -384,7 +423,7 @@ import {
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
 import {
-  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, createToyProps, HOT_TOYS_LIST,
+  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, renderPouchOverlayCanvas, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
@@ -4175,9 +4214,9 @@ function homeCam() {
   const ratio = innerWidth / innerHeight;
   const tall = ratio < 0.8;
   const ipadPort = ratio >= 0.62 && ratio < 0.85 && innerWidth >= 641;
-  // 抖音 ASMR 实拍俯视机位（约 68° 俯视桌面）
-  camera.position.set(0, tall ? (ipadPort ? 6.1 : 6.9) : 5.35, tall ? (ipadPort ? 2.25 : 2.55) : 2.05);
-  controls.target.set(0, 0.25, 0);
+  // 纯正 90° 平铺正俯视机位（拉远焦距让 4 款捏捏完整包在透明手作袋内，四周留白呼吸感）
+  camera.position.set(0, tall ? (ipadPort ? 9.6 : 10.8) : 8.0, 0.42);
+  controls.target.set(0, 0.12, 0);
   controls.update();
 }
 /* ───────────────────────── 操作提示 ─────────────────────────
@@ -4446,48 +4485,97 @@ const recorder = createRecorder({
 recBtn.onclick = () => { sfx.wake(); recorder.toggle(); };
 recPill.onclick = () => recorder.stop();
 
-// ───────────────────────── 极简抖音小站风：一打开直接开捏（仅保留 4 款热点精雕脆皮） ─────────────────────────
+// ───────────────────────── 日系治愈实拍手作袋：锁定正俯视 + 透明密封袋 + 极简按钮 ─────────────────────────
 const HOT_META = Object.fromEntries(HOT_TOYS_LIST.map(x => [x.id, x]));
+let currentHotIdx = 0;
+let vibeEnabled = true;
+
+// 锁定俯视机位，手指怎么捏/揉都不会把画面转歪
+controls.enableRotate = false;
+controls.enableZoom = false;
+
+const pouchCanvas = document.getElementById('pouchOverlay');
+const zenIndexEl = document.getElementById('zenIndex');
+const zenTitleEl = document.getElementById('zenTitle');
+const zenTipEl = document.getElementById('zenTip');
+const catalogModal = document.getElementById('catalogModal');
+const catalogGrid = document.getElementById('catalogGrid');
+
+function renderCatalog() {
+  if (!catalogGrid) return;
+  catalogGrid.innerHTML = HOT_TOYS_LIST.map((item, idx) => `
+    <button class="catalog-item ${idx === currentHotIdx ? 'on' : ''}" data-idx="${idx}" type="button">
+      <div class="c-num">— ${item.num} / 0${HOT_TOYS_LIST.length} —</div>
+      <div class="c-name">${item.name}</div>
+      <div class="c-desc">${item.desc}</div>
+    </button>
+  `).join('');
+  for (const btn of catalogGrid.querySelectorAll('.catalog-item')) {
+    btn.onclick = () => {
+      sfx.wake();
+      selectHotToy(HOT_TOYS_LIST[Number(btn.dataset.idx)].id);
+      catalogModal?.classList.remove('open');
+    };
+  }
+}
 
 function selectHotToy(id) {
-  const meta = HOT_META[id] || HOT_TOYS_LIST[0];
+  const idx = Math.max(0, HOT_TOYS_LIST.findIndex(x => x.id === id));
+  currentHotIdx = idx;
+  const meta = HOT_TOYS_LIST[idx];
   document.body.classList.add('playing');
   playing = true;
   loadToy(meta.id);
   resize();
   homeCam();
-  const titleEl = document.getElementById('toyTitle');
-  if (titleEl) titleEl.textContent = `${meta.icon} ${meta.name}`;
-  for (const b of document.querySelectorAll('#hotDock .dock-shapes button')) {
-    b.classList.toggle('on', b.dataset.toy === meta.id);
-  }
+  if (zenIndexEl) zenIndexEl.textContent = `— ${meta.num} / 0${HOT_TOYS_LIST.length} —`;
+  if (zenTitleEl) zenTitleEl.textContent = meta.name;
+  if (zenTipEl) zenTipEl.textContent = '按住捏碎脆壳，滑动揉捏更解压';
+  if (pouchCanvas) renderPouchOverlayCanvas(pouchCanvas, meta);
+  renderCatalog();
 }
 
-for (const b of document.querySelectorAll('#hotDock .dock-shapes button')) {
-  b.onclick = () => {
-    sfx.wake();
-    selectHotToy(b.dataset.toy);
+// 袋子随手指按压轻微鼓动，还原隔袋捏压实感
+canvas.addEventListener('pointerdown', () => pouchCanvas?.classList.add('squish'));
+addEventListener('pointerup', () => pouchCanvas?.classList.remove('squish'));
+addEventListener('pointercancel', () => pouchCanvas?.classList.remove('squish'));
+
+document.getElementById('btnCatalog')?.addEventListener('click', () => {
+  renderCatalog();
+  catalogModal?.classList.add('open');
+});
+document.getElementById('btnCatalogClose')?.addEventListener('click', () => {
+  catalogModal?.classList.remove('open');
+});
+catalogModal?.addEventListener('click', e => {
+  if (e.target === catalogModal) catalogModal.classList.remove('open');
+});
+
+const btnVibe = document.getElementById('btnVibe');
+if (btnVibe) {
+  btnVibe.onclick = () => {
+    vibeEnabled = !vibeEnabled;
+    btnVibe.classList.toggle('off', !vibeEnabled);
+    if (vibeEnabled) navigator.vibrate?.(15);
   };
 }
 
-for (const b of document.querySelectorAll('#hotDock .dock-gestures button')) {
-  b.onclick = () => {
-    const t = b.dataset.tool;
-    const orig = document.querySelector(`#tools button[data-tool="${t}"]`);
-    if (orig) orig.click();
-    for (const x of document.querySelectorAll('#hotDock .dock-gestures button')) {
-      x.classList.toggle('on', x === b);
-    }
-  };
-}
+document.getElementById('btnZenReset')?.addEventListener('click', () => {
+  sfx.wake();
+  selectHotToy(HOT_TOYS_LIST[currentHotIdx].id);
+});
 
-const topTempBtn = document.getElementById('btnTopTemp');
-if (topTempBtn) {
-  topTempBtn.onclick = () => {
-    const next = PRO.tempMode === 'chilled' ? 'room' : 'chilled';
-    setTempMode(next, true);
-    topTempBtn.classList.toggle('ice-on', PRO.tempMode === 'chilled');
-    topTempBtn.textContent = PRO.tempMode === 'chilled' ? '❄️ 冰脆' : '🌡️ 常温';
+document.getElementById('btnZenNext')?.addEventListener('click', () => {
+  sfx.wake();
+  const nextIdx = (currentHotIdx + 1) % HOT_TOYS_LIST.length;
+  selectHotToy(HOT_TOYS_LIST[nextIdx].id);
+});
+
+const btnZenMute = document.getElementById('zenMute');
+if (btnZenMute) {
+  btnZenMute.onclick = () => {
+    document.getElementById('sound')?.click();
+    btnZenMute.classList.toggle('muted', document.getElementById('sound')?.classList.contains('muted'));
   };
 }
 
