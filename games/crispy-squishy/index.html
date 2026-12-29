@@ -517,36 +517,37 @@ function addShake(amount) {
 const canvas = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isTablet ? 2.5 : 3));      // iPad Air Retina 与手机高分屏均保持清晰与高帧率
-renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.07;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
 renderer.localClippingEnabled = true;          // 蛋黄浆的液面用裁剪平面切出来
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-// 暖日光柔雾过渡：低角度 360° 旋转时木桌远景自然融进暖白日光里，彻底消除白边穿帮
-const _horizonColor = new THREE.Color(0xefdfc9);
+// 暖焦糖柔雾过渡：与焦糖橡木桌面色调统一，低角度 360° 旋转无白边穿帮且不泛白雾
+const _horizonColor = new THREE.Color(0xc8a47e);
 scene.background = _horizonColor;
-scene.fog = new THREE.Fog(_horizonColor, 13.5, 40);
+scene.fog = new THREE.Fog(_horizonColor, 14.5, 42);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = createWarmStudioEnv(pmrem);
-scene.environmentIntensity = 1.06;
+scene.environmentIntensity = 0.85;
 
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
 camera.position.set(0, 1.9, 5.9);
 
-const key = new THREE.DirectionalLight(0xfff2df, 2.45);
-key.position.set(-2.5, 5.2, 3.6);
+// 三点影棚布光：主光斜侧打出清晰立体阴影 + 右后轮廓光勾边 + 克制环境补光保住明暗对比
+const key = new THREE.DirectionalLight(0xfff5e6, 2.65);
+key.position.set(-3.2, 4.9, 3.2);
 key.castShadow = true;
 key.shadow.mapSize.set(isLowEndPhone ? 1024 : 2048, isLowEndPhone ? 1024 : 2048);
 Object.assign(key.shadow.camera, { left: -4.6, right: 4.6, top: 4.6, bottom: -4.6, near: 1, far: 14 });
-key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 4;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xffdfb8, 1.15); rim.position.set(3.2, 2.4, -3.2); scene.add(rim);
-const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9a888, 0.44); scene.add(hemi);
+const rim = new THREE.DirectionalLight(0xffe6c7, 0.98); rim.position.set(3.6, 2.6, -3.4); scene.add(rim);
+const hemi = new THREE.HemisphereLight(0xfff6ea, 0x6b4b32, 0.28); scene.add(hemi);
 
-// 超大浅色原木桌面 + 暖雾柔光边缘过渡（低角度旋转无白边穿帮，真实 ASMR 桌面质感）
+// 超大焦糖橡木哑光桌面 + 暖雾柔光过渡（哑光木纹衬托高亮捏捏与透明袋反光，主体更跳脱）
 const _deskTex = createLightWoodDeskTextures();
 const plate = new THREE.Mesh(
   new THREE.PlaneGeometry(96, 96),
@@ -554,10 +555,11 @@ const plate = new THREE.Mesh(
     color: 0xffffff,
     map: _deskTex.map,
     bumpMap: _deskTex.bumpMap,
-    bumpScale: 0.009,
-    roughness: 0.62,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.48
+    bumpScale: 0.012,
+    roughness: 0.76,
+    clearcoat: 0.05,
+    clearcoatRoughness: 0.65,
+    envMapIntensity: 0.45
   })
 );
 plate.rotation.x = -Math.PI * 0.5;

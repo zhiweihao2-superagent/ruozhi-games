@@ -7,45 +7,46 @@ const sm01 = x => {
 
 const lin = c => c.map(v => Math.pow(Math.max(0.01, Math.min(1, v)), 2.2));
 
-// ───────────────────────── 1. 柔和自然日光室内环境贴图 ─────────────────────────
+// ───────────────────────── 1. 高对比暖调影棚日光环境贴图（立体光影、不发灰发白） ─────────────────────────
 export function createWarmStudioEnv(pmrem) {
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x3a2e25);
+  envScene.background = new THREE.Color(0x2d231c);
 
+  // 深暖灰影棚穹顶：给高光、金属和透明袋提供暗部反差，避免画面整体发白发雾
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(18, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0xfff3e6, side: THREE.BackSide })
+    new THREE.MeshBasicMaterial({ color: 0x4a3b30, side: THREE.BackSide })
   );
   envScene.add(dome);
 
-  // 左上柔光大窗（自然柔和，不刺眼）
+  // 左上主柔光窗（清晰窗格高光，凸显糖衣、金砖与塑料袋折痕反光）
   const winLight = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.5, 7.0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.9, 2.72, 2.48), side: THREE.DoubleSide })
+    new THREE.PlaneGeometry(7.2, 6.2),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 3.35, 3.0), side: THREE.DoubleSide })
   );
-  winLight.position.set(-5.0, 7.0, 3.8);
+  winLight.position.set(-5.4, 6.8, 3.6);
   winLight.lookAt(0, 0, 0);
   envScene.add(winLight);
 
-  // 右侧柔和暖补光
+  // 右后侧轮廓勾边柔光灯
   const lamp = new THREE.Mesh(
-    new THREE.CircleGeometry(4.0, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.78, 1.52), side: THREE.DoubleSide })
+    new THREE.CircleGeometry(3.4, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.02, 1.62), side: THREE.DoubleSide })
   );
-  lamp.position.set(6.0, 4.5, -2.0);
+  lamp.position.set(6.2, 4.2, -2.6);
   lamp.lookAt(0, 0, 0);
   envScene.add(lamp);
 
-  // 底部浅木桌面漫反射
+  // 底部胡桃木桌面漫反射
   const bounce = new THREE.Mesh(
     new THREE.PlaneGeometry(24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xc9ab88, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0x7b5b40, side: THREE.DoubleSide })
   );
   bounce.position.set(0, -3.5, 0);
   bounce.rotation.x = -Math.PI * 0.5;
   envScene.add(bounce);
 
-  const rt = pmrem.fromScene(envScene, 0.05);
+  const rt = pmrem.fromScene(envScene, 0.04);
   envScene.traverse(o => {
     if (o.geometry) o.geometry.dispose();
     if (o.material) o.material.dispose();
@@ -131,13 +132,13 @@ export function createLightWoodDeskTextures() {
   let seed = 313;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  // 柔和浅原木暖米底色（低饱和、护眼治愈）
-  g.fillStyle = '#e5cfb5';
+  // 温润焦糖浅橡木底色（比浅色捏捏略沉两度，清晰衬托主体轮廓与高光）
+  g.fillStyle = '#b68c64';
   g.fillRect(0, 0, S, S);
   bg.fillStyle = '#808080';
   bg.fillRect(0, 0, S, S);
 
-  // 细腻无缝自然木纹（微倾斜向纹理，与参考图一致）
+  // 细腻无缝自然木纹（微倾斜向纹理）
   g.save();
   bg.save();
   g.translate(S * 0.5, S * 0.5);
@@ -153,20 +154,20 @@ export function createLightWoodDeskTextures() {
     const ring = Math.sin((y + wave) * 0.14) * 0.5 + 0.5;
     const fine = Math.sin((y + wave * 0.5) * 0.52) * 0.5 + 0.5;
     const v = ring * 0.72 + fine * 0.28;
-    const r = Math.round(216 + v * 20 + (rnd() - 0.5) * 2.5);
-    const gr = Math.round(191 + v * 21 + (rnd() - 0.5) * 2.5);
-    const b = Math.round(162 + v * 20 + (rnd() - 0.5) * 2.5);
+    const r = Math.round(156 + v * 34 + (rnd() - 0.5) * 3);
+    const gr = Math.round(116 + v * 30 + (rnd() - 0.5) * 3);
+    const b = Math.round(80 + v * 25 + (rnd() - 0.5) * 2.5);
     g.fillStyle = `rgb(${r},${gr},${b})`;
     g.fillRect(0, y, W, 2);
 
-    const bv = Math.round(122 + v * 14);
+    const bv = Math.round(118 + v * 20);
     bg.fillStyle = `rgb(${bv},${bv},${bv})`;
     bg.fillRect(0, y, W, 2);
   }
 
-  for (let i = 0; i < 1200; i++) {
+  for (let i = 0; i < 1400; i++) {
     const x = rnd() * W, y = rnd() * W, len = 35 + rnd() * 140;
-    g.strokeStyle = rnd() < 0.5 ? 'rgba(155, 118, 84, 0.075)' : 'rgba(255, 248, 236, 0.09)';
+    g.strokeStyle = rnd() < 0.55 ? 'rgba(92, 58, 30, 0.14)' : 'rgba(232, 198, 158, 0.10)';
     g.lineWidth = 1;
     g.beginPath();
     g.moveTo(x, y);
@@ -176,18 +177,17 @@ export function createLightWoodDeskTextures() {
   g.restore();
   bg.restore();
 
-  // 叠加自然午后斜向窗光与柔和光影残影（对齐实拍桌面光感）
+  // 柔和斜向午后窗光（降低泛白度，保留桌面温润质感）
   const sunGrd = g.createLinearGradient(0, 0, S, S);
-  sunGrd.addColorStop(0, 'rgba(92, 62, 34, 0.14)');
-  sunGrd.addColorStop(0.24, 'rgba(255, 246, 230, 0.20)');
-  sunGrd.addColorStop(0.46, 'rgba(255, 250, 240, 0.26)');
-  sunGrd.addColorStop(0.70, 'rgba(135, 96, 58, 0.08)');
-  sunGrd.addColorStop(0.86, 'rgba(255, 244, 224, 0.14)');
-  sunGrd.addColorStop(1, 'rgba(84, 54, 28, 0.16)');
+  sunGrd.addColorStop(0, 'rgba(62, 36, 16, 0.18)');
+  sunGrd.addColorStop(0.28, 'rgba(255, 236, 206, 0.10)');
+  sunGrd.addColorStop(0.48, 'rgba(255, 242, 220, 0.14)');
+  sunGrd.addColorStop(0.72, 'rgba(84, 52, 24, 0.12)');
+  sunGrd.addColorStop(1, 'rgba(56, 32, 14, 0.20)');
   g.fillStyle = sunGrd;
   g.fillRect(0, 0, S, S);
 
-  // 柔和斜向百叶/窗棂光影残影带
+  // 柔和斜向窗棂光影带
   g.save();
   g.translate(S * 0.5, S * 0.5);
   g.rotate(-0.42);
@@ -195,7 +195,7 @@ export function createLightWoodDeskTextures() {
     const sy = i * 240;
     const band = g.createLinearGradient(0, sy - 90, 0, sy + 90);
     band.addColorStop(0, 'rgba(255,255,255,0)');
-    band.addColorStop(0.5, i % 2 === 0 ? 'rgba(255, 248, 232, 0.16)' : 'rgba(98, 66, 36, 0.11)');
+    band.addColorStop(0.5, i % 2 === 0 ? 'rgba(255, 240, 214, 0.11)' : 'rgba(68, 40, 18, 0.14)');
     band.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = band;
     g.fillRect(-S, sy - 90, S * 2, 180);
@@ -249,26 +249,26 @@ export function renderPouchOverlayCanvas(canvas, meta) {
     g.closePath();
   };
 
-  // 1. 袋子落在浅木桌上的柔和暖棕投影（右下偏移，更立体）
+  // 1. 袋子落在木桌上的清晰暖棕投影（增强立体悬浮与主体分离感）
   g.save();
-  g.shadowColor = 'rgba(86, 54, 24, 0.34)';
-  g.shadowBlur = 42;
-  g.shadowOffsetX = 20;
-  g.shadowOffsetY = 28;
+  g.shadowColor = 'rgba(46, 24, 10, 0.48)';
+  g.shadowBlur = 36;
+  g.shadowOffsetX = 18;
+  g.shadowOffsetY = 26;
   pouchPath(4);
-  g.fillStyle = 'rgba(255, 250, 242, 0.08)';
+  g.fillStyle = 'rgba(255, 250, 242, 0.05)';
   g.fill();
   g.restore();
 
-  // 2. 透明 PVC 袋子本体微弱乳白玻璃光泽底膜
+  // 2. 透明 PVC 袋子本体：中央完全晶莹通透不泛白，仅四周折边带细腻玻璃光泽
   g.save();
   pouchPath(0);
   const bodyGrd = g.createLinearGradient(m, m, S - m, S - m);
-  bodyGrd.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
-  bodyGrd.addColorStop(0.28, 'rgba(255, 255, 255, 0.04)');
-  bodyGrd.addColorStop(0.55, 'rgba(255, 255, 255, 0.02)');
-  bodyGrd.addColorStop(0.82, 'rgba(255, 255, 255, 0.14)');
-  bodyGrd.addColorStop(1, 'rgba(240, 232, 224, 0.22)');
+  bodyGrd.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+  bodyGrd.addColorStop(0.22, 'rgba(255, 255, 255, 0.015)');
+  bodyGrd.addColorStop(0.50, 'rgba(255, 255, 255, 0.005)');
+  bodyGrd.addColorStop(0.78, 'rgba(255, 255, 255, 0.03)');
+  bodyGrd.addColorStop(1, 'rgba(240, 232, 224, 0.14)');
   g.fillStyle = bodyGrd;
   g.fill();
   g.clip();
@@ -394,14 +394,14 @@ export function boiledEggShape(x, y, z) {
 }
 
 export function boiledEggShellGrad(x, y, z) {
-  // 参考图同款：高级低饱和淡青色咸鸭蛋壳 + 极细微哑光蛋壳质感
+  // 清透淡青鸭蛋壳（与暖焦糖木桌形成冷暖色彩对比，立体更鲜明）
   const micro = Math.sin(x * 74 + z * 82 + y * 60) * Math.cos(z * 68 - x * 71);
-  const speck = micro > 0.90 ? 0.045 : 0;
+  const speck = micro > 0.90 ? 0.055 : 0;
   const soft = 0.02 * Math.sin(x * 12 + z * 10);
   const top = sm01((y - 0.1) / 0.85);
-  const r = 0.72 + 0.04 * top - speck + soft;
-  const g = 0.84 + 0.03 * top - speck + soft;
-  const b = 0.79 + 0.03 * top - speck + soft;
+  const r = 0.63 + 0.06 * top - speck + soft;
+  const g = 0.85 + 0.04 * top - speck + soft;
+  const b = 0.79 + 0.04 * top - speck + soft;
   return lin([r, g, b]);
 }
 
@@ -480,9 +480,9 @@ export function mochiShellGrad(x, y, z) {
   const topMask = sm01((y - 0.56) / 0.36) * (1 - sm01((rTop - 0.30) / 0.62));
   const dust = 0.03 * Math.sin(x * 58 + z * 52) * Math.cos(y * 44);
   const matcha = Math.max(0, Math.min(1, topMask + dust * 2.2 * topMask));
-  const r = 0.96 * (1 - matcha) + 0.40 * matcha + dust * 0.4;
-  const g = 0.95 * (1 - matcha) + 0.62 * matcha + dust * 0.4;
-  const b = 0.91 * (1 - matcha) + 0.30 * matcha + dust * 0.3;
+  const r = 0.98 * (1 - matcha) + 0.28 * matcha + dust * 0.35;
+  const g = 0.97 * (1 - matcha) + 0.58 * matcha + dust * 0.35;
+  const b = 0.94 * (1 - matcha) + 0.20 * matcha + dust * 0.25;
   return lin([r, g, b]);
 }
 
@@ -676,17 +676,18 @@ export function createToyProps(scene) {
   const pouchMat = new THREE.MeshPhysicalMaterial({
     map: pouchTex,
     transparent: true,
-    opacity: 0.96,
-    roughness: 0.11,
+    opacity: 0.94,
+    roughness: 0.10,
     metalness: 0.0,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
-    reflectivity: 0.95,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 0.72,
+    reflectivity: 0.92,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
-  // 注入动态塑料高光褶皱着色：按压凹陷与放射状折痕处叠加清透 PVC 膜反光与微弱边缘菲涅尔
+  // 注入动态塑料高光褶皱着色：静止时保持袋面晶莹通透不泛白，按压凹陷与放射状折痕处闪烁清晰高光
   pouchMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float crease;\nvarying float vCrease;')
@@ -699,17 +700,16 @@ export function createToyProps(scene) {
           vec3 N = normalize(vNormal);
           vec3 V = normalize(vViewPosition);
           float ndv = abs(dot(N, V));
-          float fresnel = pow(1.0 - ndv, 2.4);
-          // 窗光斜向反射条纹（随法线褶皱剧烈闪烁，模拟透明塑料袋反光）
-          vec3 L1 = normalize(vec3(-0.42, 0.78, 0.46));
+          float fresnel = pow(1.0 - ndv, 2.8);
+          vec3 L1 = normalize(vec3(-0.46, 0.76, 0.45));
           vec3 H1 = normalize(L1 + V);
-          float spec1 = pow(max(0.0, abs(dot(N, H1))), 44.0);
-          vec3 L2 = normalize(vec3(0.55, 0.52, -0.65));
+          float spec1 = pow(max(0.0, abs(dot(N, H1))), 64.0);
+          vec3 L2 = normalize(vec3(0.55, 0.50, -0.66));
           vec3 H2 = normalize(L2 + V);
-          float spec2 = pow(max(0.0, abs(dot(N, H2))), 28.0);
-          float sheen = (spec1 * 0.48 + spec2 * 0.24) * (0.28 + vCrease * 1.45) + vCrease * (0.14 + 0.26 * fresnel);
-          gl_FragColor.rgb += vec3(1.0, 0.99, 0.97) * sheen;
-          gl_FragColor.a = min(0.99, gl_FragColor.a + sheen * 0.42);
+          float spec2 = pow(max(0.0, abs(dot(N, H2))), 38.0);
+          float sheen = (spec1 * 0.42 + spec2 * 0.18) * (0.16 + vCrease * 1.65) + vCrease * (0.10 + 0.24 * fresnel);
+          gl_FragColor.rgb += vec3(1.0, 0.99, 0.96) * sheen;
+          gl_FragColor.a = min(0.98, gl_FragColor.a + sheen * 0.34);
         }
         #include <dithering_fragment>`
       );
