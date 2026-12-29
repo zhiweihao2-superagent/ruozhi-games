@@ -990,8 +990,8 @@
   function getAppleGeom() {
     var r = Math.min(viewW * 0.31, viewH * 0.19, 126);
     return {
-      cx: viewW * 0.45,
-      cy: viewH * 0.50,
+      cx: viewW * 0.50,
+      cy: viewH * 0.51,
       r: r,
       drawSize: r * 2.28,
     };
@@ -1053,17 +1053,37 @@
     var iw = im.naturalWidth;
     var ih = im.naturalHeight;
 
-    // Strictly inside 100%-opaque central apple belly
-    var sx = Math.round(iw * 0.25);
-    var sy = Math.round(ih * 0.36);
-    var sw = Math.round(iw * 0.50);
-    var sh = Math.round(ih * 0.42);
-    g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, H);
-    g.save();
-    g.translate(W, 0);
-    g.scale(-1, 1);
-    g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, H);
-    g.restore();
+    if (key === 'pear') {
+      // Dedicated authentic Golden Asian Pear: luminous honey-gold skin + warm russet lenticel dots
+      var pearBg = g.createLinearGradient(0, 0, 0, H);
+      pearBg.addColorStop(0, '#e6c954');
+      pearBg.addColorStop(0.35, '#f2d363');
+      pearBg.addColorStop(0.75, '#e8bc43');
+      pearBg.addColorStop(1, '#d49d2a');
+      g.fillStyle = pearBg;
+      g.fillRect(0, 0, W, H);
+    } else if (key === 'peach') {
+      // Dedicated authentic Velvety Honey Peach: warm cream-gold base blushing into vivid coral-rose cheeks
+      var peachBg = g.createLinearGradient(0, 0, 0, H);
+      peachBg.addColorStop(0, '#f25c78');
+      peachBg.addColorStop(0.38, '#fa98a8');
+      peachBg.addColorStop(0.76, '#ffe0b8');
+      peachBg.addColorStop(1, '#f7c58c');
+      g.fillStyle = peachBg;
+      g.fillRect(0, 0, W, H);
+    } else {
+      // Strictly inside 100%-opaque central apple belly (real photographed Fuji / Green Apple)
+      var sx = Math.round(iw * 0.25);
+      var sy = Math.round(ih * 0.36);
+      var sw = Math.round(iw * 0.50);
+      var sh = Math.round(ih * 0.42);
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, H);
+      g.save();
+      g.translate(W, 0);
+      g.scale(-1, 1);
+      g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, H);
+      g.restore();
+    }
 
     var rnd = makeSeededRng((seed || 1) ^ (key === 'flesh' ? 0x51a7 : 0x9e37));
 
@@ -1102,13 +1122,39 @@
           g.fill();
         });
       }
+    } else if (key === 'peach') {
+      // Honey peach: big soft rosy-coral sun blushes + velvety micro-fuzz grain (no hard apple stripes!)
+      var pBlush = ['rgba(236, 78, 108, 0.42)', 'rgba(244, 114, 134, 0.34)', 'rgba(255, 244, 224, 0.36)', 'rgba(222, 56, 86, 0.30)'];
+      for (var pb = 0; pb < 7; pb++) {
+        var pbx = rnd() * W;
+        var pby = H * (0.08 + rnd() * 0.65);
+        var pbr = 68 + rnd() * 88;
+        var pbCol = pBlush[Math.floor(rnd() * pBlush.length)];
+        drawWrapped(function (ox) {
+          var bg = g.createRadialGradient(pbx + ox, pby, 6, pbx + ox, pby, pbr);
+          bg.addColorStop(0, pbCol);
+          bg.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = bg;
+          g.beginPath();
+          g.arc(pbx + ox, pby, pbr, 0, Math.PI * 2);
+          g.fill();
+        });
+      }
+      // Delicate peach-fuzz velvet micro-texture
+      for (var pf = 0; pf < 220; pf++) {
+        var pfx = rnd() * W;
+        var pfy = rnd() * H;
+        g.fillStyle = rnd() > 0.45 ? 'rgba(255, 250, 242, 0.22)' : 'rgba(214, 96, 118, 0.14)';
+        drawWrapped(function (ox) {
+          g.fillRect(pfx + ox, pfy, 1.5, 1.5);
+        });
+      }
     } else {
-      // Per-apple randomized organic skin variation: blush patches, vertical Fuji streaks, lenticels & water droplets!
+      // Per-fruit randomized organic skin variation: blush patches, striations, lenticels & water droplets!
       var blushPresets = {
         red: ['rgba(250, 204, 110, 0.28)', 'rgba(145, 16, 18, 0.26)', 'rgba(235, 78, 52, 0.22)'],
         green: ['rgba(220, 248, 128, 0.26)', 'rgba(72, 145, 36, 0.24)', 'rgba(248, 232, 145, 0.22)'],
-        pear: ['rgba(252, 224, 118, 0.26)', 'rgba(185, 134, 42, 0.22)', 'rgba(226, 208, 96, 0.22)'],
-        peach: ['rgba(244, 114, 130, 0.28)', 'rgba(254, 218, 152, 0.28)', 'rgba(218, 68, 88, 0.22)'],
+        pear: ['rgba(255, 240, 152, 0.34)', 'rgba(218, 152, 48, 0.26)', 'rgba(246, 202, 82, 0.28)'],
       };
       var pal = blushPresets[key] || blushPresets.red;
 
@@ -1130,25 +1176,29 @@
         });
       }
 
-      // 2. Vertical natural orchard striations / Fuji stripes
-      var stripeN = 24 + Math.floor(rnd() * 20);
-      for (var st = 0; st < stripeN; st++) {
-        var stx = rnd() * W;
-        var stw = 2 + rnd() * 6;
-        var dark = rnd() > 0.48;
-        g.fillStyle = dark ? 'rgba(85, 16, 10, 0.11)' : 'rgba(255, 236, 175, 0.11)';
-        drawWrapped(function (ox) {
-          g.fillRect(stx + ox, 0, stw, H);
-        });
+      // 2. Vertical natural orchard striations (apples only; pears have speckled russet skin)
+      if (key !== 'pear') {
+        var stripeN = 24 + Math.floor(rnd() * 20);
+        for (var st = 0; st < stripeN; st++) {
+          var stx = rnd() * W;
+          var stw = 2 + rnd() * 6;
+          var dark = rnd() > 0.48;
+          g.fillStyle = dark ? 'rgba(85, 16, 10, 0.11)' : 'rgba(255, 236, 175, 0.11)';
+          drawWrapped(function (ox) {
+            g.fillRect(stx + ox, 0, stw, H);
+          });
+        }
       }
 
-      // 3. Natural lenticel speckles / orchard freckles (unmistakable 3D spin cue!)
-      var freckleN = 55 + Math.floor(rnd() * 35);
+      // 3. Natural lenticel speckles / russet pear dots (unmistakable 3D spin cue!)
+      var freckleN = key === 'pear' ? (120 + Math.floor(rnd() * 50)) : (55 + Math.floor(rnd() * 35));
       for (var fr = 0; fr < freckleN; fr++) {
         var frx = rnd() * W;
         var fry = 10 + rnd() * (H - 20);
-        var frr = 0.8 + rnd() * 1.4;
-        g.fillStyle = rnd() > 0.25 ? 'rgba(255, 244, 206, 0.42)' : 'rgba(92, 42, 16, 0.34)';
+        var frr = key === 'pear' ? (0.9 + rnd() * 1.4) : (0.8 + rnd() * 1.4);
+        g.fillStyle = key === 'pear'
+          ? (rnd() > 0.35 ? 'rgba(154, 102, 32, 0.36)' : 'rgba(255, 248, 210, 0.42)')
+          : (rnd() > 0.25 ? 'rgba(255, 244, 206, 0.42)' : 'rgba(92, 42, 16, 0.34)');
         drawWrapped(function (ox) {
           g.beginPath();
           g.arc(frx + ox, fry, frr, 0, Math.PI * 2);
@@ -1156,7 +1206,7 @@
         });
       }
 
-      // 4. Gleaming surface water droplets baked onto the 360° skin so they rotate WITH the apple!
+      // 4. Gleaming surface water droplets baked onto the 360° skin so they rotate WITH the fruit!
       var dropN = 7 + Math.floor(rnd() * 5);
       for (var dr = 0; dr < dropN; dr++) {
         var drx = rnd() * W;
@@ -1164,7 +1214,7 @@
         var drr = 2.6 + rnd() * 3.0;
         drawWrapped(function (ox) {
           var cxD = drx + ox;
-          g.fillStyle = 'rgba(32, 8, 4, 0.30)';
+          g.fillStyle = 'rgba(32, 8, 4, 0.24)';
           g.beginPath();
           g.ellipse(cxD + drr * 0.22, dry + drr * 0.42, drr * 0.95, drr * 0.68, 0, 0, Math.PI * 2);
           g.fill();
@@ -1271,7 +1321,7 @@
         '  } else if (uFruitType > 2.5) {',
         '    // Peach: heart-plump with classic vertical cleft crease',
         '    radProfile = (0.95 + 0.09 * yNorm - 0.12 * yNorm * yNorm) * lobe;',
-        '    float cleft = exp(-pow(abs(lon - 0.4) * 3.8, 2.0)) * 0.055 * smoothstep(-0.7, 0.6, yNorm);',
+        '    float cleft = exp(-pow(abs(lon - 0.4) * 3.4, 2.0)) * 0.088 * smoothstep(-0.75, 0.65, yNorm);',
         '    radProfile -= cleft;',
         '  } else {',
         '    // Apple (Fuji / Green): full upper shoulders, gently tapered base',
@@ -1282,7 +1332,7 @@
         '  float topPit = exp(-rXZ * rXZ * 7.2) * 0.24 * smoothstep(0.05, 0.85, q.y);',
         '  float botPit = exp(-rXZ * rXZ * 9.5) * 0.14 * smoothstep(-0.15, -0.85, q.y);',
         '  vec3 sq = vec3(fq.x / radProfile, (fq.y + topPit - botPit) / 0.94, fq.z / radProfile);',
-        '  float dFruit = (length(sq) - 0.95) * 0.82;',
+        '  float dFruit = (length(sq) - 0.95) * 0.48;',
         '',
         '  // Physical 3D peeled-flesh recession step + subtle carved knife-facet ripples!',
         '  if (uProgress > 0.004) {',
@@ -1293,13 +1343,14 @@
         '  }',
         '',
         '  // 2. Real 3D curved woody stem rising out of the concave top dimple',
-        '  vec3 stA = vec3(0.0, 0.56, 0.0);',
-        '  vec3 stMid = vec3(-0.04, 0.86, 0.02);',
-        '  vec3 stB = vec3(-0.11, 1.12, 0.05);',
+        '  float stemLift = (uFruitType > 1.5 && uFruitType < 2.5) ? 0.16 : 0.0;',
+        '  vec3 stA = vec3(0.0, 0.56 + stemLift, 0.0);',
+        '  vec3 stMid = vec3(-0.04, 0.86 + stemLift, 0.02);',
+        '  vec3 stB = vec3(-0.11, 1.12 + stemLift, 0.05);',
         '  float dStem = smin(sdCapsule(q, stA, stMid, 0.048, 0.038), sdCapsule(q, stMid, stB, 0.038, 0.052), 0.04);',
         '',
         '  // 3. Real 3D curved veined green leaf orbiting on the stem',
-        '  vec3 lq = q - vec3(0.03, 0.92, 0.03);',
+        '  vec3 lq = q - vec3(0.03, 0.92 + stemLift, 0.03);',
         '  lq.xy = rot2(-0.52) * lq.xy;',
         '  lq.yz = rot2(0.28) * lq.yz;',
         '  // Arch the leaf gently along its length',
@@ -1366,7 +1417,7 @@
         '  float matId = 0.0;',
         '  float hit = 0.0;',
         '  float minD = 999.0;',
-        '  for (int i = 0; i < 42; i++) {',
+        '  for (int i = 0; i < 56; i++) {',
         '    vec3 p = ro + rd * t;',
         '    vec2 res = mapScene(p);',
         '    minD = min(minD, res.x);',
@@ -1417,9 +1468,15 @@
         '    // Fruit body: sample real photographed 360-degree randomized skin & flesh textures!',
         '    vec3 skinCol = texture2D(uSkinTex, vec2(texU, texV)).rgb;',
         '    vec3 fleshCol = texture2D(uFleshTex, vec2(texU, texV)).rgb;',
-        '    // Keep skin rich & saturated; keep carved flesh warm juicy ivory-gold (never blown-out white)',
-        '    skinCol = pow(clamp(skinCol, 0.0, 1.0), vec3(1.22));',
-        '    fleshCol = mix(fleshCol, vec3(0.90, 0.82, 0.60), 0.18);',
+        '    bool isPeach = uFruitType > 2.5;',
+        '    bool isPear = uFruitType > 1.5 && uFruitType < 2.5;',
+        '    // Deepen apple saturation slightly; keep pear bright honey-gold & peach luminous rosy-cream',
+        '    if (!isPear && !isPeach) {',
+        '      skinCol = pow(clamp(skinCol, 0.0, 1.0), vec3(1.20));',
+        '    }',
+        '    fleshCol = isPeach',
+        '      ? mix(fleshCol, vec3(0.99, 0.88, 0.80), 0.36)',
+        '      : mix(fleshCol, vec3(0.90, 0.82, 0.60), 0.18);',
         '',
         '    float seamY = getSeamY(q);',
         '    float peeled = uProgress > 0.004 ? smoothstep(seamY - 0.012, seamY + 0.016, q.y) : 0.0;',
@@ -1429,15 +1486,22 @@
         '    // Crisp moist ivory cross-section cut edge along the 3D physical ledge',
         '    baseCol = mix(baseCol, vec3(0.98, 0.94, 0.78), rimBand * 0.70);',
         '',
-        '    // Skin is glossy waxy clearcoat; peeled flesh is soft moist matte with carved facets',
-        '    specPow = mix(68.0, 18.0, peeled);',
-        '    specStr = mix(0.58, 0.13, peeled);',
-        '    sssStr = mix(0.08, 0.14, peeled);',
+        '    // Apples: waxy gloss; Pear: satin sheen; Peach: soft velvety fuzz!',
+        '    float skinSpecPow = isPeach ? 14.0 : (isPear ? 36.0 : 68.0);',
+        '    float skinSpecStr = isPeach ? 0.14 : (isPear ? 0.38 : 0.58);',
+        '    specPow = mix(skinSpecPow, 18.0, peeled);',
+        '    specStr = mix(skinSpecStr, 0.13, peeled);',
+        '    sssStr = mix(isPeach ? 0.24 : 0.08, 0.14, peeled);',
         '',
-        '    // Crisp 3D curved window-pane reflection on the glossy unpeeled skin',
-        '    vec3 R = reflect(-V, N);',
-        '    float winGlint = smoothstep(0.84, 0.94, dot(R, Lkey)) * (1.0 - peeled) * 0.24;',
-        '    baseCol += vec3(1.0, 0.98, 0.94) * winGlint;',
+        '    // Crisp 3D curved window-pane reflection on glossy skin (disabled on fuzzy peach!)',
+        '    if (!isPeach) {',
+        '      vec3 R = reflect(-V, N);',
+        '      float winGlint = smoothstep(0.84, 0.94, dot(R, Lkey)) * (1.0 - peeled) * (isPear ? 0.16 : 0.24);',
+        '      baseCol += vec3(1.0, 0.98, 0.94) * winGlint;',
+        '    } else {',
+        '      // Soft velvety peach-fuzz backlight rim',
+        '      baseCol += vec3(1.0, 0.94, 0.92) * fresnel * (1.0 - peeled) * 0.34;',
+        '    }',
         '',
         '    // 3D Brown Bruise obstacle physically rotating on the apple surface',
         '    if (uBumpActive > 0.5) {',
@@ -2360,6 +2424,7 @@
     var key = btn.getAttribute('data-fruit');
     if (!FRUITS[key]) return;
     state.fruitKey = key;
+    state.appleSeed = Math.floor(Math.random() * 1e9);
     var chips = fruitBar.querySelectorAll('.fruit-chip');
     for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
     btn.classList.add('active');
