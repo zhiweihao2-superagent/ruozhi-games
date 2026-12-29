@@ -994,14 +994,51 @@
     };
   }
 
+  // ==========================================
+  // 7B. PHOTOREALISTIC STUDIO SPRITE LOADER
+  // ==========================================
+  var STUDIO_ASSETS = {
+    kitchen: './assets/kitchen-bg.jpg',
+    red: './assets/apple-red.png',
+    green: './assets/apple-green.png',
+    pear: './assets/apple-pear.png',
+    peach: './assets/apple-peach.png',
+    flesh: './assets/apple-flesh.png',
+    knife: './assets/paring-knife.png',
+  };
+  var sprites = {};
+  Object.keys(STUDIO_ASSETS).forEach(function (k) {
+    var im = new Image();
+    im.src = STUDIO_ASSETS[k];
+    sprites[k] = im;
+  });
+  function imgOk(im) {
+    return Boolean(im && im.complete && im.naturalWidth > 0);
+  }
+
   function drawSunlitKitchenScene(geom) {
-    var kc = getKitchenSceneCanvas(Math.round(viewW), Math.round(viewH));
-    ctx.drawImage(kc, 0, 0, viewW, viewH);
+    // 1. Real Studio Sunlit Wooden Kitchen Photo Background (cover-fit)
+    if (imgOk(sprites.kitchen)) {
+      var im = sprites.kitchen;
+      var sc = Math.max(viewW / im.naturalWidth, viewH / im.naturalHeight);
+      var dw = im.naturalWidth * sc;
+      var dh = im.naturalHeight * sc;
+      ctx.drawImage(im, (viewW - dw) * 0.5, (viewH - dh) * 0.5, dw, dh);
+      // Soft dark vignette at top for crisp HUD readability
+      var topV = ctx.createLinearGradient(0, 0, 0, viewH * 0.24);
+      topV.addColorStop(0, 'rgba(38, 18, 6, 0.52)');
+      topV.addColorStop(1, 'rgba(38, 18, 6, 0)');
+      ctx.fillStyle = topV;
+      ctx.fillRect(0, 0, viewW, viewH * 0.24);
+    } else {
+      var kc = getKitchenSceneCanvas(Math.round(viewW), Math.round(viewH));
+      ctx.drawImage(kc, 0, 0, viewW, viewH);
+    }
 
     // Gentle floating golden dust motes drifting in morning sunlight
     ctx.save();
     for (var m = 0; m < 10; m++) {
-      var mx = ((m * 97 + state.time * (5 + (m % 3) * 3)) % (viewW * 0.7)) + viewW * 0.05;
+      var mx = ((m * 97 + state.time * (5 + (m % 3) * 3)) % (viewW * 0.72)) + viewW * 0.05;
       var my = ((m * 73 + Math.sin(state.time * 0.8 + m) * 18) % (viewH * 0.52)) + viewH * 0.14;
       var ma = 0.22 + 0.18 * Math.sin(state.time * 2.1 + m * 1.7);
       ctx.fillStyle = 'rgba(255, 250, 220, ' + ma.toFixed(2) + ')';
@@ -1011,20 +1048,20 @@
     }
     ctx.restore();
 
-    // Realistic double-layered grounded contact shadow under the 3D apple on oak table
-    var shadowY = geom.cy + geom.r * 0.99;
-    var shOuter = ctx.createRadialGradient(geom.cx + 8, shadowY + 2, 14, geom.cx + 8, shadowY + 2, geom.r * 1.15);
-    shOuter.addColorStop(0, 'rgba(42, 16, 4, 0.42)');
-    shOuter.addColorStop(0.55, 'rgba(48, 20, 6, 0.18)');
-    shOuter.addColorStop(1, 'rgba(48, 20, 6, 0)');
+    // Realistic double-layered grounded contact shadow under the apple on the oak tabletop
+    var shadowY = geom.cy + geom.r * 1.12;
+    var shOuter = ctx.createRadialGradient(geom.cx + 10, shadowY + 4, 14, geom.cx + 10, shadowY + 4, geom.r * 1.18);
+    shOuter.addColorStop(0, 'rgba(38, 16, 4, 0.46)');
+    shOuter.addColorStop(0.55, 'rgba(42, 18, 6, 0.20)');
+    shOuter.addColorStop(1, 'rgba(42, 18, 6, 0)');
     ctx.fillStyle = shOuter;
     ctx.beginPath();
-    ctx.ellipse(geom.cx + 8, shadowY + 2, geom.r * 1.15, 24, 0, 0, Math.PI * 2);
+    ctx.ellipse(geom.cx + 10, shadowY + 4, geom.r * 1.18, 24, 0, 0, Math.PI * 2);
     ctx.fill();
 
     var shCore = ctx.createRadialGradient(geom.cx + 2, shadowY, 4, geom.cx + 2, shadowY, geom.r * 0.58);
-    shCore.addColorStop(0, 'rgba(26, 8, 2, 0.56)');
-    shCore.addColorStop(1, 'rgba(26, 8, 2, 0)');
+    shCore.addColorStop(0, 'rgba(22, 8, 2, 0.58)');
+    shCore.addColorStop(1, 'rgba(22, 8, 2, 0)');
     ctx.fillStyle = shCore;
     ctx.beginPath();
     ctx.ellipse(geom.cx + 2, shadowY, geom.r * 0.58, 12, 0, 0, Math.PI * 2);
@@ -1033,12 +1070,10 @@
 
   function drawWaterDroplet(x, y, r) {
     ctx.save();
-    // Tiny dark contact shadow below droplet
     ctx.fillStyle = 'rgba(40, 8, 4, 0.28)';
     ctx.beginPath();
     ctx.ellipse(x + r * 0.18, y + r * 0.45, r * 0.92, r * 0.65, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Translucent water lens
     var dg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
     dg.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
     dg.addColorStop(0.55, 'rgba(255, 250, 240, 0.16)');
@@ -1048,7 +1083,6 @@
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    // Crisp pinpoint specular reflection
     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
     ctx.beginPath();
     ctx.arc(x - r * 0.32, y - r * 0.32, Math.max(0.9, r * 0.28), 0, Math.PI * 2);
@@ -1057,70 +1091,75 @@
   }
 
   function draw3DAppleAndPeel(geom, fruit) {
-    var baked = getFruitBaked(state.fruitKey);
     var cx = geom.cx;
     var cy = geom.cy;
     var r = geom.r;
-    var ds = geom.drawSize;
+    var ds = r * 2.75; // Studio apple PNG includes top stem & leaf padding
     var dx = cx - ds * 0.5;
-    var dy = cy - ds * 0.5;
+    var dy = cy - ds * 0.54;
 
-    // 1. Draw True 3D Ray-Traced Fruit Skin (cross-fading between pre-baked rotation frames)
-    var fExact = state.rotPhase * BAKE_FRAMES;
-    var f0 = Math.floor(fExact) % BAKE_FRAMES;
-    var f1 = (f0 + 1) % BAKE_FRAMES;
-    var frac = fExact - Math.floor(fExact);
+    var appleImg = sprites[state.fruitKey] || sprites.red;
+    var fleshImg = sprites.flesh;
+
+    // Gentle tactile rocking/rotation pulse as user glides knife!
+    var rockAng = state.phase === 'peeling'
+      ? Math.sin(state.rotPhase * Math.PI * 4) * 0.032 + state.knifeOffsetX * 0.025
+      : Math.sin(state.time * 1.4) * 0.015;
+
+    // Seam Y moves smoothly across the apple body (excluding top stem/leaf region)
+    var bodyTopY = dy + ds * 0.27;
+    var bodyBotY = dy + ds * 0.87;
+    var seamY = bodyTopY + state.appleProgress * (bodyBotY - bodyTopY);
 
     ctx.save();
-    ctx.drawImage(baked.skinFrames[f0], dx, dy, ds, ds);
-    if (frac > 0.02) {
-      ctx.globalAlpha = frac;
-      ctx.drawImage(baked.skinFrames[f1], dx, dy, ds, ds);
-      ctx.globalAlpha = 1;
+    ctx.translate(cx, cy);
+    ctx.rotate(rockAng);
+    ctx.translate(-cx, -cy);
+
+    if (imgOk(appleImg)) {
+      // 1. Draw Studio Photorealistic Whole Apple (with real water droplets, stem & veined leaf!)
+      ctx.drawImage(appleImg, dx, dy, ds, ds);
+
+      // 2. Reveal Studio Photorealistic Peeled Juicy Flesh on Top Portion!
+      if (state.appleProgress > 0.004 && imgOk(fleshImg)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + ds, dy);
+        ctx.lineTo(dx + ds, seamY + 4);
+        ctx.bezierCurveTo(cx + r * 0.42, seamY + 13, cx + r * 0.02, seamY + 4, cx - r * 0.30, seamY - 4);
+        ctx.bezierCurveTo(cx - r * 0.60, seamY - 9, cx - r * 0.88, seamY - 7, dx, seamY - 12);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(fleshImg, dx, dy, ds, ds);
+        ctx.restore();
+
+        // Crisp beveled creamy skin-thickness lip + subtle shadow along the freshly cut seam
+        ctx.strokeStyle = 'rgba(255, 250, 226, 0.82)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.78, seamY - 7);
+        ctx.bezierCurveTo(cx - r * 0.36, seamY - 5, cx + r * 0.20, seamY + 9, cx + r * 0.78, seamY + 4);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(72, 16, 10, 0.32)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.78, seamY - 5);
+        ctx.bezierCurveTo(cx - r * 0.36, seamY - 3, cx + r * 0.20, seamY + 11, cx + r * 0.78, seamY + 6);
+        ctx.stroke();
+      }
+    } else {
+      // Fallback to 3D PBR baked apple while studio PNG loads
+      var baked = getFruitBaked(state.fruitKey);
+      ctx.drawImage(baked.skinFrames[0], cx - geom.drawSize * 0.5, cy - geom.drawSize * 0.5, geom.drawSize, geom.drawSize);
     }
-
-    // 2. Reveal True 3D Juicy Peeled Flesh on Top Portion (organic scalloped knife-peel edge!)
-    var seamY = cy - r * 0.74 + state.appleProgress * (r * 1.48);
-    if (state.appleProgress > 0.004) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(dx, dy);
-      ctx.lineTo(dx + ds, dy);
-      ctx.lineTo(dx + ds, seamY + 5);
-      // Gentle realistic scalloped knife-bite edge across the front
-      ctx.bezierCurveTo(cx + r * 0.45, seamY + 14, cx + r * 0.05, seamY + 4, cx - r * 0.28, seamY - 4);
-      ctx.bezierCurveTo(cx - r * 0.58, seamY - 10, cx - r * 0.85, seamY - 8, dx, seamY - 13);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(baked.flesh, dx, dy, ds, ds);
-      ctx.restore();
-
-      // Pale creamy beveled skin-thickness rim + crisp dark shadow under cut seam
-      ctx.strokeStyle = 'rgba(255, 249, 224, 0.85)';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.90, seamY - 9);
-      ctx.bezierCurveTo(cx - r * 0.40, seamY - 7, cx + r * 0.22, seamY + 10, cx + r * 0.90, seamY + 5);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(72, 16, 10, 0.36)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.90, seamY - 7);
-      ctx.bezierCurveTo(cx - r * 0.40, seamY - 5, cx + r * 0.22, seamY + 12, cx + r * 0.90, seamY + 7);
-      ctx.stroke();
-    }
-
-    // Glistening fresh studio water droplets on the apple!
-    drawWaterDroplet(cx - r * 0.48, cy - r * 0.14, 3.6);
-    drawWaterDroplet(cx - r * 0.36, cy + r * 0.18, 2.8);
-    drawWaterDroplet(cx + r * 0.14, cy - r * 0.22, 2.5);
 
     // 3. Visible Organic Bruise / Knot approaching blade
     if (state.bumpActive) {
       var distLeft = Math.max(0, state.nextBumpAt - state.appleProgress);
       var norm = distLeft / 0.10;
-      var bx = cx + r * 0.34 - norm * r * 0.90;
+      var bx = cx + r * 0.32 - norm * r * 0.88;
       var by = seamY + 10;
       var bGrad = ctx.createRadialGradient(bx, by, 2, bx, by, 13);
       bGrad.addColorStop(0, '#3b1604');
@@ -1138,107 +1177,38 @@
     }
     ctx.restore();
 
-    // 4. Sculpted 3D Woody Stem + Multi-Veined Sunlit Leaf (drawn OVER top shoulder with cast shadow!)
-    ctx.save();
-    // Soft cast shadow of leaf & stem on apple top shoulder
-    ctx.fillStyle = 'rgba(48, 16, 4, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(cx - r * 0.26, cy - r * 0.72, r * 0.28, r * 0.09, 0.12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Curved woody stem with bark highlight & flared top pith end
-    var stemG = ctx.createLinearGradient(cx - 8, cy - r * 1.12, cx + 18, cy - r * 0.72);
-    stemG.addColorStop(0, '#3d1c08');
-    stemG.addColorStop(0.45, '#8a4c1e');
-    stemG.addColorStop(0.8, '#5c2d0e');
-    stemG.addColorStop(1, '#2b1204');
-    ctx.strokeStyle = stemG;
-    ctx.lineWidth = 8.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r * 0.68);
-    ctx.quadraticCurveTo(cx + 1, cy - r * 1.06, cx + 14, cy - r * 1.22);
-    ctx.stroke();
-    // Pale woody bark highlight ridge
-    ctx.strokeStyle = 'rgba(245, 210, 165, 0.42)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 2, cy - r * 0.72);
-    ctx.quadraticCurveTo(cx - 1, cy - r * 1.05, cx + 11, cy - r * 1.20);
-    ctx.stroke();
-    // Top cut-end pith oval
-    ctx.fillStyle = '#c49664';
-    ctx.beginPath();
-    ctx.ellipse(cx + 14, cy - r * 1.22, 5.5, 3.2, 0.42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#4a230a';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Sculpted glossy 3D green leaf extending gracefully to upper-left (just like cover!)
-    var leafG = ctx.createLinearGradient(cx - r * 0.78, cy - r * 1.15, cx - 2, cy - r * 0.80);
-    leafG.addColorStop(0, '#86cc42');
-    leafG.addColorStop(0.42, fruit.leafA);
-    leafG.addColorStop(1, fruit.leafB);
-    ctx.fillStyle = leafG;
-    ctx.beginPath();
-    ctx.moveTo(cx - 2, cy - r * 0.90);
-    ctx.bezierCurveTo(cx - r * 0.24, cy - r * 1.32, cx - r * 0.64, cy - r * 1.22, cx - r * 0.80, cy - r * 0.98);
-    ctx.bezierCurveTo(cx - r * 0.56, cy - r * 0.76, cx - r * 0.20, cy - r * 0.80, cx - 2, cy - r * 0.90);
-    ctx.closePath();
-    ctx.fill();
-
-    // Leaf sunlit upper sheen + central midrib + 5 branching veins
-    ctx.strokeStyle = 'rgba(232, 255, 195, 0.68)';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(cx - 4, cy - r * 0.91);
-    ctx.quadraticCurveTo(cx - r * 0.40, cy - r * 1.06, cx - r * 0.74, cy - r * 0.99);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(220, 252, 185, 0.36)';
-    ctx.lineWidth = 1.1;
-    for (var v = 1; v <= 4; v++) {
-      var vt = v / 5;
-      var vx = cx - 4 - vt * (r * 0.66);
-      var vy = cy - r * (0.91 + Math.sin(vt * Math.PI) * 0.11);
-      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx - 11, vy - 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx - 10, vy + 9); ctx.stroke();
-    }
-    ctx.restore();
-
-    // 5. Guided Golden Dotted Peel Track (prominent on ready screen, fades cleanly while peeling!)
+    // 4. Guided Golden Dotted Peel Track on ready screen
     if (state.phase === 'ready') {
       ctx.save();
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.94)';
       ctx.lineWidth = 3;
       ctx.setLineDash([7, 7]);
       ctx.lineDashOffset = -state.time * 42;
       ctx.beginPath();
-      ctx.moveTo(cx - r * 0.72, seamY - 3);
-      ctx.quadraticCurveTo(cx, seamY + 12, cx + r * 0.72, seamY + 3);
+      ctx.moveTo(cx - r * 0.68, seamY - 3);
+      ctx.quadraticCurveTo(cx, seamY + 12, cx + r * 0.68, seamY + 3);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
     }
 
-    // 6. Pixar-Grade 3D Twisted Helical Peel Ribbon with Creamy Flesh Thickness!
+    // 5. Pixar-Grade 3D Twisted Helical Peel Ribbon
     var contactX = cx + r * 0.34 + state.knifeOffsetX * 22;
-    var contactY = seamY + 6;
+    var contactY = seamY + 5;
     if (state.lengthCm > 0.3) {
       draw3DTwistedRibbon(contactX, contactY, fruit);
     }
 
-    // 7. Sculpted Beveled Stainless-Steel & Oak-Handle Paring Knife
+    // 6. Real Studio Photorealistic Paring Knife
     drawRealisticKnife(contactX, contactY);
 
-    // 8. Animated Finger Guide on ready screen
+    // 7. Animated Finger Guide on ready screen
     if (state.phase === 'ready') {
       var wave = Math.sin(state.time * 3.2);
-      var gx = cx + wave * (r * 0.64);
+      var gx = cx + wave * (r * 0.62);
       var gy = seamY + 46;
       ctx.save();
-      ctx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.30)';
       ctx.beginPath();
       ctx.arc(gx, gy, 24, 0, Math.PI * 2);
       ctx.fill();
@@ -1295,7 +1265,6 @@
         var h0 = ribbonHalfH * tipScale;
         var h1 = ribbonHalfH * (i + 1 > totalSteps - 7 ? Math.max(0.18, (totalSteps - (i + 1)) / 7) : 1.0);
 
-        // Soft ambient drop shadow
         ctx.fillStyle = 'rgba(32, 10, 4, 0.18)';
         ctx.beginPath();
         ctx.moveTo(p0.x + 5, p0.y - h0 + 7);
@@ -1305,7 +1274,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Main curved peel face
         ctx.fillStyle = 'rgb(' + rC + ',' + gC + ',' + bC + ')';
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y - h0);
@@ -1315,7 +1283,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Visible creamy-white inner apple-flesh thickness along BOTH cut rims!
         ctx.strokeStyle = 'rgba(255, 248, 218, 0.85)';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1339,109 +1306,25 @@
   function drawRealisticKnife(contactX, contactY) {
     ctx.save();
     var vib = state.glideSpeed > 0.1 ? Math.sin(state.time * 48) * (1 + state.glideSpeed * 2.0) : 0;
-    var tilt = -0.46 - Math.min(0.18, state.glideSpeed * 0.14);
+    var tilt = -0.44 - Math.min(0.16, state.glideSpeed * 0.12);
     ctx.translate(contactX + vib * 0.35, contactY + vib * 0.22);
     ctx.rotate(tilt);
 
     // Realistic soft contact shadow cast onto the apple
-    ctx.fillStyle = 'rgba(24, 8, 2, 0.30)';
+    ctx.fillStyle = 'rgba(24, 8, 2, 0.28)';
     ctx.beginPath();
-    ctx.ellipse(28, 14, 72, 11, 0.04, 0, Math.PI * 2);
+    ctx.ellipse(42, 16, 84, 11, 0.04, 0, Math.PI * 2);
     ctx.fill();
 
-    // Upper satin stainless-steel blade body
-    var bladeTopG = ctx.createLinearGradient(-44, -14, 48, 4);
-    bladeTopG.addColorStop(0, '#e2e8f0');
-    bladeTopG.addColorStop(0.35, '#cbd5e1');
-    bladeTopG.addColorStop(0.7, '#94a3b8');
-    bladeTopG.addColorStop(1, '#64748b');
-    ctx.fillStyle = bladeTopG;
-    ctx.beginPath();
-    ctx.moveTo(-46, 4);
-    ctx.quadraticCurveTo(-16, -15, 48, -12);
-    ctx.lineTo(48, 10);
-    ctx.quadraticCurveTo(-8, 13, -46, 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Lower razor-honed angled bevel catching bright window reflection!
-    var bevelG = ctx.createLinearGradient(-44, 2, 46, 12);
-    bevelG.addColorStop(0, '#ffffff');
-    bevelG.addColorStop(0.5, '#f1f5f9');
-    bevelG.addColorStop(1, '#cbd5e1');
-    ctx.fillStyle = bevelG;
-    ctx.beginPath();
-    ctx.moveTo(-46, 4);
-    ctx.quadraticCurveTo(-10, 6, 47, 4);
-    ctx.lineTo(47, 10);
-    ctx.quadraticCurveTo(-8, 13, -46, 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Crisp spine metallic glint
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-44, 3);
-    ctx.quadraticCurveTo(-16, -14, 47, -11);
-    ctx.stroke();
-
-    // 3D brushed steel bolster collar with vertical specular bar
-    var bolG = ctx.createLinearGradient(46, -13, 46, 12);
-    bolG.addColorStop(0, '#f8fafc');
-    bolG.addColorStop(0.3, '#94a3b8');
-    bolG.addColorStop(0.7, '#475569');
-    bolG.addColorStop(1, '#cbd5e1');
-    ctx.fillStyle = bolG;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(46, -13, 12, 24, 3) : ctx.fillRect(46, -13, 12, 24);
-    ctx.fill();
-
-    // Sculpted ergonomic light-oak wooden handle (vertical 3D cylindrical lighting!)
-    var handleG = ctx.createLinearGradient(58, -16, 58, 16);
-    handleG.addColorStop(0, '#e3a668');
-    handleG.addColorStop(0.28, '#c58040');
-    handleG.addColorStop(0.72, '#8b4a1b');
-    handleG.addColorStop(1, '#4c2208');
-    ctx.fillStyle = handleG;
-    ctx.beginPath();
-    ctx.moveTo(58, -11);
-    ctx.bezierCurveTo(96, -16, 134, -15, 146, -11);
-    ctx.quadraticCurveTo(158, -6, 158, 2);
-    ctx.quadraticCurveTo(156, 13, 142, 13);
-    ctx.bezierCurveTo(114, 14, 84, 15, 58, 11);
-    ctx.closePath();
-    ctx.fill();
-
-    // Fine wooden grain streaks along handle
-    ctx.strokeStyle = 'rgba(72, 30, 8, 0.22)';
-    ctx.lineWidth = 1.2;
-    for (var wy = -7; wy <= 8; wy += 5) {
-      ctx.beginPath();
-      ctx.moveTo(62, wy);
-      ctx.quadraticCurveTo(106, wy + (wy > 0 ? 2 : -2), 148, wy);
-      ctx.stroke();
+    if (imgOk(sprites.knife)) {
+      var kw = 228;
+      var kh = kw * (sprites.knife.naturalHeight / sprites.knife.naturalWidth);
+      // Anchor blade cutting edge right at (0, 0)
+      ctx.drawImage(sprites.knife, -58, -kh * 0.56, kw, kh);
+    } else {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-44, -8, 160, 16);
     }
-
-    // Warm sunlit upper highlight along wooden handle spine
-    ctx.strokeStyle = 'rgba(255, 236, 200, 0.48)';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(64, -8);
-    ctx.quadraticCurveTo(106, -12, 144, -9);
-    ctx.stroke();
-
-    // 3D recessed stainless steel rivets
-    [82, 120].forEach(function (rx) {
-      ctx.fillStyle = '#3b1905';
-      ctx.beginPath(); ctx.arc(rx + 0.8, 0.8, 3.8, 0, Math.PI * 2); ctx.fill();
-      var rvG = ctx.createRadialGradient(rx - 1, -1, 0.5, rx, 0, 3.5);
-      rvG.addColorStop(0, '#ffffff');
-      rvG.addColorStop(0.6, '#cbd5e1');
-      rvG.addColorStop(1, '#64748b');
-      ctx.fillStyle = rvG;
-      ctx.beginPath(); ctx.arc(rx, 0, 3.3, 0, Math.PI * 2); ctx.fill();
-    });
 
     ctx.restore();
   }
