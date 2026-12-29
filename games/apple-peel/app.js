@@ -2,36 +2,84 @@
   'use strict';
 
   // ==========================================
-  // 1. XIAOHONGSHU MINI-TOOL SDK BRIDGE
+  // 1. XIAOHONGSHU MINI-TOOL SDK BRIDGE (window.xhs.miniTool)
   // ==========================================
-  var xhs = typeof window !== 'undefined' && window.xhs ? window.xhs : null;
-
-  function applySafeTop() {
-    var topPad = 12;
-    try {
-      if (xhs && typeof xhs.getWindowInfo === 'function') {
-        var info = xhs.getWindowInfo();
-        if (info) {
-          var sb = info.statusBarHeight || (info.safeArea && info.safeArea.top) || 0;
-          if (sb > 0) topPad = Math.max(12, Math.min(64, sb + 6));
-        }
-      }
-    } catch (_) {}
-    document.documentElement.style.setProperty('--xhs-safe-top', topPad + 'px');
+  function getMiniTool() {
+    return (typeof window !== 'undefined' && window.xhs && window.xhs.miniTool) ? window.xhs.miniTool : null;
   }
 
-  function keepScreenOn() {
-    try {
-      if (xhs && typeof xhs.setKeepScreenOn === 'function') {
-        xhs.setKeepScreenOn({ keepScreenOn: true });
-      }
-    } catch (_) {}
+  function applyWindowInfoRects(info) {
+    if (!info) return false;
+    var safeTop = (info.safeArea && typeof info.safeArea.top === 'number')
+      ? info.safeArea.top
+      : (typeof info.statusBarHeight === 'number' ? info.statusBarHeight : 0);
+    var menuButtons = info.menuButtons || {};
+    var capsule = menuButtons.capsule;
+    var isVisibleRect = function (rect) {
+      return rect && typeof rect.width === 'number' && rect.width > 0 &&
+        typeof rect.height === 'number' && rect.height > 0 &&
+        typeof rect.bottom === 'number';
+    };
+    var buttonRects = isVisibleRect(capsule)
+      ? [capsule]
+      : [menuButtons.back, menuButtons.me, menuButtons.share].filter(isVisibleRect);
+
+    var contentTop = safeTop;
+    for (var i = 0; i < buttonRects.length; i++) {
+      if (buttonRects[i].bottom > contentTop) contentTop = buttonRects[i].bottom;
+    }
+    if (contentTop <= 0) return false;
+    var topPad = Math.max(12, Math.ceil(contentTop + 6));
+    document.documentElement.style.setProperty('--xhs-safe-top', topPad + 'px');
+    return true;
+  }
+
+  function applySafeTop() {
+    var xhsObj = typeof window !== 'undefined' ? window.xhs : null;
+    if (!xhsObj) {
+      document.documentElement.style.setProperty('--xhs-safe-top', '12px');
+      return;
+    }
+    var syncInfo = xhsObj.launchOptions && xhsObj.launchOptions.miniToolEnv && xhsObj.launchOptions.miniToolEnv.windowInfo;
+    if (!applyWindowInfoRects(syncInfo)) {
+      document.documentElement.style.setProperty('--xhs-safe-top', '44px');
+    }
+    var mt = getMiniTool();
+    if (mt && typeof mt.getWindowInfo === 'function') {
+      try {
+        var p = mt.getWindowInfo();
+        if (p && typeof p.then === 'function') {
+          p.then(function (info) { applyWindowInfoRects(info); }).catch(function () {});
+        } else if (p) {
+          applyWindowInfoRects(p);
+        }
+      } catch (_) {}
+    }
+  }
+
+  function initMiniToolEnv() {
+    var mt = getMiniTool();
+    if (!mt) return;
+    if (typeof mt.setKeepScreenOn === 'function') {
+      try {
+        var r1 = mt.setKeepScreenOn({ keepScreenOn: true });
+        if (r1 && typeof r1.catch === 'function') r1.catch(function () {});
+      } catch (_) {}
+    }
+    if (typeof mt.setCloseRetentionEnabled === 'function') {
+      try {
+        var r2 = mt.setCloseRetentionEnabled({ enabled: true });
+        if (r2 && typeof r2.catch === 'function') r2.catch(function () {});
+      } catch (_) {}
+    }
   }
 
   function hapticShort() {
     try {
-      if (xhs && typeof xhs.vibrateShort === 'function') {
-        xhs.vibrateShort({ type: 'light' });
+      var mt = getMiniTool();
+      if (mt && typeof mt.vibrateShort === 'function') {
+        var r = mt.vibrateShort({ type: 'light' });
+        if (r && typeof r.catch === 'function') r.catch(function () {});
       } else if (navigator && navigator.vibrate) {
         navigator.vibrate(8);
       }
@@ -40,8 +88,10 @@
 
   function hapticSnap() {
     try {
-      if (xhs && typeof xhs.vibrateLong === 'function') {
-        xhs.vibrateLong({});
+      var mt = getMiniTool();
+      if (mt && typeof mt.vibrateLong === 'function') {
+        var r = mt.vibrateLong({});
+        if (r && typeof r.catch === 'function') r.catch(function () {});
       } else if (navigator && navigator.vibrate) {
         navigator.vibrate([45, 30, 65]);
       }
@@ -49,7 +99,8 @@
   }
 
   applySafeTop();
-  keepScreenOn();
+  initMiniToolEnv();
+  window.addEventListener('resize', applySafeTop);
 
   // ==========================================
   // 2. PROCEDURAL ASMR AUDIO ENGINE
@@ -2486,20 +2537,32 @@
   window.addEventListener('blur', function () { state.dragging = false; state.pointerId = null; });
 
   // ==========================================
-  // 9. FULL-SERVER LEADERBOARD & SDK ACTIONS
+  // 9. FULL-SERVER LEADERBOARD & SDK ACTIONS (window.xhs.miniTool)
   // ==========================================
+  var RANK_BOARD_ID = 'apple_peel_cm';
   var activeRankTab = 'day';
-
-  function getDayBoardId() {
-    var d = new Date();
-    return 'apple_peel_day_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  }
+  var lastSubmittedScore = 0;
+  var rankCache = { day: null, all: null };
+  var RANK_CACHE_TTL = 15000;
 
   function submitCloudScore(scoreInt) {
-    if (!xhs || !xhs.apiCloudStore || typeof xhs.apiCloudStore.setScore !== 'function') return;
-    [getDayBoardId(), 'apple_peel_all'].forEach(function (bid) {
-      try { xhs.apiCloudStore.setScore({ rankId: bid, score: scoreInt, success: function () {}, fail: function () {} }); } catch (_) {}
-    });
+    var val = Math.max(0, Math.min(1000000, Math.floor(Number(scoreInt) || 0)));
+    if (val < 10) return Promise.resolve(null);
+    var mt = getMiniTool();
+    if (!mt || typeof mt.submitScore !== 'function') return Promise.resolve(null);
+    if (val <= lastSubmittedScore) return Promise.resolve(null);
+    try {
+      return Promise.resolve(mt.submitScore({ board: RANK_BOARD_ID, score: val }))
+        .then(function (res) {
+          lastSubmittedScore = Math.max(lastSubmittedScore, val);
+          rankCache.day = null;
+          rankCache.all = null;
+          return res;
+        })
+        .catch(function () { return null; });
+    } catch (_) {
+      return Promise.resolve(null);
+    }
   }
 
   function renderRankRows(list) {
@@ -2517,100 +2580,153 @@
       var avatar = item.avatar || item.avatarUrl || '';
       html += '<div class="rank-item"><div class="rank-left">' +
         '<span class="rank-num">' + medal + '</span>' +
-        (avatar ? '<img class="rank-avatar" src="' + avatar + '" alt="" />' : '<span class="rank-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:13px;">🍎</span>') +
+        (avatar ? '<img class="rank-avatar" src="' + String(avatar).replace(/"/g, '&quot;') + '" alt="" />' : '<span class="rank-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:13px;">🍎</span>') +
         '<span class="rank-name">' + String(name).replace(/</g, '&lt;') + '</span>' +
         '</div><span class="rank-score">' + cmStr + '</span></div>';
     }
     rankListEl.innerHTML = html;
   }
 
-  function loadLeaderboard() {
-    myBestVal.textContent = localBestCm.toFixed(1) + ' cm';
-    if (!xhs || !xhs.apiCloudStore || typeof xhs.apiCloudStore.getTopN !== 'function') {
-      myRankVal.textContent = '小红书内可用';
-      rankListEl.innerHTML = '<div class="rank-empty">🏆 全服最长果皮榜在小红书小工具内自动开启！<br/>在小红书内打开即可与全服玩家 PK 谁削的苹果皮最长~</div>';
+  function renderMyRankInfo(myRes) {
+    var bestCm = Math.max(localBestCm, state.lengthCm || 0);
+    if (!myRes || myRes.status === 'NOT_PARTICIPATING' || myRes.status === 'NO_SCORE') {
+      myRankVal.textContent = '暂未上榜';
+      myBestVal.textContent = bestCm.toFixed(1) + ' cm';
       return;
     }
-    var rankId = activeRankTab === 'day' ? getDayBoardId() : 'apple_peel_all';
-    myRankVal.textContent = '读取中…';
-    rankListEl.innerHTML = '<div class="rank-empty">正在读取全服榜单…</div>';
-    try {
-      xhs.apiCloudStore.getTopN({
-        rankId: rankId,
-        count: 50,
-        success: function (res) {
-          var list = (res && (res.list || res.data || res.rankList)) || [];
-          renderRankRows(list);
-          myRankVal.textContent = (res && res.selfRank) ? ('第 ' + res.selfRank + ' 名') : '暂未上榜';
-        },
-        fail: function (err) {
-          var code = err && (err.errCode || err.code);
-          myRankVal.textContent = code === 1005 ? '预览模式暂不支持' : '加载失败';
-          rankListEl.innerHTML = code === 1005
-            ? '<div class="rank-empty">正式发布后将在小红书内自动同步全服排行榜！</div>'
-            : '<div class="rank-empty">榜单加载失败，请点「刷新」重试</div>';
-        },
-      });
-    } catch (_) {
-      myRankVal.textContent = '暂不可用';
+    if (myRes.status === 'OVER_LIMIT') {
+      myRankVal.textContent = '500+ 名';
+      myBestVal.textContent = bestCm.toFixed(1) + ' cm';
+      return;
     }
+    myRankVal.textContent = myRes.rank ? ('第 ' + myRes.rank + ' 名') : '暂未上榜';
+    var cloudCm = (typeof myRes.score === 'number' && myRes.score > 0) ? (myRes.score / 10) : bestCm;
+    myBestVal.textContent = Math.max(bestCm, cloudCm).toFixed(1) + ' cm';
+  }
+
+  function loadLeaderboard(forceRefresh, retryCount) {
+    var period = activeRankTab === 'all' ? 'all' : 'day';
+    var tries = typeof retryCount === 'number' ? retryCount : 0;
+    myBestVal.textContent = Math.max(localBestCm, state.lengthCm || 0).toFixed(1) + ' cm';
+
+    var mt = getMiniTool();
+    if (!mt || typeof mt.getRankList !== 'function' || typeof mt.getMyRank !== 'function') {
+      myRankVal.textContent = '小红书内可用';
+      rankListEl.innerHTML = '<div class="rank-empty">🏆 全服果皮榜在小红书小工具内自动开启！<br/>在小红书 App 内打开即可与全服玩家 PK 谁削的苹果皮更长~</div>';
+      return;
+    }
+
+    var cached = rankCache[period];
+    if (!forceRefresh && cached && (Date.now() - cached.at < RANK_CACHE_TTL)) {
+      renderMyRankInfo(cached.my);
+      renderRankRows(cached.list);
+      return;
+    }
+
+    myRankVal.textContent = tries > 0 ? '同步中…' : '读取中…';
+    rankListEl.innerHTML = '<div class="rank-empty">' + (tries > 0 ? '榜单正在同步，马上就好…' : '正在读取全服榜单…') + '</div>';
+
+    Promise.all([
+      mt.getRankList({ board: RANK_BOARD_ID, period: period }),
+      mt.getMyRank({ board: RANK_BOARD_ID, period: period })
+    ]).then(function (results) {
+      var listRes = results[0];
+      var myRes = results[1];
+      var listData = (listRes && Array.isArray(listRes.data)) ? listRes.data : ((listRes && Array.isArray(listRes.list)) ? listRes.list : []);
+      rankCache[period] = { at: Date.now(), list: listData, my: myRes };
+      if (activeRankTab === period) {
+        renderMyRankInfo(myRes);
+        renderRankRows(listData);
+      }
+    }).catch(function (err) {
+      var code = err && (err.errCode || err.code);
+      if (code === 1005) {
+        myRankVal.textContent = '待授权/上线';
+        rankListEl.innerHTML = '<div class="rank-empty">🏆 全服榜单需要「用户头像和昵称」权限。<br/>• 预览模式下暂未开放云端榜单，上线后自动生效。<br/>• 若已上线，请允许头像昵称授权后点击「刷新」重试。</div>';
+        return;
+      }
+      if (code === 2002 && tries < 3) {
+        setTimeout(function () {
+          if (rankModal.classList.contains('open') && activeRankTab === period) {
+            loadLeaderboard(true, tries + 1);
+          }
+        }, 500 * Math.pow(2, tries));
+        return;
+      }
+      myRankVal.textContent = '读取失败';
+      rankListEl.innerHTML = '<div class="rank-empty">榜单加载失败，请点「刷新」重试</div>';
+    });
   }
 
   function openRankModal() {
     resultModal.classList.remove('open');
+    if (followModal) followModal.classList.remove('open');
     rankModal.classList.add('open');
-    loadLeaderboard();
+    var bestToUpload = Math.round(Math.max(localBestCm, state.lengthCm || 0) * 10);
+    if (bestToUpload >= 10) {
+      submitCloudScore(bestToUpload).then(function () {
+        loadLeaderboard(true, 0);
+      });
+    } else {
+      loadLeaderboard(false, 0);
+    }
   }
 
   function triggerRewardAuthor(allowRevive) {
     var canRevive = Boolean(allowRevive) && state.phase === 'snapped' && !state.reviveUsed;
-    if (xhs && typeof xhs.rewardAuthor === 'function') {
+    var mt = getMiniTool();
+    if (mt && typeof mt.rewardAuthor === 'function') {
       try {
-        xhs.rewardAuthor({
-          success: function () {
+        var ret = mt.rewardAuthor();
+        if (ret && typeof ret.then === 'function') {
+          ret.then(function () {
             if (canRevive) reviveCurrentRun('赞赏');
             else showToast('❤️ 感谢赞赏支持，祝你刀刀不断皮！');
-          },
-          fail: function () { showToast('❤️ 谢谢你的喜欢~'); },
-        });
+          }).catch(function () {
+            showToast('❤️ 谢谢你的喜欢~');
+          });
+        } else if (canRevive) {
+          reviveCurrentRun('赞赏');
+        }
         return;
-      } catch (_) {}
+      } catch (_) {
+        showToast('❤️ 赞赏面板暂未调起，请稍后再试');
+        return;
+      }
     }
-    if (canRevive) {
-      reviveCurrentRun('赞赏');
-    } else {
-      showToast('❤️ 感谢喜欢！小红书内打开可赞赏作者~');
-    }
+    showToast('❤️ 请在小红书 App 小工具内打开即可赞赏作者~');
   }
 
   function triggerCommentShare() {
     var canRevive = state.phase === 'snapped' && !state.reviveUsed;
-    var cm = (Math.round(state.lengthCm * 10) / 10).toFixed(1);
-    var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(state.lengthCm) + '），完整削完 ' + state.applesDone + ' 颗！有人能超过我吗？🍎🔪';
-    if (xhs && xhs.interactionOpenApi && typeof xhs.interactionOpenApi.publishComment === 'function') {
+    var cm = (Math.round(Math.max(state.lengthCm || 0, localBestCm || 0) * 10) / 10).toFixed(1);
+    var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(Number(cm)) + '），完整削完 ' + state.applesDone + ' 颗！有人能超过我吗？🍎🔪';
+    var mt = getMiniTool();
+    if (mt && typeof mt.interactionOpenApi === 'function') {
       try {
-        xhs.interactionOpenApi.publishComment({
-          content: text,
-          success: function () {
-            if (canRevive) reviveCurrentRun('评论');
-            else showToast('💬 已拉起评论并填入战绩，去晒长度吧！');
+        Promise.resolve(mt.interactionOpenApi({
+          payload: {
+            action: 'post_comment',
+            content: text
           },
-          fail: function () { showToast('💬 战绩已备好，欢迎去评论区晒图！'); },
+          saveToAlbum: false
+        })).then(function () {
+          if (canRevive) reviveCurrentRun('评论');
+          else showToast('💬 已拉起评论并填入战绩，去晒长度吧！');
+        }).catch(function () {
+          showToast('💬 评论框未打开，已为你准备战绩文案');
         });
         return;
       } catch (_) {}
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(text).then(function () {
-        if (canRevive) reviveCurrentRun('评论');
-        else showToast('💬 战绩文案已复制，去评论区晒长度吧！');
+        showToast('💬 战绩文案已复制，请在小红书评论区粘贴晒长度！');
       }).catch(function () {
-        if (canRevive) reviveCurrentRun('评论');
-        else showToast('💬 你的纪录：' + cm + ' cm！');
+        showToast('💬 请在小红书 App 内打开一键发评论晒战绩！');
       });
     } else {
-      if (canRevive) reviveCurrentRun('评论');
-      else showToast('💬 你的纪录：' + cm + ' cm！');
+      showToast('💬 请在小红书 App 内打开一键发评论晒战绩！');
     }
   }
 
@@ -2619,7 +2735,7 @@
   btnRank.addEventListener('click', openRankModal);
   btnModalRank.addEventListener('click', openRankModal);
   btnRankClose.addEventListener('click', function () { rankModal.classList.remove('open'); });
-  btnRefreshRank.addEventListener('click', loadLeaderboard);
+  btnRefreshRank.addEventListener('click', function () { loadLeaderboard(true, 0); });
   btnReward.addEventListener('click', function () { triggerRewardAuthor(false); });
   btnModalReward.addEventListener('click', function () { triggerRewardAuthor(true); });
   btnComment.addEventListener('click', triggerCommentShare);
