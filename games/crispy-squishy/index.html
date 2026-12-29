@@ -807,9 +807,12 @@ function substep(h) {
       pos[i]   = prev[i]   + (pos[i]   - prev[i])   * gf;
       pos[i+2] = prev[i+2] + (pos[i+2] - prev[i+2]) * gf;
     }
+    // 密封袋四壁软约束：黏土与内芯怎么捏压都不会鼓出塑料袋封口线之外
+    if (pos[i] > 1.70) pos[i] = 1.70; else if (pos[i] < -1.70) pos[i] = -1.70;
+    if (pos[i+2] > 1.66) pos[i+2] = 1.66; else if (pos[i+2] < -1.66) pos[i+2] = -1.66;
   }
 
-  // 5.5) 抓握：手指捏紧后，贴在指尖上的那片表皮被“捏住”，之后跟着手指一起走（可以拎起来拉扯）
+  // 5.5) 抓握：手指捏紧后，贴在指尖上的那片表皮被“捏住”，之后跟着手指一起走（限位在密封袋内）
   for (let k = 0; k < nf; k++) {
     const f = fingers[k];
     if (!f.grip) continue;
@@ -829,7 +832,9 @@ function substep(h) {
       const { idx, off } = f.held;
       for (let j = 0; j < idx.length; j++) {
         const i = idx[j];
-        pos[i] = c.x + off[j*3]; pos[i+1] = Math.max(0, c.y + off[j*3+1]); pos[i+2] = c.z + off[j*3+2];
+        pos[i] = Math.max(-1.70, Math.min(1.70, c.x + off[j*3]));
+        pos[i+1] = Math.max(0, c.y + off[j*3+1]);
+        pos[i+2] = Math.max(-1.66, Math.min(1.66, c.z + off[j*3+2]));
       }
     }
   }
@@ -1934,10 +1939,10 @@ function slimeStep() {
       sp[i+1] = rad;
       sp[i] = spPrev[i] + (sp[i] - spPrev[i]) * keep; sp[i+2] = spPrev[i+2] + (sp[i+2] - spPrev[i+2]) * keep;
     } else if (sp[i+1] > top) sp[i+1] = top;
-    const rr = sp[i] * sp[i] + sp[i+2] * sp[i+2];
-    if (rr > tr * tr) { const m = tr / Math.sqrt(rr); sp[i] *= m; sp[i+2] *= m; }
+    if (sp[i] > 1.60) sp[i] = 1.60; else if (sp[i] < -1.60) sp[i] = -1.60;
+    if (sp[i+2] > 1.56) sp[i+2] = 1.56; else if (sp[i+2] < -1.56) sp[i+2] = -1.56;
   }
-  // 5.5) 捏紧后，指尖周围的那一小团被捏住，跟着手指走（拎起来、拉丝、扯断）
+  // 5.5) 捏紧后，指尖周围的那一小团被捏住，跟着手指走（拎起来、拉丝、扯断，但不出密封袋）
   for (const f of fingers) {
     if (!f.grip) continue;
     const c = f.c;
@@ -1950,7 +1955,10 @@ function slimeStep() {
       f.heldS = { idx, off };
     }
     if (f.heldS) for (let j = 0, { idx, off } = f.heldS; j < idx.length; j++) {
-      const i = idx[j]; sp[i] = c.x + off[j*3]; sp[i+1] = Math.max(rad, c.y + off[j*3+1]); sp[i+2] = c.z + off[j*3+2];
+      const i = idx[j];
+      sp[i] = Math.max(-1.60, Math.min(1.60, c.x + off[j*3]));
+      sp[i+1] = Math.max(rad, c.y + off[j*3+1]);
+      sp[i+2] = Math.max(-1.56, Math.min(1.56, c.z + off[j*3+2]));
     }
   }
   // 6) 由位置反推速度
@@ -2319,10 +2327,13 @@ function stepCrumbs(dt) {
     crVel[o+1] -= 13.5 * dt;
     crPos[o] += crVel[o] * dt; crPos[o+1] += crVel[o+1] * dt; crPos[o+2] += crVel[o+2] * dt;
     crRot[o] += crSpin[o] * dt; crRot[o+1] += crSpin[o+1] * dt; crRot[o+2] += crSpin[o+2] * dt;
-    const r = Math.hypot(crPos[o], crPos[o+2]);
-    if (r > 2.22) {
-      const s = 2.22 / r; crPos[o] *= s; crPos[o+2] *= s;
-      crVel[o] *= -0.35; crVel[o+2] *= -0.35;
+    if (Math.abs(crPos[o]) > 1.72) {
+      crPos[o] = Math.sign(crPos[o]) * 1.72;
+      crVel[o] *= -0.35;
+    }
+    if (Math.abs(crPos[o+2]) > 1.68) {
+      crPos[o+2] = Math.sign(crPos[o+2]) * 1.68;
+      crVel[o+2] *= -0.35;
     }
     if (crPos[o+1] < 0.018) {
       crPos[o+1] = 0.018;
