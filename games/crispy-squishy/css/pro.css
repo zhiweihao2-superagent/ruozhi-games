@@ -748,21 +748,9 @@ header,
     linear-gradient(128deg, rgba(84, 54, 28, 0.18) 0%, rgba(255, 248, 232, 0.16) 28%, rgba(255, 248, 232, 0.0) 52%, rgba(92, 60, 32, 0.16) 76%, rgba(255, 246, 228, 0.12) 100%);
 }
 
-/* 透明手作密封袋层（居中精准套住 3D 捏捏，pointer-events: none 透传全部捏压手势） */
+/* 旧 2D 平面袋子已升级为 Three.js 真 3D 立体手作袋（支持 360° 自由旋转） */
 #pouchOverlay {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -51%);
-  width: min(88vw, 410px);
-  height: min(88vw, 410px);
-  pointer-events: none;
-  z-index: 6;
-  transition: transform 0.14s ease-out;
-}
-
-#pouchOverlay.squish {
-  transform: translate(-50%, -51%) scale(1.018, 0.988);
+  display: none !important;
 }
 
 /* 顶部居中标题栏：左图鉴圆钮 · 中央编号+宋体标题 · 右震动圆钮 */
