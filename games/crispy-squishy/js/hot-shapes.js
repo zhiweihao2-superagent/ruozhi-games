@@ -571,14 +571,14 @@ export function createToyProps(scene) {
   // 🍡 脆皮冰糖葫芦：细长削尖圆竹签 + 糖衣表面白芝麻
   const tanghuluProp = new THREE.Group();
   const bambooMat = new THREE.MeshStandardMaterial({ color: 0xdcb478, roughness: 0.62, metalness: 0.0 });
-  const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.04, 3.6, 16), bambooMat);
+  const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.04, 3.15, 16), bambooMat);
   skewer.rotation.z = Math.PI * 0.5;
-  skewer.position.set(0.32, 0.44, 0);
+  skewer.position.set(0.14, 0.44, 0);
   skewer.castShadow = true;
   tanghuluProp.add(skewer);
-  const skewerTip = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.22, 16), bambooMat);
+  const skewerTip = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.20, 16), bambooMat);
   skewerTip.rotation.z = Math.PI * 0.5;
-  skewerTip.position.set(-1.58, 0.44, 0);
+  skewerTip.position.set(-1.52, 0.44, 0);
   tanghuluProp.add(skewerTip);
 
   const sesGeo = new THREE.SphereGeometry(0.025, 8, 6);
