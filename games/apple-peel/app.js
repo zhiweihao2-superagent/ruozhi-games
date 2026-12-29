@@ -995,7 +995,7 @@
   }
 
   // ==========================================
-  // 7B. PHOTOREALISTIC STUDIO SPRITE LOADER
+  // 7B. PHOTOREALISTIC STUDIO SPRITE & 3D SPIN TEXTURE ENGINE
   // ==========================================
   var STUDIO_ASSETS = {
     kitchen: './assets/kitchen-bg.jpg',
@@ -1007,24 +1007,205 @@
     knife: './assets/paring-knife.png',
   };
   var sprites = {};
+  var wrapStripCache = {};
+
   Object.keys(STUDIO_ASSETS).forEach(function (k) {
     var im = new Image();
     im.src = STUDIO_ASSETS[k];
     sprites[k] = im;
   });
+
   function imgOk(im) {
     return Boolean(im && im.complete && im.naturalWidth > 0);
   }
 
+  function getPhotoWrapStrip(key) {
+    if (wrapStripCache[key]) return wrapStripCache[key];
+    var im = sprites[key];
+    if (!imgOk(im)) return null;
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    var g = c.getContext('2d');
+    var iw = im.naturalWidth;
+    var ih = im.naturalHeight;
+    // Strictly inside 100%-opaque central apple belly (zero bottom-corner transparency!)
+    var sx = Math.round(iw * 0.25);
+    var sy = Math.round(ih * 0.38);
+    var sw = Math.round(iw * 0.50);
+    var sh = Math.round(ih * 0.40);
+    g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, 256);
+    g.save();
+    g.translate(512, 0);
+    g.scale(-1, 1);
+    g.drawImage(im, sx, sy, sw, sh, 0, 0, 256, 256);
+    g.restore();
+    wrapStripCache[key] = c;
+    return c;
+  }
+
+  var appleBuf = document.createElement('canvas');
+  appleBuf.width = 320;
+  appleBuf.height = 320;
+  var appleBufCtx = appleBuf.getContext('2d');
+
+  function renderSpinningPhotoApple(fruitKey, rotRad, progress, bumpActive, bumpNorm) {
+    var im = sprites[fruitKey] || sprites.red;
+    var fleshIm = sprites.flesh;
+    var skinStrip = getPhotoWrapStrip(fruitKey);
+    var fleshStrip = getPhotoWrapStrip('flesh');
+    if (!imgOk(im) || !skinStrip) return null;
+
+    var S = 320;
+    var g = appleBufCtx;
+    g.clearRect(0, 0, S, S);
+
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(im, 0, 0, S, S);
+
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    var bodyLeft = S * 0.16;
+    var bodyRight = S * 0.84;
+    var bodyW = bodyRight - bodyLeft;
+    var bodyTop = S * 0.265;
+    var bodyBot = S * 0.90;
+    var bodyH = bodyBot - bodyTop;
+    var seamY = bodyTop + progress * (bodyH * 0.94);
+
+    var cols = 48;
+    var colW = bodyW / cols;
+    g.imageSmoothingEnabled = true;
+    for (var i = 0; i < cols; i++) {
+      var u0 = (i / cols) * 2 - 1;
+      var u1 = ((i + 1) / cols) * 2 - 1;
+      var lon0 = Math.asin(Math.max(-0.985, Math.min(0.985, u0))) + rotRad;
+      var lon1 = Math.asin(Math.max(-0.985, Math.min(0.985, u1))) + rotRad;
+      var normLon = ((lon0 / (Math.PI * 2)) % 1 + 1) % 1;
+      var dNorm = Math.max(0.002, (lon1 - lon0) / (Math.PI * 2));
+      var srcX = normLon * 508;
+      var srcW = Math.min(512 - srcX, Math.max(2, dNorm * 512));
+      var x0 = Math.floor(bodyLeft + i * colW);
+      var x1 = Math.floor(bodyLeft + (i + 1) * colW);
+      var w = Math.max(1, x1 - x0);
+      g.drawImage(skinStrip, srcX, 0, srcW, 256, x0, bodyTop - 4, w, bodyH + 8);
+    }
+
+    if (progress > 0.004 && fleshStrip) {
+      g.save();
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(S, 0);
+      g.lineTo(S, seamY + 5);
+      g.bezierCurveTo(S * 0.66, seamY + 13, S * 0.48, seamY + 4, S * 0.34, seamY - 4);
+      g.bezierCurveTo(S * 0.20, seamY - 9, S * 0.08, seamY - 7, 0, seamY - 12);
+      g.closePath();
+      g.clip();
+
+      if (imgOk(fleshIm)) g.drawImage(fleshIm, 0, 0, S, S);
+      g.globalAlpha = 0.48;
+      for (var j = 0; j < cols; j++) {
+        var uF0 = (j / cols) * 2 - 1;
+        var uF1 = ((j + 1) / cols) * 2 - 1;
+        var lonF0 = Math.asin(Math.max(-0.985, Math.min(0.985, uF0))) + rotRad;
+        var lonF1 = Math.asin(Math.max(-0.985, Math.min(0.985, uF1))) + rotRad;
+        var normF = ((lonF0 / (Math.PI * 2)) % 1 + 1) % 1;
+        var dNormF = Math.max(0.002, (lonF1 - lonF0) / (Math.PI * 2));
+        var srcFX = normF * 508;
+        var srcFW = Math.min(512 - srcFX, Math.max(2, dNormF * 512));
+        var fx0 = Math.floor(bodyLeft + j * colW);
+        var fx1 = Math.floor(bodyLeft + (j + 1) * colW);
+        var fw = Math.max(1, fx1 - fx0);
+        g.drawImage(fleshStrip, srcFX, 0, srcFW, 256, fx0, bodyTop - 4, fw, bodyH + 8);
+      }
+      g.globalAlpha = 1;
+      g.restore();
+    }
+
+    // Fixed room lighting overlay locked to morning window while apple physically spins!
+    var lightG = g.createRadialGradient(S * 0.34, S * 0.42, S * 0.06, S * 0.50, S * 0.56, S * 0.44);
+    lightG.addColorStop(0, 'rgba(255, 252, 240, 0.28)');
+    lightG.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+    lightG.addColorStop(0.78, 'rgba(55, 10, 6, 0.28)');
+    lightG.addColorStop(1, 'rgba(32, 6, 4, 0.58)');
+    g.fillStyle = lightG;
+    g.fillRect(0, bodyTop - 6, S, bodyH + 14);
+
+    var specG = g.createRadialGradient(S * 0.33, S * 0.44, 2, S * 0.33, S * 0.44, S * 0.14);
+    specG.addColorStop(0, 'rgba(255, 255, 255, 0.46)');
+    specG.addColorStop(0.5, 'rgba(255, 250, 240, 0.14)');
+    specG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = specG;
+    g.beginPath();
+    g.ellipse(S * 0.33, S * 0.44, S * 0.11, S * 0.16, -0.32, 0, Math.PI * 2);
+    g.fill();
+
+    var pitG = g.createRadialGradient(S * 0.50, S * 0.31, 4, S * 0.50, S * 0.31, S * 0.15);
+    pitG.addColorStop(0, 'rgba(58, 24, 6, 0.52)');
+    pitG.addColorStop(0.55, 'rgba(92, 46, 12, 0.16)');
+    pitG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = pitG;
+    g.fillRect(S * 0.32, S * 0.22, S * 0.36, S * 0.20);
+
+    if (progress > 0.004) {
+      g.strokeStyle = 'rgba(255, 249, 224, 0.88)';
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(bodyLeft - 6, seamY - 9);
+      g.bezierCurveTo(S * 0.32, seamY - 6, S * 0.62, seamY + 11, bodyRight + 6, seamY + 5);
+      g.stroke();
+
+      g.strokeStyle = 'rgba(65, 14, 8, 0.36)';
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(bodyLeft - 6, seamY - 6.5);
+      g.bezierCurveTo(S * 0.32, seamY - 3.5, S * 0.62, seamY + 13.5, bodyRight + 6, seamY + 7.5);
+      g.stroke();
+    }
+
+    if (bumpActive) {
+      var bx = S * 0.63 - bumpNorm * (S * 0.42);
+      var by = seamY + 11;
+      var bG = g.createRadialGradient(bx, by, 2, bx, by, 14);
+      bG.addColorStop(0, '#361404');
+      bG.addColorStop(0.6, '#78350f');
+      bG.addColorStop(1, 'rgba(120, 53, 15, 0)');
+      g.fillStyle = bG;
+      g.beginPath();
+      g.ellipse(bx, by, 14, 10, 0.15, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#fef08a';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(bx, by, 12, 8.5, 0.15, 0, Math.PI * 2);
+      g.stroke();
+    }
+
+    g.restore();
+
+    // Rotate top stem & leaf in 3D horizontal foreshortening strictly above apple shoulder!
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, S, S * 0.265);
+    g.clip();
+    g.clearRect(0, 0, S, S * 0.265);
+    var leafScaleX = 0.58 + 0.42 * Math.cos(rotRad * 1.4);
+    g.translate(S * 0.50, S * 0.265);
+    g.scale(leafScaleX, 1);
+    g.translate(-S * 0.50, -S * 0.265);
+    g.drawImage(im, 0, 0, S, S);
+    g.restore();
+
+    return appleBuf;
+  }
+
   function drawSunlitKitchenScene(geom) {
-    // 1. Real Studio Sunlit Wooden Kitchen Photo Background (cover-fit)
     if (imgOk(sprites.kitchen)) {
       var im = sprites.kitchen;
       var sc = Math.max(viewW / im.naturalWidth, viewH / im.naturalHeight);
       var dw = im.naturalWidth * sc;
       var dh = im.naturalHeight * sc;
       ctx.drawImage(im, (viewW - dw) * 0.5, (viewH - dh) * 0.5, dw, dh);
-      // Soft dark vignette at top for crisp HUD readability
       var topV = ctx.createLinearGradient(0, 0, 0, viewH * 0.24);
       topV.addColorStop(0, 'rgba(38, 18, 6, 0.52)');
       topV.addColorStop(1, 'rgba(38, 18, 6, 0)');
@@ -1035,7 +1216,6 @@
       ctx.drawImage(kc, 0, 0, viewW, viewH);
     }
 
-    // Gentle floating golden dust motes drifting in morning sunlight
     ctx.save();
     for (var m = 0; m < 10; m++) {
       var mx = ((m * 97 + state.time * (5 + (m % 3) * 3)) % (viewW * 0.72)) + viewW * 0.05;
@@ -1048,7 +1228,6 @@
     }
     ctx.restore();
 
-    // Realistic double-layered grounded contact shadow under the apple on the oak tabletop
     var shadowY = geom.cy + geom.r * 1.12;
     var shOuter = ctx.createRadialGradient(geom.cx + 10, shadowY + 4, 14, geom.cx + 10, shadowY + 4, geom.r * 1.18);
     shOuter.addColorStop(0, 'rgba(38, 16, 4, 0.46)');
@@ -1094,90 +1273,25 @@
     var cx = geom.cx;
     var cy = geom.cy;
     var r = geom.r;
-    var ds = r * 2.75; // Studio apple PNG includes top stem & leaf padding
+    var ds = r * 2.75;
     var dx = cx - ds * 0.5;
     var dy = cy - ds * 0.54;
 
-    var appleImg = sprites[state.fruitKey] || sprites.red;
-    var fleshImg = sprites.flesh;
-
-    // Gentle tactile rocking/rotation pulse as user glides knife!
-    var rockAng = state.phase === 'peeling'
-      ? Math.sin(state.rotPhase * Math.PI * 4) * 0.032 + state.knifeOffsetX * 0.025
-      : Math.sin(state.time * 1.4) * 0.015;
-
-    // Seam Y moves smoothly across the apple body (excluding top stem/leaf region)
-    var bodyTopY = dy + ds * 0.27;
+    var bodyTopY = dy + ds * 0.265;
     var bodyBotY = dy + ds * 0.87;
     var seamY = bodyTopY + state.appleProgress * (bodyBotY - bodyTopY);
 
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rockAng);
-    ctx.translate(-cx, -cy);
+    var rotRad = state.rotPhase * Math.PI * 2;
+    var bumpNorm = state.bumpActive ? Math.max(0, state.nextBumpAt - state.appleProgress) / 0.10 : 0;
+    var spunCanvas = renderSpinningPhotoApple(state.fruitKey, rotRad, state.appleProgress, state.bumpActive, bumpNorm);
 
-    if (imgOk(appleImg)) {
-      // 1. Draw Studio Photorealistic Whole Apple (with real water droplets, stem & veined leaf!)
-      ctx.drawImage(appleImg, dx, dy, ds, ds);
-
-      // 2. Reveal Studio Photorealistic Peeled Juicy Flesh on Top Portion!
-      if (state.appleProgress > 0.004 && imgOk(fleshImg)) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(dx, dy);
-        ctx.lineTo(dx + ds, dy);
-        ctx.lineTo(dx + ds, seamY + 4);
-        ctx.bezierCurveTo(cx + r * 0.42, seamY + 13, cx + r * 0.02, seamY + 4, cx - r * 0.30, seamY - 4);
-        ctx.bezierCurveTo(cx - r * 0.60, seamY - 9, cx - r * 0.88, seamY - 7, dx, seamY - 12);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(fleshImg, dx, dy, ds, ds);
-        ctx.restore();
-
-        // Crisp beveled creamy skin-thickness lip + subtle shadow along the freshly cut seam
-        ctx.strokeStyle = 'rgba(255, 250, 226, 0.82)';
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.moveTo(cx - r * 0.78, seamY - 7);
-        ctx.bezierCurveTo(cx - r * 0.36, seamY - 5, cx + r * 0.20, seamY + 9, cx + r * 0.78, seamY + 4);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(72, 16, 10, 0.32)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(cx - r * 0.78, seamY - 5);
-        ctx.bezierCurveTo(cx - r * 0.36, seamY - 3, cx + r * 0.20, seamY + 11, cx + r * 0.78, seamY + 6);
-        ctx.stroke();
-      }
+    if (spunCanvas) {
+      ctx.drawImage(spunCanvas, dx, dy, ds, ds);
     } else {
-      // Fallback to 3D PBR baked apple while studio PNG loads
       var baked = getFruitBaked(state.fruitKey);
       ctx.drawImage(baked.skinFrames[0], cx - geom.drawSize * 0.5, cy - geom.drawSize * 0.5, geom.drawSize, geom.drawSize);
     }
 
-    // 3. Visible Organic Bruise / Knot approaching blade
-    if (state.bumpActive) {
-      var distLeft = Math.max(0, state.nextBumpAt - state.appleProgress);
-      var norm = distLeft / 0.10;
-      var bx = cx + r * 0.32 - norm * r * 0.88;
-      var by = seamY + 10;
-      var bGrad = ctx.createRadialGradient(bx, by, 2, bx, by, 13);
-      bGrad.addColorStop(0, '#3b1604');
-      bGrad.addColorStop(0.65, '#78350f');
-      bGrad.addColorStop(1, 'rgba(120, 53, 15, 0)');
-      ctx.fillStyle = bGrad;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, 13, 9.5, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.ellipse(bx, by, 11, 8, 0.15, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 4. Guided Golden Dotted Peel Track on ready screen
     if (state.phase === 'ready') {
       ctx.save();
       ctx.strokeStyle = 'rgba(254, 240, 138, 0.94)';
@@ -1192,17 +1306,17 @@
       ctx.restore();
     }
 
-    // 5. Pixar-Grade 3D Twisted Helical Peel Ribbon
-    var contactX = cx + r * 0.34 + state.knifeOffsetX * 22;
+    var contactX = cx + r * 0.30 + state.knifeOffsetX * 18;
     var contactY = seamY + 5;
-    if (state.lengthCm > 0.3) {
-      draw3DTwistedRibbon(contactX, contactY, fruit);
-    }
 
-    // 6. Real Studio Photorealistic Paring Knife
+    // 1. Studio Paring Knife
     drawRealisticKnife(contactX, contactY);
 
-    // 7. Animated Finger Guide on ready screen
+    // 2. Smooth Organic S-Curve Curling Peel Ribbon lifting directly off the knife edge!
+    if (state.lengthCm > 0.3) {
+      drawPhotorealisticPeelCurl(contactX, contactY, fruit);
+    }
+
     if (state.phase === 'ready') {
       var wave = Math.sin(state.time * 3.2);
       var gx = cx + wave * (r * 0.62);
@@ -1220,86 +1334,157 @@
     }
   }
 
-  // Pixar-Style 3D Helical Apple Peel Ribbon (visible creamy thickness + waxy specular + deep inner shadow!)
-  function draw3DTwistedRibbon(startX, startY, fruit) {
+  function drawPhotorealisticPeelCurl(bladeX, bladeY, fruit) {
     ctx.save();
     if (state.phase === 'snapped') {
       ctx.translate(0, state.snapFallY);
-      ctx.translate(startX, startY);
+      ctx.translate(bladeX, bladeY);
       ctx.rotate(state.snapAngle);
-      ctx.translate(-startX, -startY);
+      ctx.translate(-bladeX, -bladeY);
     }
 
-    var coils = Math.min(7.5, Math.max(1.1, state.lengthCm / 15));
-    var sway = Math.sin(state.time * 4.2) * (state.glideSpeed > 0.08 ? 10 : 3);
-    var stepsPerCoil = 26;
-    var totalSteps = Math.floor(coils * stepsPerCoil);
-    var ribbonHalfH = 10.5;
+    var coils = Math.min(5.5, Math.max(0.85, state.lengthCm / 18));
+    var fullLoops = Math.ceil(coils);
+    var sway = Math.sin(state.time * 3.8) * (state.glideSpeed > 0.08 ? 8 : 2.5);
+    var outerRGB = fruit.peelOuter;
+    var innerRGB = fruit.peelInner;
+    var colOuter = 'rgb(' + outerRGB[0] + ',' + outerRGB[1] + ',' + outerRGB[2] + ')';
+    var colOuterDark = 'rgb(' + Math.round(outerRGB[0] * 0.52) + ',' + Math.round(outerRGB[1] * 0.45) + ',' + Math.round(outerRGB[2] * 0.45) + ')';
+    var colOuterHi = 'rgb(' + Math.min(255, outerRGB[0] + 62) + ',' + Math.min(255, outerRGB[1] + 72) + ',' + Math.min(255, outerRGB[2] + 62) + ')';
+    var colInner = 'rgb(' + innerRGB[0] + ',' + innerRGB[1] + ',' + innerRGB[2] + ')';
+    var colInnerSh = 'rgb(' + Math.round(innerRGB[0] * 0.78) + ',' + Math.round(innerRGB[1] * 0.74) + ',' + Math.round(innerRGB[2] * 0.68) + ')';
 
-    function ribbonPoint(idx) {
-      var t = idx / stepsPerCoil;
-      var ang = t * Math.PI * 2 - 0.30;
-      var rad = 28 + Math.min(28, t * 5.2);
-      var x = startX + 30 + Math.sin(ang) * rad + sway * (t / Math.max(1, coils));
-      var y = startY + t * 30 + Math.cos(ang) * 7.5;
-      var facing = Math.cos(ang);
-      return { x: x, y: y, facing: facing, t: t };
-    }
+    // Curling peel lip lifting directly OVER the razor edge of the knife and flowing seamlessly into Loop 0!
+    ctx.save();
+    var lipG = ctx.createLinearGradient(bladeX - 6, bladeY - 10, bladeX + 34, bladeY + 24);
+    lipG.addColorStop(0, colOuterDark);
+    lipG.addColorStop(0.45, colOuterHi);
+    lipG.addColorStop(1, colOuter);
+    ctx.fillStyle = lipG;
+    ctx.beginPath();
+    ctx.moveTo(bladeX - 6, bladeY + 1);
+    ctx.bezierCurveTo(bladeX + 8, bladeY - 14, bladeX + 34, bladeY - 4, bladeX + 46, bladeY + 20);
+    ctx.lineTo(bladeX + 30, bladeY + 28);
+    ctx.bezierCurveTo(bladeX + 22, bladeY + 12, bladeX + 6, bladeY + 6, bladeX - 6, bladeY + 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 248, 220, 0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
 
-    for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < totalSteps; i++) {
-        var p0 = ribbonPoint(i);
-        var p1 = ribbonPoint(i + 1);
-        var fAvg = (p0.facing + p1.facing) * 0.5;
-        var isFront = fAvg >= 0;
-        if ((pass === 0 && isFront) || (pass === 1 && !isFront)) continue;
+    for (var loop = fullLoops - 1; loop >= 0; loop--) {
+      var loopFrac = Math.max(0.18, Math.min(1.0, coils - loop));
+      var swayX = sway * ((loop + 0.5) / Math.max(1, fullLoops));
+      var baseX = bladeX + 26 + swayX;
+      var baseY = bladeY + 16 + loop * 42;
+      var bandH = Math.max(12, 20 - loop * 1.1);
 
-        var shade = isFront ? (0.48 + 0.56 * Math.abs(fAvg)) : (0.52 + 0.48 * Math.abs(fAvg));
-        var baseRGB = isFront ? fruit.peelOuter : fruit.peelInner;
-        var specBoost = isFront ? Math.pow(Math.max(0, fAvg), 5) * 85 : 0;
-        var rC = Math.min(255, Math.round(baseRGB[0] * shade + specBoost));
-        var gC = Math.min(255, Math.round(baseRGB[1] * shade + specBoost * 0.65));
-        var bC = Math.min(255, Math.round(baseRGB[2] * shade + specBoost * 0.55));
-
-        var tipScale = i > totalSteps - 7 ? Math.max(0.22, (totalSteps - i) / 7) : 1.0;
-        var h0 = ribbonHalfH * tipScale;
-        var h1 = ribbonHalfH * (i + 1 > totalSteps - 7 ? Math.max(0.18, (totalSteps - (i + 1)) / 7) : 1.0);
-
-        ctx.fillStyle = 'rgba(32, 10, 4, 0.18)';
+      // Bottom-most partial tail drapes gently downward into a natural tapered tip
+      if (loop === fullLoops - 1 && loopFrac < 0.65 && loop > 0) {
+        var tailLen = 22 + loopFrac * 34;
+        var tailW = 11 + loopFrac * 10;
+        var tailG = ctx.createLinearGradient(baseX - tailW, baseY, baseX + tailW, baseY + tailLen);
+        tailG.addColorStop(0, colOuterDark);
+        tailG.addColorStop(0.45, colOuterHi);
+        tailG.addColorStop(1, colOuter);
+        ctx.save();
+        ctx.fillStyle = 'rgba(28, 8, 2, 0.20)';
         ctx.beginPath();
-        ctx.moveTo(p0.x + 5, p0.y - h0 + 7);
-        ctx.lineTo(p1.x + 5, p1.y - h1 + 7);
-        ctx.lineTo(p1.x + 5, p1.y + h1 + 7);
-        ctx.lineTo(p0.x + 5, p0.y + h0 + 7);
+        ctx.moveTo(baseX + 18, baseY + 6);
+        ctx.bezierCurveTo(baseX + 22, baseY + tailLen * 0.55, baseX + 6, baseY + tailLen * 0.9, baseX - 4, baseY + tailLen + 4);
+        ctx.bezierCurveTo(baseX - 10, baseY + tailLen * 0.72, baseX + 2, baseY + tailLen * 0.42, baseX + 4, baseY + 6);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = 'rgb(' + rC + ',' + gC + ',' + bC + ')';
+        ctx.fillStyle = tailG;
         ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y - h0);
-        ctx.lineTo(p1.x, p1.y - h1);
-        ctx.lineTo(p1.x, p1.y + h1);
-        ctx.lineTo(p0.x, p0.y + h0);
+        ctx.moveTo(baseX + 14, baseY + 2);
+        ctx.bezierCurveTo(baseX + 18, baseY + tailLen * 0.52, baseX + 2, baseY + tailLen * 0.88, baseX - 8, baseY + tailLen);
+        ctx.bezierCurveTo(baseX - 14, baseY + tailLen * 0.68, baseX - 2, baseY + tailLen * 0.38, baseX, baseY + 2);
         ctx.closePath();
         ctx.fill();
-
-        ctx.strokeStyle = 'rgba(255, 248, 218, 0.85)';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y + h0);
-        ctx.lineTo(p1.x, p1.y + h1);
+        ctx.strokeStyle = 'rgba(255, 249, 224, 0.85)';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
-
-        if (isFront) {
-          ctx.strokeStyle = 'rgba(255, 232, 200, 0.42)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y - h0);
-          ctx.lineTo(p1.x, p1.y - h1);
-          ctx.stroke();
-        }
+        ctx.restore();
+        continue;
       }
+
+      var loopW = (34 + loop * 4) * Math.max(0.68, loopFrac);
+
+      // Back-side curling ivory flesh
+      var backG = ctx.createLinearGradient(baseX - loopW, baseY + 12, baseX + loopW, baseY + 34);
+      backG.addColorStop(0, colInnerSh);
+      backG.addColorStop(0.45, colInner);
+      backG.addColorStop(1, colInnerSh);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(34, 12, 4, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(baseX + loopW * 0.92 + 4, baseY + 12);
+      ctx.bezierCurveTo(baseX + loopW * 0.95 + 4, baseY + 42, baseX - loopW * 0.85 + 4, baseY + 48, baseX - loopW * 0.78 + 4, baseY + 30);
+      ctx.bezierCurveTo(baseX - loopW * 0.65 + 4, baseY + 34, baseX + loopW * 0.65 + 4, baseY + 26, baseX + loopW * 0.72 + 4, baseY + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = backG;
+      ctx.beginPath();
+      ctx.moveTo(baseX + loopW * 0.92, baseY + 4);
+      ctx.bezierCurveTo(baseX + loopW * 0.98, baseY + 34, baseX - loopW * 0.82, baseY + 40, baseX - loopW * 0.78, baseY + 22);
+      ctx.lineTo(baseX - loopW * 0.72, baseY + 22 + bandH * 0.72);
+      ctx.bezierCurveTo(baseX - loopW * 0.78, baseY + 42 + bandH * 0.72, baseX + loopW * 1.02, baseY + 36 + bandH * 0.7, baseX + loopW * 0.94, baseY + 6 + bandH * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = colOuter;
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.restore();
+
+      // Front-side glossy crimson peel
+      var frontG = ctx.createLinearGradient(baseX - loopW, baseY, baseX + loopW, baseY + bandH);
+      frontG.addColorStop(0, colOuterDark);
+      frontG.addColorStop(0.28, colOuterHi);
+      frontG.addColorStop(0.55, colOuter);
+      frontG.addColorStop(0.85, colOuterDark);
+      frontG.addColorStop(1, colOuter);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(28, 8, 2, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(baseX - loopW * 0.76 + 5, baseY + 29);
+      ctx.bezierCurveTo(baseX - loopW * 0.52 + 5, baseY + 5, baseX + loopW * 0.58 + 5, baseY + 1, baseX + loopW * 0.92 + 5, baseY + 13);
+      ctx.lineTo(baseX + loopW * 0.90 + 5, baseY + 13 + bandH);
+      ctx.bezierCurveTo(baseX + loopW * 0.56 + 5, baseY + 3 + bandH, baseX - loopW * 0.50 + 5, baseY + 7 + bandH, baseX - loopW * 0.72 + 5, baseY + 29 + bandH * 0.8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = frontG;
+      ctx.beginPath();
+      ctx.moveTo(baseX - loopW * 0.76, baseY + 22);
+      ctx.bezierCurveTo(baseX - loopW * 0.52, baseY - 2, baseX + loopW * 0.58, baseY - 6, baseX + loopW * 0.92, baseY + 6);
+      ctx.lineTo(baseX + loopW * 0.90, baseY + 6 + bandH);
+      ctx.bezierCurveTo(baseX + loopW * 0.56, baseY - 4 + bandH, baseX - loopW * 0.50, baseY + bandH, baseX - loopW * 0.72, baseY + 22 + bandH * 0.78);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 249, 224, 0.88)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(baseX - loopW * 0.76, baseY + 22);
+      ctx.bezierCurveTo(baseX - loopW * 0.52, baseY - 2, baseX + loopW * 0.58, baseY - 6, baseX + loopW * 0.92, baseY + 6);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(baseX - loopW * 0.42, baseY + 10);
+      ctx.quadraticCurveTo(baseX + loopW * 0.06, baseY + 2, baseX + loopW * 0.48, baseY + 6);
+      ctx.stroke();
+      ctx.restore();
     }
+
     ctx.restore();
   }
 
@@ -1310,7 +1495,6 @@
     ctx.translate(contactX + vib * 0.35, contactY + vib * 0.22);
     ctx.rotate(tilt);
 
-    // Realistic soft contact shadow cast onto the apple
     ctx.fillStyle = 'rgba(24, 8, 2, 0.28)';
     ctx.beginPath();
     ctx.ellipse(42, 16, 84, 11, 0.04, 0, Math.PI * 2);
@@ -1319,7 +1503,6 @@
     if (imgOk(sprites.knife)) {
       var kw = 228;
       var kh = kw * (sprites.knife.naturalHeight / sprites.knife.naturalWidth);
-      // Anchor blade cutting edge right at (0, 0)
       ctx.drawImage(sprites.knife, -58, -kh * 0.56, kw, kh);
     } else {
       ctx.fillStyle = '#cbd5e1';
@@ -1328,7 +1511,6 @@
 
     ctx.restore();
   }
-
   function render() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, viewW, viewH);
