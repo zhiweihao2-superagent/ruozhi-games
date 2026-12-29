@@ -826,11 +826,11 @@
           : '本局复活机会已用完（1/1）· 点「再削一颗」重新获得复活机会';
       }
       if (btnComment) btnComment.textContent = canRevive ? '💬 评论晒长度·复活' : '💬 评论晒长度';
-      if (btnModalReward) btnModalReward.textContent = canRevive ? '❤️ 赞赏作者·复活' : '❤️ 赞赏作者';
-      if (bFollow) {
-        bFollow.textContent = canRevive
-          ? '🔔 点右上角「···」关注作者 · 立即复活 ↗'
-          : '🔔 点右上角「···」关注作者，后续更新不迷路 ↗';
+      if (bFollow) bFollow.textContent = canRevive ? '🔔 关注作者·复活' : '🔔 关注更新';
+      if (btnModalReward) {
+        btnModalReward.textContent = canRevive
+          ? '❤️ 赞赏作者支持一下 · 立即复活'
+          : '❤️ 喜欢这款小工具？赞赏支持作者继续更新';
       }
       resultModal.classList.add('open');
     }, 620);
