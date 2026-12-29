@@ -7,64 +7,63 @@ const sm01 = x => {
 
 const lin = c => c.map(v => Math.pow(Math.max(0.01, Math.min(1, v)), 2.2));
 
-// ───────────────────────── 1. 暖光实拍桌面环境贴图（替换冷灰默认棚拍） ─────────────────────────
+// ───────────────────────── 1. 暖光实拍桌面环境贴图 ─────────────────────────
 export function createWarmStudioEnv(pmrem) {
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x2a1f1a);
+  envScene.background = new THREE.Color(0x2d211b);
 
-  // 柔和暖白穹顶（模拟室内奶油墙面漫反射）
+  // 柔和暖白室内穹顶
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(18, 24, 16),
-    new THREE.MeshBasicMaterial({ color: 0xffe9d6, side: THREE.BackSide })
+    new THREE.MeshBasicMaterial({ color: 0xffeedd, side: THREE.BackSide })
   );
   envScene.add(dome);
 
-  // 主软箱：左上侧暖阳窗光（在蜡壳与糖衣上拉出漂亮的高光窗影）
+  // 主软箱：左上暖阳窗光（在冰糖壳与24K金砖上拉出真实窗格反光）
   const winLight = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.5, 6.0),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 3.25, 2.85), side: THREE.DoubleSide })
+    new THREE.PlaneGeometry(7.8, 6.2),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(3.9, 3.55, 3.1), side: THREE.DoubleSide })
   );
-  winLight.position.set(-5.2, 6.2, 4.8);
+  winLight.position.set(-5.0, 6.4, 4.6);
   winLight.lookAt(0, 0.5, 0);
   envScene.add(winLight);
 
-  // 窗格细条（让高光玻璃/冰糖壳反射出真实窗棂层次）
-  const barMat = new THREE.MeshBasicMaterial({ color: 0x3a2a22 });
-  const barV = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 6.2), barMat);
+  const barMat = new THREE.MeshBasicMaterial({ color: 0x3b2a22 });
+  const barV = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 6.4), barMat);
   barV.position.set(0, 0, 0.05);
   winLight.add(barV);
-  const barH = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.28), barMat);
-  barH.position.set(0, 0.4, 0.05);
+  const barH = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 0.26), barMat);
+  barH.position.set(0, 0.35, 0.05);
   winLight.add(barH);
 
-  // 右侧琥珀台灯补光（拉出奶油蜡壳边缘暖透光）
+  // 右侧琥珀台灯补光（拉出奶油蜡壳与金砖边缘暖光泽）
   const lamp = new THREE.Mesh(
-    new THREE.CircleGeometry(3.2, 24),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.85, 1.35), side: THREE.DoubleSide })
+    new THREE.CircleGeometry(3.4, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.0, 1.45), side: THREE.DoubleSide })
   );
-  lamp.position.set(6.5, 3.4, -2.5);
+  lamp.position.set(6.4, 3.6, -2.2);
   lamp.lookAt(0, 0.5, 0);
   envScene.add(lamp);
 
-  // 顶部柔光环形补光灯（模拟抖音 ASMR 博主顶拍补光灯）
+  // 顶部柔光环形补光灯（抖音 ASMR 博主顶拍标志高光圈）
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(1.6, 2.35, 36),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.1, 1.98, 1.85), side: THREE.DoubleSide })
+    new THREE.RingGeometry(1.5, 2.35, 36),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.3, 2.15, 2.0), side: THREE.DoubleSide })
   );
-  ring.position.set(0.4, 8.2, 1.5);
+  ring.position.set(0.3, 8.2, 1.4);
   ring.rotation.x = Math.PI * 0.5;
   envScene.add(ring);
 
-  // 底部暖木桌面反光面（避免蜡壳底缘发黑死板）
+  // 底部暖木桌面反光面
   const bounce = new THREE.Mesh(
     new THREE.PlaneGeometry(24, 24),
-    new THREE.MeshBasicMaterial({ color: 0x9c6e4b, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0xa67852, side: THREE.DoubleSide })
   );
   bounce.position.set(0, -3.5, 0);
   bounce.rotation.x = -Math.PI * 0.5;
   envScene.add(bounce);
 
-  const rt = pmrem.fromScene(envScene, 0.045);
+  const rt = pmrem.fromScene(envScene, 0.04);
   envScene.traverse(o => {
     if (o.geometry) o.geometry.dispose();
     if (o.material) o.material.dispose();
@@ -89,66 +88,47 @@ export function createWaxSurfaceMaps() {
   let seed = 137;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  // 基础中灰高度 + 基础粗糙度
   bg.fillStyle = '#808080';
   bg.fillRect(0, 0, S, S);
-  rg.fillStyle = '#5c5c5c';
+  rg.fillStyle = '#585858';
   rg.fillRect(0, 0, S, S);
 
-  // A. 手工蘸蜡时的垂向缓流挂纹（wax drip ripples）
-  for (let i = 0; i < 42; i++) {
-    const x = rnd() * S;
-    const w = 14 + rnd() * 38;
-    const h = 90 + rnd() * 260;
-    const y = rnd() * S;
+  // A. 手工蘸蜡垂向流挂纹
+  for (let i = 0; i < 38; i++) {
+    const x = rnd() * S, y = rnd() * S;
+    const w = 14 + rnd() * 34, h = 90 + rnd() * 240;
     const grd = bg.createRadialGradient(x, y, 2, x, y + h * 0.35, w * 1.4);
-    grd.addColorStop(0, 'rgba(225,225,225,0.22)');
-    grd.addColorStop(0.55, 'rgba(170,170,170,0.10)');
+    grd.addColorStop(0, 'rgba(218,218,218,0.18)');
+    grd.addColorStop(0.6, 'rgba(165,165,165,0.08)');
     grd.addColorStop(1, 'rgba(128,128,128,0)');
     bg.fillStyle = grd;
     bg.beginPath();
     bg.ellipse(x, y + h * 0.25, w, h * 0.5, 0, 0, Math.PI * 2);
     bg.fill();
-
-    // 流挂厚处略微更光滑发亮
-    const rGrd = rg.createRadialGradient(x, y, 2, x, y + h * 0.35, w * 1.4);
-    rGrd.addColorStop(0, 'rgba(42,42,42,0.28)');
-    rGrd.addColorStop(1, 'rgba(92,92,92,0)');
-    rg.fillStyle = rGrd;
-    rg.beginPath();
-    rg.ellipse(x, y + h * 0.25, w, h * 0.5, 0, 0, Math.PI * 2);
-    rg.fill();
   }
 
-  // B. 刷蜡微笔触 & 凝固蜡晶颗粒
-  for (let i = 0; i < 2400; i++) {
-    const x = rnd() * S;
-    const y = rnd() * S;
-    const r = 0.8 + rnd() * 2.6;
+  // B. 细腻凝固蜡晶与刷痕微颗粒
+  for (let i = 0; i < 2200; i++) {
+    const x = rnd() * S, y = rnd() * S, r = 0.7 + rnd() * 2.0;
     const bright = rnd() < 0.52;
-    bg.fillStyle = bright ? 'rgba(215,215,215,0.10)' : 'rgba(65,65,65,0.09)';
+    bg.fillStyle = bright ? 'rgba(205,205,205,0.08)' : 'rgba(72,72,72,0.07)';
     bg.beginPath();
     bg.arc(x, y, r, 0, Math.PI * 2);
     bg.fill();
 
-    rg.fillStyle = bright ? 'rgba(145,145,145,0.12)' : 'rgba(55,55,55,0.10)';
+    rg.fillStyle = bright ? 'rgba(135,135,135,0.10)' : 'rgba(55,55,55,0.08)';
     rg.beginPath();
-    rg.arc(x, y, r * 1.2, 0, Math.PI * 2);
+    rg.arc(x, y, r * 1.1, 0, Math.PI * 2);
     rg.fill();
   }
 
-  // C. 细微手工气泡针孔（真实手工蜡皮的灵魂细节）
-  for (let i = 0; i < 65; i++) {
-    const x = rnd() * S;
-    const y = rnd() * S;
-    const r = 1.4 + rnd() * 2.4;
-    bg.fillStyle = 'rgba(40,40,40,0.22)';
+  // C. 极细手工小气泡针孔
+  for (let i = 0; i < 45; i++) {
+    const x = rnd() * S, y = rnd() * S, r = 1.1 + rnd() * 1.8;
+    bg.fillStyle = 'rgba(45,45,45,0.18)';
     bg.beginPath();
     bg.arc(x, y, r, 0, Math.PI * 2);
     bg.fill();
-    bg.strokeStyle = 'rgba(235,235,235,0.18)';
-    bg.lineWidth = 1;
-    bg.stroke();
   }
 
   const bumpMap = new THREE.CanvasTexture(bcv);
@@ -165,166 +145,374 @@ export function createWaxSurfaceMaps() {
   return _waxMapsCache;
 }
 
-// ───────────────────────── 3. 四款猎奇/整活热点脆皮造型 ─────────────────────────
+// ───────────────────────── 3. 精雕 4 款写实热点脆皮造型 ─────────────────────────
 
-// 1) 🥚 脆皮水煮蛋：真实鸡蛋上尖下圆轮廓 + 细微蛋壳矿点 + Q弹蛋白 + 金黄溏心爆浆
+// 1) 🥚 脆皮水煮蛋：经典饱满卵形（坐于白瓷蛋托）+ 细腻暖褐土鸡蛋壳 + 水润蛋白 + 金黄溏心爆浆
 export function boiledEggShape(x, y, z) {
-  const taper = 1 - 0.16 * y - 0.04 * y * y;
-  const X = x * 0.92 * taper;
-  let Y = y * 1.18;
-  const Z = z * 0.92 * taper;
-  const t = Y + 0.62;
-  Y = -0.62 + 0.64 * t + 0.36 * Math.sqrt(t * t + 0.014);
+  // 真实鸡蛋方程：下部更圆润饱满，顶部自然收尖而不突兀
+  const eggTaper = 1.0 - 0.21 * y - 0.055 * y * y;
+  const X = x * 0.88 * eggTaper;
+  let Y = y * 1.16;
+  const Z = z * 0.88 * eggTaper;
+  // 轻微平底防滚（保留鸡蛋圆润底弧，坐进蛋托）
+  const t = Y + 0.96;
+  Y = -0.96 + 0.72 * t + 0.28 * Math.sqrt(t * t + 0.02);
   return [X, Y, Z];
 }
 
 export function boiledEggShellGrad(x, y, z) {
-  // 真实土鸡蛋米褐蛋壳 + 微矿点
-  const speck = Math.sin(x * 47 + y * 53) * Math.cos(z * 43 - y * 37);
-  const dot = speck > 0.76 ? 1 : 0;
-  const warm = sm01((y + 0.6) / 1.8);
-  const r = 0.94 - 0.05 * warm - 0.12 * dot;
-  const g = 0.85 - 0.07 * warm - 0.14 * dot;
-  const b = 0.74 - 0.08 * warm - 0.13 * dot;
+  // 真实土鸡蛋粉棕壳色：柔和温润、极细微矿点（去掉大块花斑）
+  const micro = Math.sin(x * 78 + y * 92 + z * 65) * Math.cos(z * 84 - x * 71);
+  const speck = micro > 0.91 ? 0.065 : 0;
+  const subtle = 0.015 * Math.sin(x * 16 + z * 14) * Math.cos(y * 12);
+  const topWarm = sm01((y - 0.1) / 1.6);
+  const r = 0.92 - 0.03 * topWarm - speck + subtle;
+  const g = 0.77 - 0.04 * topWarm - speck * 1.15 + subtle;
+  const b = 0.64 - 0.05 * topWarm - speck * 1.05 + subtle;
   return lin([r, g, b]);
 }
 
 export function makeBoiledEggTex(bakeTex) {
   return bakeTex(256, 101, (dx, dy, dz) => {
-    // 剥开蛋壳露出洁白水嫩蛋白，中心微透一点点暖蛋黄晕
-    const center = Math.exp(-(dx * dx + dz * dz) * 3.5) * sm01((dy + 0.2) * 1.5);
-    const sheen = 0.5 + 0.5 * Math.sin(dx * 8 + dz * 8);
+    // 剥壳后露出洁白嫩滑蛋白，中心隐约透出一点点温暖溏心橙晕
+    const coreGlow = Math.exp(-(dx * dx + dz * dz) * 3.8) * sm01((dy + 0.3) * 1.3);
+    const wet = 0.5 + 0.5 * Math.sin(dx * 6 + dz * 6);
     return [
-      252 - 2 * sheen,
-      250 - 12 * center - 3 * sheen,
-      244 - 38 * center - 3 * sheen,
+      254 - 2 * wet,
+      251 - 14 * coreGlow - 2 * wet,
+      245 - 46 * coreGlow - 2 * wet,
     ];
   });
 }
 
-// 2) 🍡 脆皮冰糖葫芦：三颗横向串连饱满山楂 + 琥珀冰糖玻璃脆壳 + 横向竹签
+// 2) 🍡 脆皮冰糖葫芦：三颗饱满圆润山楂横向串连（绝不尖头！）+ 晶莹玻璃琥珀糖衣 + 细长竹签 + 白芝麻
 export function tanghuluShape(x, y, z) {
-  // 沿 X 轴横向串出三颗饱满山楂（左/中/右三段鼓包），与右侧竹签完美对齐
-  const l1 = Math.exp(-Math.pow((x - 0.66) / 0.30, 2));
-  const l2 = Math.exp(-Math.pow(x / 0.31, 2));
-  const l3 = Math.exp(-Math.pow((x + 0.66) / 0.30, 2));
-  const bulge = 0.36 + 0.64 * Math.max(l1, l2, l3);
-  const X = x * 1.48;
-  let Y = y * 0.64 * bulge;
-  const Z = z * 0.64 * bulge;
-  const t = Y + 0.42;
-  Y = -0.42 + 0.64 * t + 0.36 * Math.sqrt(t * t + 0.012);
+  // 用射线与三颗球体的解析精确求交（圆润饱满的 3 颗山楂串，两端 100% 圆球绝不尖！）
+  // 球心位于 x = -0.94, 0, +0.94，半径 R = 0.54
+  const centers = [-0.94, 0.0, 0.94];
+  const R = 0.54;
+  let bestT = 0.25;
+  for (let i = 0; i < 3; i++) {
+    const cx = centers[i];
+    // 射线 P = t * (x, y, z) 与球 (px - cx)^2 + py^2 + pz^2 = R^2 求交
+    // t^2 - 2*t*(x*cx) + (cx^2 - R^2) = 0
+    const b = x * cx;
+    const disc = b * b - (cx * cx - R * R);
+    if (disc > 0) {
+      const tHit = b + Math.sqrt(disc);
+      if (tHit > bestT) bestT = tHit;
+    }
+  }
+  // 过渡腰部微柔化（模拟包裹其外的厚琥珀冰糖桥接）
+  const X = x * bestT;
+  let Y = y * bestT * 0.94;
+  const Z = z * bestT * 0.96;
+  const t = Y + 0.44;
+  Y = -0.44 + 0.66 * t + 0.34 * Math.sqrt(t * t + 0.01);
   return [X, Y, Z];
 }
 
 export function tanghuluShellGrad(x, y, z) {
-  // 高透琥珀焦糖冰壳：两颗山楂衔接凹腰处糖衣偏厚偏琥珀金，鼓面处晶莹透红
-  const waist = Math.exp(-Math.pow((Math.abs(x) - 0.50) / 0.16, 2));
-  const bubble = Math.sin(x * 34 + y * 29 + z * 31) > 0.80 ? 0.12 : 0;
+  // 晶莹透亮冰糖衣：两颗山楂衔接处糖浆厚一些偏琥珀金，山楂球面几乎全透显鲜红果色
+  const gap1 = Math.exp(-Math.pow((x - 0.47) / 0.14, 2));
+  const gap2 = Math.exp(-Math.pow((x + 0.47) / 0.14, 2));
+  const waist = Math.max(gap1, gap2);
+  const bubble = Math.sin(x * 46 + y * 39 + z * 41) > 0.86 ? 0.14 : 0;
   const r = 1.0;
-  const g = 0.87 - 0.13 * waist + bubble;
-  const b = 0.56 - 0.18 * waist + bubble * 0.8;
+  const g = 0.88 - 0.16 * waist + bubble;
+  const b = 0.62 - 0.24 * waist + bubble * 0.7;
   return lin([r, g, b]);
 }
 
 export function makeTanghuluTex(bakeTex) {
   return bakeTex(256, 107, (dx, dy, dz) => {
-    // 鲜亮山楂红 + 果皮细微果点
-    const spot = Math.sin(dx * 42 + dy * 39) * Math.cos(dz * 45) > 0.82 ? 1 : 0;
-    const tone = 0.5 + 0.5 * Math.sin(dy * 9 + dx * 4);
+    // 鲜艳饱满的山楂深红 + 细微果皮浅点
+    const spot = Math.sin(dx * 54 + dy * 48) * Math.cos(dz * 52) > 0.85 ? 1 : 0;
+    const gloss = 0.5 + 0.5 * Math.sin(dy * 7 + dx * 5);
     return [
-      222 - 18 * tone + 18 * spot,
-      36 + 14 * tone + 42 * spot,
-      44 + 10 * tone + 34 * spot,
+      216 - 16 * gloss + 24 * spot,
+      24 + 10 * gloss + 36 * spot,
+      32 + 8 * gloss + 26 * spot,
     ];
   });
 }
 
-// 3) 🍡 脆皮爆浆麻薯：软胖糯米大福 + 底部微褶裙边 + 表面细白熟糯米粉 + 抹茶流心
+// 3) 🍡 脆皮爆浆麻薯：饱满雪媚娘大福 + 顶部细腻抹茶粉晕染 + 纸托 + 宇治抹茶生巧爆浆
 export function mochiShape(x, y, z) {
   const ang = Math.atan2(z, x);
-  const basePleat = y < 0.05 ? 0.032 * Math.sin(ang * 7) * sm01((0.05 - y) * 2.5) : 0;
-  const dome = 1.0 + 0.06 * (1 - y * y) + basePleat;
-  const X = x * 1.24 * dome;
-  let Y = y * 0.76;
-  const Z = z * 1.24 * dome;
-  const t = Y + 0.42;
-  Y = -0.42 + 0.62 * t + 0.38 * Math.sqrt(t * t + 0.015);
+  const basePleat = y < 0.05 ? 0.022 * Math.sin(ang * 8) * sm01((0.05 - y) * 2.5) : 0;
+  // 圆润饱满雪媚娘大福比例（略高于之前的扁饼）
+  const puff = 1.0 + 0.08 * (1 - y * y) + basePleat;
+  const X = x * 1.12 * puff;
+  let Y = y * 0.84;
+  const Z = z * 1.12 * puff;
+  const t = Y + 0.52;
+  Y = -0.52 + 0.64 * t + 0.36 * Math.sqrt(t * t + 0.014);
   return [X, Y, Z];
 }
 
 export function mochiShellGrad(x, y, z) {
-  // 极薄霜白糯米脆皮：顶部微微透出一丝抹茶粉绿
-  const top = sm01((y - 0.18) / 0.65);
-  const powder = 0.03 * Math.sin(x * 38 + z * 35) * Math.cos(y * 32);
-  const r = 0.96 - 0.08 * top + powder;
-  const g = 0.97 - 0.02 * top + powder;
-  const b = 0.93 - 0.09 * top + powder;
+  // 雪白糯米大福脆壳 + 顶部撒了一层细腻浓郁的宇治抹茶粉圆晕
+  const rTop = Math.hypot(x, z);
+  const topMask = sm01((y - 0.72) / 0.38) * (1 - sm01((rTop - 0.28) / 0.56));
+  const dust = 0.03 * Math.sin(x * 58 + z * 52) * Math.cos(y * 44);
+  const matcha = Math.max(0, Math.min(1, topMask + dust * 2.2 * topMask));
+  // 底部奶油雪白 → 顶部宇治抹茶绿粉
+  const r = 0.97 * (1 - matcha) + 0.42 * matcha + dust * 0.4;
+  const g = 0.96 * (1 - matcha) + 0.64 * matcha + dust * 0.4;
+  const b = 0.92 * (1 - matcha) + 0.30 * matcha + dust * 0.3;
   return lin([r, g, b]);
 }
 
 export function makeMochiTex(bakeTex) {
   return bakeTex(256, 113, (dx, dy, dz) => {
-    // 宇治抹茶生巧麻薯芯
-    const swirl = 0.5 + 0.5 * Math.sin(dx * 9 + dz * 7 + Math.sin(dy * 8));
+    // 浓郁宇治抹茶生巧流心麻薯芯
+    const swirl = 0.5 + 0.5 * Math.sin(dx * 10 + dz * 8 + Math.sin(dy * 9));
     return [
-      146 + 42 * swirl,
-      198 + 26 * swirl,
-      118 + 30 * swirl,
+      102 + 34 * swirl,
+      168 + 26 * swirl,
+      78 + 24 * swirl,
     ];
   });
 }
 
-// 4) 🧱 脆皮大金砖：梯形 9999 黄金大金条 + 香槟金箔脆壳 + 反差软糯奶黄爆浆
+// 4) 🧱 脆皮大金砖：锐利倒角梯形 9999 黄金大金条 + 24K 镜面金属金蜡壳 + 反差奶黄爆浆
 export function goldBarShape(x, y, z) {
-  // 超椭圆（squircle）拉出方正倒角金砖 + 上窄下宽梯形收口
-  const p = 5.5;
+  // 高阶超椭圆 p=11 拉出方正硬朗、棱角分明的真实黄金砖块
+  const p = 11.0;
   const ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
   const nrm = Math.pow(Math.pow(ax, p) + Math.pow(ay, p) + Math.pow(az, p), 1 / p) || 1;
   const bx = x / nrm, by = y / nrm, bz = z / nrm;
 
-  // 梯形收口：顶部更窄
-  const slope = 1 - 0.16 * sm01((by + 0.4) / 1.4);
-  // 顶面中央内凹浮雕框（金条压印感）
-  const onTop = sm01((by - 0.72) / 0.2);
-  const inFrame = (Math.abs(bx) < 0.74 && Math.abs(bz) < 0.68) ? 1 : 0;
-  const recess = onTop * inFrame * 0.045;
+  // 经典梯形金条收口（底部宽、顶面略窄，斜面干脆）
+  const slope = 1.0 - 0.20 * sm01((by + 0.55) / 1.55);
 
-  const X = bx * 1.42 * slope;
-  let Y = (by - recess) * 0.56;
-  const Z = bz * 0.84 * slope;
-  const t = Y + 0.34;
-  Y = -0.34 + 0.62 * t + 0.38 * Math.sqrt(t * t + 0.012);
+  const X = bx * 1.44 * slope;
+  let Y = by * 0.54;
+  const Z = bz * 0.80 * slope;
+  const t = Y + 0.38;
+  Y = -0.38 + 0.68 * t + 0.32 * Math.sqrt(t * t + 0.008);
   return [X, Y, Z];
 }
 
 export function goldBarShellGrad(x, y, z) {
-  // 24K 香槟金箔质感渐变：棱边偏亮金，斜面偏暖琥珀金
-  const top = sm01((y - 0.35) / 0.55);
-  const edge = sm01((Math.abs(x) / 1.35 + Math.abs(z) / 0.8) * 0.55);
-  const foil = 0.04 * Math.sin(x * 24 + z * 28) * Math.cos(y * 18);
-  const r = 0.99 - 0.04 * (1 - top) + foil;
-  const g = 0.80 + 0.09 * top + 0.05 * edge + foil * 0.8;
-  const b = 0.24 + 0.14 * top + 0.08 * edge;
+  // 24K 足金香槟金金属质感渐变：顶面亮金、斜面醇厚赤金、倒角高光泛白金
+  const top = sm01((y - 0.55) / 0.35);
+  const bevel = sm01((Math.abs(x) / 1.18 + Math.abs(z) / 0.66) * 0.52);
+  const brush = 0.025 * Math.sin(x * 48 + z * 12);
+  const r = 1.0 - 0.03 * (1 - top) + brush;
+  const g = 0.78 + 0.10 * top + 0.04 * bevel + brush * 0.7;
+  const b = 0.22 + 0.12 * top + 0.06 * bevel;
   return lin([r, g, b]);
 }
 
 export function makeGoldBarTex(bakeTex) {
   return bakeTex(256, 127, (dx, dy, dz) => {
-    // 捏碎金砖里面居然是软糯流沙奶黄！
+    // 捏爆足金大金砖，里面竟是软糯香甜流沙奶黄！
     const k = 0.5 + 0.5 * Math.sin(dx * 11 + dz * 9 + dy * 7);
-    return [
-      255,
-      214 - 16 * k,
-      96 - 18 * k,
-    ];
+    return [255, 214 - 18 * k, 92 - 20 * k];
   });
 }
 
-// ───────────────────────── 4. 热点扩展注册表（方便后续一键追热点加新皮） ─────────────────────────
-export const HOT_TOY_CARDS = [
-  { id: 'boiledegg', name: '脆皮水煮蛋', tag: '溏心爆浆' },
-  { id: 'tanghulu',  name: '脆皮冰糖葫芦', tag: '玻璃脆壳' },
-  { id: 'mochi',     name: '脆皮爆浆麻薯', tag: '抹茶流心' },
-  { id: 'goldbar',   name: '脆皮大金砖', tag: '9999反差' },
+// ───────────────────────── 4. 专属 3D 立体配饰系统（让 4 款模型一眼超逼真！） ─────────────────────────
+function makeGoldStampTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512;
+  cv.height = 256;
+  const g = cv.getContext('2d');
+
+  // 24K 亮金底面 + 精细金属拉丝
+  const grd = g.createLinearGradient(0, 0, 512, 256);
+  grd.addColorStop(0, '#ffe37a');
+  grd.addColorStop(0.5, '#f4bc38');
+  grd.addColorStop(1, '#d9981e');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 512, 256);
+
+  // 凹槽边框
+  g.strokeStyle = 'rgba(130, 74, 8, 0.78)';
+  g.lineWidth = 10;
+  g.strokeRect(20, 20, 472, 216);
+  g.strokeStyle = 'rgba(255, 246, 198, 0.72)';
+  g.lineWidth = 4;
+  g.strokeRect(28, 28, 456, 200);
+
+  // 经典 9999 足金压印文字（带双层阴影呈现凹刻立体感）
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+
+  const drawEngraved = (txt, x, y, font) => {
+    g.font = font;
+    g.fillStyle = 'rgba(255, 248, 205, 0.75)';
+    g.fillText(txt, x + 2, y + 2);
+    g.fillStyle = 'rgba(116, 66, 6, 0.92)';
+    g.fillText(txt, x, y);
+  };
+
+  drawEngraved('足金 · 脆皮暴富', 256, 68, '900 32px "PingFang SC","Microsoft YaHei",sans-serif');
+  drawEngraved('AU 999.9', 256, 134, '900 66px Georgia, serif');
+  drawEngraved('NET WT 1000g  ·  發', 256, 198, '800 28px "PingFang SC","Microsoft YaHei",sans-serif');
+
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return map;
+}
+
+export function createToyProps(scene) {
+  const root = new THREE.Group();
+  scene.add(root);
+
+  // A. 🥚 脆皮水煮蛋：精致白瓷描金小蛋托（托住鸡蛋下半部）
+  const eggCup = new THREE.Group();
+  const cupPts = [
+    new THREE.Vector2(0.62, 0.00),
+    new THREE.Vector2(0.68, 0.07),
+    new THREE.Vector2(0.58, 0.16),
+    new THREE.Vector2(0.84, 0.42),
+    new THREE.Vector2(0.89, 0.48),
+    new THREE.Vector2(0.82, 0.49),
+    new THREE.Vector2(0.60, 0.22),
+    new THREE.Vector2(0.45, 0.06),
+  ];
+  const eggCupMesh = new THREE.Mesh(
+    new THREE.LatheGeometry(cupPts, 48),
+    new THREE.MeshPhysicalMaterial({ color: 0xfffdf9, roughness: 0.16, clearcoat: 0.95, clearcoatRoughness: 0.08 })
+  );
+  eggCupMesh.castShadow = true;
+  eggCupMesh.receiveShadow = true;
+  eggCup.add(eggCupMesh);
+  const goldRim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.855, 0.018, 12, 48),
+    new THREE.MeshStandardMaterial({ color: 0xe6b85c, metalness: 0.88, roughness: 0.20 })
+  );
+  goldRim.rotation.x = Math.PI * 0.5;
+  goldRim.position.y = 0.485;
+  eggCup.add(goldRim);
+  eggCup.visible = false;
+  root.add(eggCup);
+
+  // B. 🍡 脆皮冰糖葫芦：细长削尖圆竹签 + 糖衣表面白芝麻
+  const tanghuluProp = new THREE.Group();
+  const bambooMat = new THREE.MeshStandardMaterial({ color: 0xdcb478, roughness: 0.62, metalness: 0.0 });
+  const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 4.1, 16), bambooMat);
+  skewer.rotation.z = Math.PI * 0.5;
+  skewer.position.set(0.55, 0.45, 0);
+  skewer.castShadow = true;
+  tanghuluProp.add(skewer);
+  // 左侧削尖竹签头
+  const skewerTip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.24, 16), bambooMat);
+  skewerTip.rotation.z = Math.PI * 0.5;
+  skewerTip.position.set(-1.62, 0.45, 0);
+  tanghuluProp.add(skewerTip);
+  // 表面白芝麻颗粒（贴在三颗山楂上表面，超有食欲！）
+  const sesGeo = new THREE.SphereGeometry(0.024, 8, 6);
+  sesGeo.scale(1.6, 0.55, 0.9);
+  const sesMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, roughness: 0.45 });
+  const sesameCount = 38;
+  const sesameMesh = new THREE.InstancedMesh(sesGeo, sesMat, sesameCount);
+  const dummy = new THREE.Object3D();
+  let sSeed = 77;
+  const sRnd = () => (sSeed = (sSeed * 16807) % 2147483647) / 2147483647;
+  const centers = [-0.94, 0, 0.94];
+  for (let i = 0; i < sesameCount; i++) {
+    const cx = centers[i % 3];
+    const theta = sRnd() * Math.PI * 2;
+    const phi = 0.25 + sRnd() * 1.15;
+    const r = 0.585;
+    const lx = Math.sin(phi) * Math.cos(theta) * r;
+    const ly = Math.cos(phi) * r * 0.94;
+    const lz = Math.sin(phi) * Math.sin(theta) * r * 0.96;
+    dummy.position.set(cx + lx, 0.45 + ly, lz);
+    dummy.lookAt(cx + lx * 2, 0.45 + ly * 2, lz * 2);
+    dummy.rotateZ(sRnd() * Math.PI);
+    dummy.updateMatrix();
+    sesameMesh.setMatrixAt(i, dummy.matrix);
+  }
+  sesameMesh.instanceMatrix.needsUpdate = true;
+  tanghuluProp.add(sesameMesh);
+  tanghuluProp.visible = false;
+  root.add(tanghuluProp);
+
+  // C. 🍡 脆皮爆浆麻薯：波浪褶皱烘焙纸杯托
+  const mochiCup = new THREE.Group();
+  const cupSegs = 64;
+  const paperGeo = new THREE.CylinderGeometry(1.22, 0.96, 0.34, cupSegs, 1, true);
+  const posAttr = paperGeo.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const px = posAttr.getX(i), py = posAttr.getY(i), pz = posAttr.getZ(i);
+    const a = Math.atan2(pz, px);
+    const flute = 1.0 + 0.032 * Math.sin(a * 28) * (py > 0 ? 1.0 : 0.35);
+    posAttr.setX(i, px * flute);
+    posAttr.setZ(i, pz * flute);
+  }
+  paperGeo.computeVertexNormals();
+  const paperMesh = new THREE.Mesh(
+    paperGeo,
+    new THREE.MeshStandardMaterial({ color: 0xf5e5cf, roughness: 0.84, side: THREE.DoubleSide })
+  );
+  paperMesh.position.y = 0.17;
+  paperMesh.castShadow = true;
+  paperMesh.receiveShadow = true;
+  mochiCup.add(paperMesh);
+  mochiCup.visible = false;
+  root.add(mochiCup);
+
+  // D. 🧱 脆皮大金砖：酒红丝绒展垫 + 顶面 AU 999.9 浮雕金印牌
+  const goldProp = new THREE.Group();
+  const velvetPad = new THREE.Mesh(
+    new THREE.BoxGeometry(2.96, 0.08, 1.82),
+    new THREE.MeshPhysicalMaterial({ color: 0x6b121e, roughness: 0.88, sheen: 0.85, sheenColor: new THREE.Color(0xc42b42) })
+  );
+  velvetPad.position.y = 0.04;
+  velvetPad.receiveShadow = true;
+  goldProp.add(velvetPad);
+
+  const stampMap = makeGoldStampTexture();
+  const goldStamp = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.92, 0.96),
+    new THREE.MeshPhysicalMaterial({
+      map: stampMap,
+      metalness: 0.72,
+      roughness: 0.18,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.12,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    })
+  );
+  goldStamp.rotation.x = -Math.PI * 0.5;
+  goldStamp.position.set(0, 0.975, 0);
+  goldProp.add(goldStamp);
+  goldProp.visible = false;
+  root.add(goldProp);
+
+  return {
+    setToy(name) {
+      eggCup.visible = name === 'boiledegg';
+      tanghuluProp.visible = name === 'tanghulu';
+      mochiCup.visible = name === 'mochi';
+      goldProp.visible = name === 'goldbar';
+      goldStamp.visible = name === 'goldbar';
+      sesameMesh.visible = name === 'tanghulu';
+    },
+    update(name, crackRatio, topY) {
+      if (name === 'goldbar') {
+        // 顶面未大面积碎裂时，9999 浮雕金印牌紧贴金砖顶面随动；压碎后自动隐藏露出碎壳与奶黄流心！
+        goldStamp.visible = crackRatio < 0.14;
+        if (goldStamp.visible && topY > 0.2) {
+          goldStamp.position.y = topY + 0.068;
+        }
+      } else if (name === 'tanghulu') {
+        sesameMesh.visible = crackRatio < 0.22;
+      }
+    }
+  };
+}
+
+export const HOT_TOYS_LIST = [
+  { id: 'boiledegg', icon: '🥚', name: '脆皮水煮蛋', sub: '敲碎蛋壳 · 金黄溏心爆浆' },
+  { id: 'tanghulu',  icon: '🍡', name: '脆皮冰糖葫芦', sub: '晶莹玻璃脆糖 · 芝麻山楂' },
+  { id: 'mochi',     icon: '🍡', name: '脆皮爆浆麻薯', sub: '雪媚娘大福 · 宇治抹茶流心' },
+  { id: 'goldbar',   icon: '🧱', name: '脆皮大金砖', sub: 'AU 999.9 足金 · 反差奶黄流心' },
 ];
