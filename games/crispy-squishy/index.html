@@ -4512,11 +4512,11 @@ const HOT_META = Object.fromEntries(HOT_TOYS_LIST.map(x => [x.id, x]));
 let currentHotIdx = 0;
 let vibeEnabled = true;
 
-// 锁定俯视机位，手指怎么捏/揉都不会把画面转歪
-controls.enableRotate = false;
-controls.enableZoom = false;
+// 开启 3D 自由旋转与双指缩放（点捏捏本体时仍自动锁定防误转，拖空白木桌即可 360° 3D 旋转）
+controls.enableRotate = true;
+controls.enableZoom = true;
+controls.maxPolarAngle = 1.32;
 
-const pouchCanvas = document.getElementById('pouchOverlay');
 const zenIndexEl = document.getElementById('zenIndex');
 const zenTitleEl = document.getElementById('zenTitle');
 const zenTipEl = document.getElementById('zenTip');
@@ -4552,15 +4552,14 @@ function selectHotToy(id) {
   homeCam();
   if (zenIndexEl) zenIndexEl.textContent = `— ${meta.num} / 0${HOT_TOYS_LIST.length} —`;
   if (zenTitleEl) zenTitleEl.textContent = meta.name;
-  if (zenTipEl) zenTipEl.textContent = '按住捏碎脆壳，滑动揉捏更解压';
-  if (pouchCanvas) renderPouchOverlayCanvas(pouchCanvas, meta);
+  if (zenTipEl) zenTipEl.textContent = '按住捏碎脆壳 · 拖动空白桌面可 3D 旋转';
   renderCatalog();
 }
 
-// 袋子随手指按压轻微鼓动，还原隔袋捏压实感
-canvas.addEventListener('pointerdown', () => pouchCanvas?.classList.add('squish'));
-addEventListener('pointerup', () => pouchCanvas?.classList.remove('squish'));
-addEventListener('pointercancel', () => pouchCanvas?.classList.remove('squish'));
+// 3D 透明袋随手指按压微幅压缩鼓动
+canvas.addEventListener('pointerdown', () => { if (!controls.enabled) toyProps.setSquish(true); });
+addEventListener('pointerup', () => toyProps.setSquish(false));
+addEventListener('pointercancel', () => toyProps.setSquish(false));
 
 document.getElementById('btnCatalog')?.addEventListener('click', () => {
   renderCatalog();

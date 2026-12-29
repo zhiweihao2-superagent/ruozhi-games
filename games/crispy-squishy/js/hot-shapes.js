@@ -630,12 +630,55 @@ export function createToyProps(scene) {
   goldProp.visible = false;
   root.add(goldProp);
 
+  // 🛍️ 真 3D 立体透明手作密封袋（随 3D 视角自由旋转，四边热压贴桌、中央柔和鼓起包住捏捏）
+  const pouchTexCanvas = document.createElement('canvas');
+  pouchTexCanvas.width = pouchTexCanvas.height = 1024;
+  const pouchTex = new THREE.CanvasTexture(pouchTexCanvas);
+  pouchTex.colorSpace = THREE.SRGBColorSpace;
+  pouchTex.anisotropy = 8;
+
+  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, 36, 36);
+  pouchGeo.rotateX(-Math.PI * 0.5);
+  const pPos = pouchGeo.attributes.position;
+  for (let i = 0; i < pPos.count; i++) {
+    const px = pPos.getX(i), pz = pPos.getZ(i);
+    const nx = px / 2.02, nz = pz / 2.02;
+    const edge = Math.max(Math.abs(nx), Math.abs(nz));
+    // 封口边缘贴紧木桌 (y=0.03)，中间柔和鼓起立体包裹 3D 捏捏
+    const dome = edge >= 1 ? 0 : Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.88, nz * 0.88)) * Math.PI * 0.5), 0.72);
+    const pinch = edge >= 1 ? 0 : (1 - edge * edge);
+    const py = 0.03 + 1.02 * dome * Math.min(1, pinch * 2.2);
+    pPos.setY(i, py);
+  }
+  pouchGeo.computeVertexNormals();
+
+  const pouchMat = new THREE.MeshPhysicalMaterial({
+    map: pouchTex,
+    transparent: true,
+    opacity: 0.96,
+    roughness: 0.14,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const pouch3D = new THREE.Mesh(pouchGeo, pouchMat);
+  pouch3D.renderOrder = 6;
+  root.add(pouch3D);
+
   return {
     setToy(name) {
       tanghuluProp.visible = name === 'tanghulu';
       goldProp.visible = name === 'goldbar';
       goldStamp.visible = name === 'goldbar';
       sesameMesh.visible = name === 'tanghulu';
+      const meta = HOT_TOYS_LIST.find(x => x.id === name) || HOT_TOYS_LIST[0];
+      renderPouchOverlayCanvas(pouchTexCanvas, meta);
+      pouchTex.needsUpdate = true;
+    },
+    setSquish(active) {
+      pouch3D.scale.set(active ? 1.015 : 1, active ? 0.94 : 1, active ? 1.015 : 1);
     },
     update(name, crackRatio, topY) {
       if (name === 'goldbar') {
