@@ -598,8 +598,8 @@
 
     .follow-arrow-box {
       position: absolute;
-      top: calc(var(--safe-top, 10px) + 12px);
-      right: 16px;
+      top: calc(env(safe-area-inset-top, 0px) + var(--xhs-safe-top, 12px) + 40px);
+      right: 48px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
