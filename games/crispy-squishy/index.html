@@ -1033,11 +1033,13 @@ skin.onBeforeCompile = sh => {
     .replace('#include <common>', '#include <common>\nuniform sampler2D faceA;\nuniform sampler2D faceB;\nuniform float faceMix;\nuniform vec3 pressTint;\nuniform vec3 stainCol;\nuniform vec4 holes[3];\nvarying vec3 vRestDir;\nvarying float vPress;\nvarying float vStain;\nvarying float vKnead;\nvarying vec3 vColDir;')
     .replace('#include <map_fragment>', `
       vec3 rd = normalize(vRestDir);
-      float torn = 0.0;                                        // 破口：洞里的黏土直接不画，洞边一圈压深一点，像撕开的断口
+      float burstFill = 0.0;                                   // 实心爆浆裂口：不再挖空成空心洞，而是直接露出湿润流心并与内芯糊到一起
+      float torn = 0.0;
       for (int hi = 0; hi < 3; hi++) {
-        float hd = dot(rd, holes[hi].xyz) + 0.0022 * sin(atan(rd.y - holes[hi].y, rd.x - holes[hi].x) * 7.0);   // 洞的边缘不是正圆，有点毛
-        if (hd > holes[hi].w) discard;
-        torn = max(torn, smoothstep(holes[hi].w - 0.03, holes[hi].w, hd));
+        float hd = dot(rd, holes[hi].xyz) + 0.0025 * sin(atan(rd.y - holes[hi].y, rd.x - holes[hi].x) * 7.0);
+        float fill = smoothstep(holes[hi].w - 0.035, holes[hi].w + 0.025, hd);
+        burstFill = max(burstFill, fill);
+        torn = max(torn, smoothstep(holes[hi].w - 0.06, holes[hi].w - 0.01, hd) * (1.0 - fill));
       }
       vec3 cd = normalize(vColDir);                            // 颜色按“被搅过之后的方向”取，花纹就是这么来的
       float th = acos(clamp(cd.z, -1.0, 1.0));
@@ -1045,11 +1047,16 @@ skin.onBeforeCompile = sh => {
       vec2 fuv = vec2(0.5) + (rl > 1e-5 ? cd.xy / rl : vec2(0.0)) * th * 0.15915494;
       float kb = 9.0 * clamp(vKnead, 0.0, 1.0) * clamp(vKnead, 0.0, 1.0);                  // 揉过的地方取更模糊的贴图 = 周围的颜色混在一起；揉透了就是整块的平均色
       diffuseColor.rgb *= mix(texture2D(faceA, fuv, kb).rgb, texture2D(faceB, fuv, kb).rgb, faceMix);
-      // 被按下去的地方变暗、透出一点粉色：模拟凹陷处的遮蔽和硅胶被挤压的透光
-      diffuseColor.rgb = mix(diffuseColor.rgb, stainCol, 0.85 * smoothstep(0.0, 1.0, vStain));     // 被浆染色
+      // 爆浆口直接呈现浓稠流心色，揉捏后自然和蛋白/麻薯泥糊在一起
+      float wetMix = max(0.85 * smoothstep(0.0, 1.0, vStain), burstFill * (0.94 - 0.18 * clamp(vKnead, 0.0, 1.0)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, stainCol, wetMix);
       float pr = smoothstep(0.0, 1.0, vPress);
       diffuseColor.rgb *= mix(vec3(1.0), pressTint, pr);
-      diffuseColor.rgb *= 1.0 - 0.28 * torn;
+      diffuseColor.rgb *= 1.0 - 0.18 * torn * (1.0 - 0.65 * clamp(vKnead, 0.0, 1.0));
+    `)
+    .replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.16, clamp(vStain * 0.85, 0.0, 0.85));
     `);
 };
 // 不同手感配不同质感：硅胶微亮、奶油哑光、水感湿亮
@@ -3929,7 +3936,7 @@ function makeEggTex() {              // 蛋白色的黏土
   return tex;
 }
 // 蛋黄浆：黏土被捏到足够深就破一个口，浆从破口流出来；之后越挤流得越快，一共就这么多，挤完就没了
-const YOLK = { total: 520, left: 0, holes: [], burstAt: 0.5, maxHoles: 3, acc: 0, wait: 0, holeR: 0.17, inset: 0.2, drain: 0.38, absorbed: 0, sip: 0 };
+const YOLK = { total: 520, left: 0, holes: [], burstAt: 0.5, maxHoles: 3, acc: 0, wait: 0, holeR: 0.17, inset: 0.2, drain: 0.14, absorbed: 0, sip: 0 };
 // 蛋里面的那包浆：一个比黏土表面小一圈的橙色内胆，平时被黏土挡着，破了口才看得见；液面随着流走的量往下降
 const yolkPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9);
 const yolkInGeo = new THREE.BufferGeometry();
@@ -4019,8 +4026,8 @@ function kneadUpdate(dt, act) {       // 不同颜色的泥：哪里被按着揉
 function yolkAbsorb(dt, act) {
   const n = SL.n, pull = Math.min(1, act * 4);
   if (!n || pull < 0.05) return;
-  YOLK.sip += Math.min(40, act * 120) * dt;
-  let best = -1, bd = 1e9; const a = 10 * pull * dt;
+  YOLK.sip += Math.min(60, act * 185) * dt;
+  let best = -1, bd = 1e9; const a = 12 * pull * dt;
   for (let i = 0; i < n; i++) {
     const dx = sp[i*3], dy = sp[i*3+1] - restCY, dz = sp[i*3+2], dl = Math.sqrt(dx*dx + dy*dy + dz*dz) || 1e-6;
     const v = dirGrid[cubeCell(dx / dl, dy / dl, dz / dl, DG)] * 3, vy = pos[v+1] - restCY;
@@ -4028,7 +4035,7 @@ function yolkAbsorb(dt, act) {
     if (gap > 0.2) { const hl = Math.sqrt(dx*dx + dz*dz) || 1; sv[i*3] -= dx / hl * a; sv[i*3+2] -= dz / hl * a; }
     if (gap < bd) { bd = gap; best = i; }
   }
-  if (YOLK.sip < 1 || bd > 0.3) return;
+  if (YOLK.sip < 1 || bd > 0.35) return;
   YOLK.sip--; YOLK.absorbed++;
   const l = n - 1;                                               // 把最后一滴挪到这个位置上
   for (let c = 0; c < 3; c++) { sp[best*3+c] = sp[l*3+c]; spPrev[best*3+c] = spPrev[l*3+c]; sv[best*3+c] = sv[l*3+c]; }
@@ -4041,7 +4048,7 @@ function yolkClear() {               // 换到别的捏捏时：洞、内胆、�
   stain.fill(0); stainAny = false; geo.attributes.stain.needsUpdate = true;
 }
 function yolkReset() {
-  dirGridBuild(); fluidProfile('yolk'); yolkClear(); yolkIn.visible = true;
+  dirGridBuild(); fluidProfile('yolk'); yolkClear(); yolkIn.visible = false;
   const j = TOYS[toyName].juice || { color: 0xffa51f, atten: 0xff8a00, stain: [1.0, 0.36, 0.02] };      // 每只爆浆捏捏的浆颜色不一样
   if (j.fluid) fluidProfile(j.fluid);      // 有的浆不是稀的（芒果里是奶油）
   slimeMat.color.set(j.color); slimeMat.attenuationColor.set(j.atten); yolkIn.material.color.set(j.color); faceU.stainCol.value.set(...j.stain);
@@ -4113,7 +4120,7 @@ function applyFeel() {            // 有自带手感的捏捏（史莱姆）用�
   if (toy.size) feel = { ...feel, spread: feel.spread * toy.size, yield: (feel.yield || 0) * toy.size, cap: (feel.cap || 0.6) * toy.size };      // 小一号的捏捏：带长度的手感参数跟着缩
   Object.assign(skin, BASE_LOOK, LOOKS[feelName], toy.look);
   skin.transparent = !!toy.glass; skin.opacity = toy.glass || 1;
-  skin.side = toy.yolk || toy.fizz ? THREE.DoubleSide : THREE.FrontSide;
+  skin.side = toy.fizz ? THREE.DoubleSide : THREE.FrontSide;
   skin.envMapIntensity = toy.shine || 1;
   skin.clippingPlanes = toy.fizz ? [fizzPlane] : null;        // 碳酸袋子：水只画到液面
   skin.polygonOffset = !!toy.fizz; skin.polygonOffsetFactor = -6; skin.polygonOffsetUnits = -6;      // 袋底和托盘几乎贴在同一个平面上，不错开一点就会互相抢着画，看起来像一片乱动的波纹      // 咸鸭蛋破了以后要能从洞里看到黏土的内壁
