@@ -4148,11 +4148,11 @@ function homeCam() {
     pouchEl.style.width = targetPx + 'px';
     pouchEl.style.height = targetPx + 'px';
   }
-  // 4.82 世界单位对应整个透明袋画布，略微上移构图确保底部热压封边完整露出在底部按钮上方
+  // 4.55 世界单位对应整个透明袋画布（内封口区约 4.0 世界单位，完整包裹 2.9 宽的捏捏与碎壳）
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-  const distY = Math.max(6.8, (4.82 * innerHeight) / (2 * tanHalf * targetPx));
-  camera.position.set(0, distY, 0.52);
-  controls.target.set(0, 0.08, 0.16);
+  const distY = Math.max(6.5, (4.55 * innerHeight) / (2 * tanHalf * targetPx));
+  camera.position.set(0, distY, 0.35);
+  controls.target.set(0, 0.12, 0);
   controls.update();
 }
 addEventListener('resize', () => { if (playing) homeCam(); });

@@ -389,12 +389,12 @@ function createPouchBumpMap() {
   g.fillStyle = '#808080';
   g.fillRect(0, 0, S, S);
 
-  // 从捏捏肩部向四角平贴封边自然垂坠的放射状塑料折痕（只影响法线反光，不画白线）
+  // 从四角和四边向中央自然延伸的柔和塑料薄膜张力褶皱（只影响法线反光，绝不画成死白条）
   const drawWrinkle = (x0, y0, cx, cy, x1, y1, w, amp) => {
     const grd = g.createLinearGradient(x0, y0, x1, y1);
     grd.addColorStop(0, 'rgba(128,128,128,0)');
-    grd.addColorStop(0.32, `rgba(${128 + amp},${128 + amp},${128 + amp},0.58)`);
-    grd.addColorStop(0.68, `rgba(${128 - amp},${128 - amp},${128 - amp},0.50)`);
+    grd.addColorStop(0.35, `rgba(${128 + amp},${128 + amp},${128 + amp},0.55)`);
+    grd.addColorStop(0.65, `rgba(${128 - amp},${128 - amp},${128 - amp},0.48)`);
     grd.addColorStop(1, 'rgba(128,128,128,0)');
     g.strokeStyle = grd;
     g.lineWidth = w;
@@ -405,35 +405,35 @@ function createPouchBumpMap() {
     g.stroke();
   };
 
-  // 四角向中央收束的自然垂坠折痕（贴合未充气平放袋的真实褶皱）
-  drawWrinkle(52, 56, 118, 96, 194, 174, 14, 78);
-  drawWrinkle(68, 48, 138, 76, 214, 130, 9, 58);
-  drawWrinkle(48, 92, 92, 152, 148, 218, 10, 56);
+  // 四角向内收束的自然折痕脊
+  drawWrinkle(28, 36, 95, 76, 178, 152, 16, 72);
+  drawWrinkle(42, 22, 118, 52, 198, 108, 11, 56);
+  drawWrinkle(22, 68, 72, 132, 132, 206, 12, 52);
 
-  drawWrinkle(S - 52, 54, S - 120, 98, S - 192, 176, 15, 78);
-  drawWrinkle(S - 72, 48, S - 142, 78, S - 216, 132, 9, 56);
-  drawWrinkle(S - 48, 96, S - 94, 154, S - 150, 220, 10, 54);
+  drawWrinkle(S - 28, 34, S - 98, 78, S - 176, 158, 17, 74);
+  drawWrinkle(S - 48, 22, S - 122, 54, S - 204, 112, 11, 54);
+  drawWrinkle(S - 22, 74, S - 78, 136, S - 134, 210, 12, 50);
 
-  drawWrinkle(54, S - 56, 118, S - 100, 196, S - 176, 14, 74);
-  drawWrinkle(74, S - 48, 144, S - 82, 218, S - 134, 9, 54);
+  drawWrinkle(30, S - 36, 96, S - 82, 182, S - 156, 16, 68);
+  drawWrinkle(52, S - 24, 130, S - 64, 210, S - 118, 10, 48);
 
-  drawWrinkle(S - 54, S - 54, S - 116, S - 98, S - 194, S - 174, 15, 76);
-  drawWrinkle(S - 74, S - 48, S - 142, S - 80, S - 216, S - 136, 9, 54);
+  drawWrinkle(S - 30, S - 34, S - 94, S - 80, S - 178, S - 154, 17, 70);
+  drawWrinkle(S - 54, S - 24, S - 128, S - 62, S - 206, S - 120, 11, 50);
 
-  // 袋面贴合捏捏肩部的柔和斜向垂坠纹
-  drawWrinkle(112, 132, 248, 162, S - 118, 214, 18, 36);
-  drawWrinkle(118, S - 166, 260, S - 144, S - 108, S - 116, 18, 34);
+  // 袋身肩部微微起伏的大斜折
+  drawWrinkle(95, 112, 240, 148, S - 108, 208, 22, 34);
+  drawWrinkle(108, S - 154, 260, S - 130, S - 96, S - 102, 20, 32);
 
-  // 四周平贴热压封口齿纹（与 1024 画布的 m=42、band=52 精确 1:2 对齐：m=21, band=26）
-  const m = 21, band = 26;
+  // 四周热压封口细密压花齿纹
+  const m = 28, band = 14;
   g.lineWidth = 1.6;
-  for (let x = m + 3; x <= S - m - 3; x += 4) {
-    g.strokeStyle = (x % 8 < 4) ? 'rgba(232,232,232,0.72)' : 'rgba(52,52,52,0.58)';
+  for (let x = m; x <= S - m; x += 4) {
+    g.strokeStyle = (x % 8 === 0) ? 'rgba(215,215,215,0.55)' : 'rgba(65,65,65,0.45)';
     g.beginPath(); g.moveTo(x, m); g.lineTo(x, m + band); g.stroke();
     g.beginPath(); g.moveTo(x, S - m - band); g.lineTo(x, S - m); g.stroke();
   }
-  for (let y = m + band; y <= S - m - band; y += 4) {
-    g.strokeStyle = (y % 8 < 4) ? 'rgba(232,232,232,0.72)' : 'rgba(52,52,52,0.58)';
+  for (let y = m; y <= S - m; y += 4) {
+    g.strokeStyle = (y % 8 === 0) ? 'rgba(215,215,215,0.55)' : 'rgba(65,65,65,0.45)';
     g.beginPath(); g.moveTo(m, y); g.lineTo(m + band, y); g.stroke();
     g.beginPath(); g.moveTo(S - m - band, y); g.lineTo(S - m, y); g.stroke();
   }
@@ -444,130 +444,7 @@ function createPouchBumpMap() {
   return _pouchBumpCache;
 }
 
-// ───────────────────────── 2.8 透明手作密封袋（清晰四边平贴热压封口 + 双层装袋质感） ─────────────────────────
-function drawFourSideHeatSeal(g, S, m, band, isBottom = false) {
-  const x0 = m, y0 = m, w = S - m * 2, h = S - m * 2;
-  const x1 = x0 + w, y1 = y0 + h;
-
-  // 1. 四周双层热压封边半透明磨砂底带（上、下、左、右四条完整封边，平贴桌面）
-  g.save();
-  g.fillStyle = isBottom ? 'rgba(255, 250, 244, 0.28)' : 'rgba(255, 252, 248, 0.36)';
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8);
-  g.rect(x0 + band, y0 + band, w - band * 2, h - band * 2);
-  g.fill('evenodd');
-
-  // 2. 真实机器热压垂直压花齿纹（上下封边为竖齿，左右封边为横齿，四角为细密网纹）
-  const step = 8;
-  g.lineWidth = 2.4;
-  // 上封边 + 下封边（确保底部封边与顶部封边同样清晰利落）
-  for (let x = x0 + 6; x <= x1 - 6; x += step) {
-    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.66)';
-    g.beginPath();
-    g.moveTo(x, y0 + 4); g.lineTo(x, y0 + band - 4);
-    g.moveTo(x, y1 - band + 4); g.lineTo(x, y1 - 4);
-    g.stroke();
-
-    g.strokeStyle = isBottom ? 'rgba(84, 58, 34, 0.22)' : 'rgba(76, 52, 32, 0.30)';
-    g.beginPath();
-    g.moveTo(x + 3.5, y0 + 4); g.lineTo(x + 3.5, y0 + band - 4);
-    g.moveTo(x + 3.5, y1 - band + 4); g.lineTo(x + 3.5, y1 - 4);
-    g.stroke();
-  }
-  // 左封边 + 右封边
-  for (let y = y0 + 6; y <= y1 - 6; y += step) {
-    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.66)';
-    g.beginPath();
-    g.moveTo(x0 + 4, y); g.lineTo(x0 + band - 4, y);
-    g.moveTo(x1 - band + 4, y); g.lineTo(x1 - 4, y);
-    g.stroke();
-
-    g.strokeStyle = isBottom ? 'rgba(84, 58, 34, 0.22)' : 'rgba(76, 52, 32, 0.30)';
-    g.beginPath();
-    g.moveTo(x0 + 4, y + 3.5); g.lineTo(x0 + band - 4, y + 3.5);
-    g.moveTo(x1 - band + 4, y + 3.5); g.lineTo(x1 - 4, y + 3.5);
-    g.stroke();
-  }
-
-  // 3. 内侧热熔封口压线（清晰界定内袋空间与四周平贴封边）
-  g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.76)';
-  g.lineWidth = 2.4;
-  g.beginPath();
-  g.roundRect(x0 + band, y0 + band, w - band * 2, h - band * 2, 4);
-  g.stroke();
-
-  g.strokeStyle = 'rgba(74, 50, 30, 0.34)';
-  g.lineWidth = 1.5;
-  g.beginPath();
-  g.roundRect(x0 + band + 2, y0 + band + 2, w - band * 2 - 4, h - band * 2 - 4, 3);
-  g.stroke();
-
-  // 4. 外切边双层折光轮廓（高光外边 + 微弱折射暗边，让四条外边在亮木桌上清晰可见）
-  g.strokeStyle = 'rgba(255, 255, 255, 0.90)';
-  g.lineWidth = 3.0;
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8);
-  g.stroke();
-
-  g.strokeStyle = 'rgba(66, 44, 24, 0.42)';
-  g.lineWidth = 1.8;
-  g.beginPath();
-  g.roundRect(x0 - 1.5, y0 - 1.5, w + 3, h + 3, 9);
-  g.stroke();
-
-  // 5. 左右上侧小三角易撕口
-  const drawNotch = (nx, ny, dir) => {
-    g.fillStyle = 'rgba(68, 46, 26, 0.36)';
-    g.beginPath();
-    g.moveTo(nx, ny - 7);
-    g.lineTo(nx + dir * 13, ny);
-    g.lineTo(nx, ny + 7);
-    g.closePath();
-    g.fill();
-  };
-  drawNotch(x0, y0 + 108, 1);
-  drawNotch(x1, y0 + 108, -1);
-  g.restore();
-}
-
-export function createPouchBottomTexture() {
-  const S = 1024;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = S;
-  const g = cv.getContext('2d');
-  const m = 42, band = 52;
-  const x0 = m, y0 = m, w = S - m * 2, h = S - m * 2;
-
-  // 整只袋子贴在木桌上的柔和投影
-  g.save();
-  g.shadowColor = 'rgba(42, 22, 8, 0.32)';
-  g.shadowBlur = 24;
-  g.shadowOffsetX = 8;
-  g.shadowOffsetY = 14;
-  g.fillStyle = 'rgba(255, 252, 248, 0.06)';
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8);
-  g.fill();
-  g.restore();
-
-  // 袋子底层塑料薄膜：极淡清透光泽层，让捏捏明确“坐在袋子底膜上”
-  const grd = g.createLinearGradient(x0, y0, x0 + w, y0 + h);
-  grd.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
-  grd.addColorStop(0.5, 'rgba(255, 253, 250, 0.045)');
-  grd.addColorStop(1, 'rgba(255, 255, 255, 0.10)');
-  g.fillStyle = grd;
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8);
-  g.fill();
-
-  drawFourSideHeatSeal(g, S, m, band, true);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
-
+// ───────────────────────── 2.8 透明手作密封袋（细密热压齿边 + 易撕口 + 极简丝印标签） ─────────────────────────
 export function renderPouchOverlayCanvas(canvas, meta) {
   const S = 1024;
   if (canvas.width !== S || canvas.height !== S) {
@@ -576,65 +453,142 @@ export function renderPouchOverlayCanvas(canvas, meta) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, S, S);
 
-  const m = 42, band = 52;
-  const x0 = m, y0 = m, w = S - m * 2, h = S - m * 2;
+  const m = 54;
   const cx = S * 0.5, cy = S * 0.5;
 
-  // 1. 袋身上层薄膜：中央晶莹透明，仅保留极微弱的通透光泽（立体反光交给真 3D 菲涅尔着色器）
+  // 自然微鼓内收的真实热压透明袋轮廓（带柔和波浪张力）
+  const pouchPath = (inset = 0) => {
+    const x0 = m + inset, y0 = m + inset;
+    const x1 = S - m - inset, y1 = S - m - inset;
+    const pinch = 26;
+    g.beginPath();
+    g.moveTo(x0 + 16, y0 + 10);
+    g.quadraticCurveTo(cx, y0 + 26, x1 - 16, y0 + 8);
+    g.quadraticCurveTo(x1 - 4, y0 + 12, x1 - 8, y0 + 26);
+    g.quadraticCurveTo(x1 - pinch, cy, x1 - 8, y1 - 26);
+    g.quadraticCurveTo(x1 - 4, y1 - 10, x1 - 20, y1 - 8);
+    g.quadraticCurveTo(cx, y1 - 22, x0 + 20, y1 - 10);
+    g.quadraticCurveTo(x0 + 4, y1 - 12, x0 + 8, y1 - 26);
+    g.quadraticCurveTo(x0 + pinch, cy, x0 + 8, y0 + 26);
+    g.quadraticCurveTo(x0 + 4, y0 + 12, x0 + 16, y0 + 10);
+    g.closePath();
+  };
+
+  // 1. 袋子贴桌的柔和暖棕投影（自然不生硬）
   g.save();
-  g.beginPath();
-  g.roundRect(x0, y0, w, h, 8);
-  const bodyGrd = g.createRadialGradient(cx, cy, S * 0.12, cx, cy, S * 0.48);
+  g.shadowColor = 'rgba(44, 24, 10, 0.34)';
+  g.shadowBlur = 34;
+  g.shadowOffsetX = 14;
+  g.shadowOffsetY = 22;
+  pouchPath(4);
+  g.fillStyle = 'rgba(255, 250, 242, 0.02)';
+  g.fill();
+  g.restore();
+
+  // 2. 袋身主体：中央近乎 100% 晶莹透明（高光完全交给真 3D 法线与菲涅尔着色器，绝不画假白条）
+  g.save();
+  pouchPath(0);
+  const bodyGrd = g.createRadialGradient(cx, cy, S * 0.16, cx, cy, S * 0.48);
   bodyGrd.addColorStop(0, 'rgba(255, 255, 255, 0.004)');
-  bodyGrd.addColorStop(0.75, 'rgba(255, 255, 255, 0.016)');
-  bodyGrd.addColorStop(1, 'rgba(255, 252, 248, 0.065)');
+  bodyGrd.addColorStop(0.72, 'rgba(255, 255, 255, 0.018)');
+  bodyGrd.addColorStop(0.92, 'rgba(255, 252, 248, 0.085)');
+  bodyGrd.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
   g.fillStyle = bodyGrd;
   g.fill();
   g.clip();
 
-  // 2. 透明袋极简日系国潮丝印标签（位于底部封边之上，绝不遮挡底边热封齿纹）
+  // 3. 四周细密热压封口压纹带（真实 OPP/PVC 密封袋的齿状热封边）
+  g.save();
+  pouchPath(11);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+  g.lineWidth = 22;
+  g.stroke();
+
+  // 细密压花热封齿线
+  pouchPath(11);
+  g.setLineDash([3, 4]);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  g.lineWidth = 16;
+  g.stroke();
+  pouchPath(11);
+  g.setLineDash([2, 5]);
+  g.strokeStyle = 'rgba(110, 82, 54, 0.14)';
+  g.lineWidth = 14;
+  g.stroke();
+  g.setLineDash([]);
+
+  // 封口内沿极细透明折光线
+  pouchPath(22);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  g.lineWidth = 1.6;
+  g.stroke();
+  g.restore();
+
+  // 4. 透明袋极简日系国潮丝印标签（清淡不抢镜，像真实印在透明袋外膜上的油墨）
   if (meta) {
     const lx = S * 0.5;
-    const ly = S * 0.77;
+    const ly = meta.id === 'goldbar' ? S * 0.78 : S * 0.74;
     g.save();
-    g.globalAlpha = 0.74;
+    g.globalAlpha = 0.72;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
 
-    g.font = '900 42px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif';
+    g.font = '900 44px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif';
     g.lineWidth = 4;
-    g.strokeStyle = 'rgba(255, 250, 242, 0.48)';
+    g.strokeStyle = 'rgba(255, 250, 242, 0.45)';
     g.strokeText(meta.labelCn, lx - 18, ly);
     g.fillStyle = '#332419';
     g.fillText(meta.labelCn, lx - 18, ly);
 
-    g.font = '700 14px -apple-system, BlinkMacSystemFont, sans-serif';
-    g.fillStyle = 'rgba(62, 44, 30, 0.76)';
-    g.fillText(`——  ${meta.labelEn}  ——`, lx - 18, ly + 32);
+    g.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    g.fillStyle = 'rgba(62, 44, 30, 0.74)';
+    g.fillText(`——  ${meta.labelEn}  ——`, lx - 18, ly + 34);
 
-    const sx = lx + (meta.labelCn.length >= 4 ? 84 : 62);
+    const sx = lx + (meta.labelCn.length >= 4 ? 86 : 64);
     const sy = ly - 2;
     g.save();
     g.translate(sx, sy);
     g.rotate(-0.07);
     g.strokeStyle = '#a82c24';
-    g.lineWidth = 2.6;
-    g.fillStyle = 'rgba(255, 248, 240, 0.42)';
+    g.lineWidth = 2.8;
+    g.fillStyle = 'rgba(255, 248, 240, 0.40)';
     g.beginPath();
-    g.roundRect(-14, -25, 28, 50, 4);
+    g.roundRect(-15, -27, 30, 54, 4);
     g.fill();
     g.stroke();
-    g.font = '800 16px "Songti SC", "STSong", serif';
+    g.font = '800 17px "Songti SC", "STSong", serif';
     g.fillStyle = '#a82c24';
-    g.fillText(meta.stamp[0] || '脆', 0, -10);
-    g.fillText(meta.stamp[1] || '皮', 0, 10);
+    g.fillText(meta.stamp[0] || '脆', 0, -11);
+    g.fillText(meta.stamp[1] || '皮', 0, 11);
     g.restore();
     g.restore();
   }
   g.restore();
 
-  // 3. 四周完整热压封边（上/下/左/右四边清晰一致）
-  drawFourSideHeatSeal(g, S, m, band, false);
+  // 5. 外轮廓极细玻璃折光边 + 顶部左右小三角易撕口
+  g.save();
+  pouchPath(0);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+  g.lineWidth = 2.4;
+  g.stroke();
+  pouchPath(1.5);
+  g.strokeStyle = 'rgba(92, 66, 42, 0.24)';
+  g.lineWidth = 1.2;
+  g.stroke();
+
+  // 左右上角真实小易撕口（V 形微缺口）
+  const drawNotch = (nx, ny, dir) => {
+    g.fillStyle = 'rgba(92, 66, 42, 0.22)';
+    g.beginPath();
+    g.moveTo(nx, ny - 6);
+    g.lineTo(nx + dir * 11, ny);
+    g.lineTo(nx, ny + 6);
+    g.closePath();
+    g.fill();
+  };
+  drawNotch(m + 8, m + 96, 1);
+  drawNotch(S - m - 8, m + 96, -1);
+  g.restore();
 }
 
 // ───────────────────────── 3. 4 款俯视袋装精雕热点脆皮造型 ─────────────────────────
@@ -985,35 +939,14 @@ function makeGoldStampTexture() {
   return { map, bumpMap };
 }
 
-// 每款捏捏专属的贴身垂坠轮廓（未充气自然贴合，四周平贴桌面，绝不鼓成气球，同时保留 >=0.08 顶空防止预压碎）
-const POUCH_PROFILES = {
-  boiledegg:    { rx: 1.24, rz: 1.18, peak: 1.28, p: 2.3 },
-  tanghulu:     { rx: 1.56, rz: 0.78, peak: 0.98, p: 3.0 },
-  mochi:        { rx: 1.38, rz: 1.34, peak: 1.26, p: 2.4 },
-  goldbar:      { rx: 1.54, rz: 0.98, peak: 1.06, p: 3.4 },
-  sweetpotato:  { rx: 1.52, rz: 0.88, peak: 0.98, p: 2.8 },
-  pineapplebun: { rx: 1.38, rz: 1.34, peak: 1.24, p: 2.4 },
-  peach:        { rx: 1.32, rz: 1.28, peak: 1.30, p: 2.3 },
-  dubaichoc:    { rx: 1.52, rz: 1.08, peak: 0.98, p: 3.4 },
-  guava:        { rx: 1.40, rz: 1.24, peak: 1.20, p: 2.4 },
-  catpaw:       { rx: 1.36, rz: 1.26, peak: 1.10, p: 2.6 },
-};
-let _activePouchProfile = POUCH_PROFILES.boiledegg;
-
 export function pouchCeilY(x, z) {
-  // 内封口线在 ±1.76，外热封边 ±1.76~±2.00 完全平贴桌面（y = 0.018）
-  const nx = x / 1.76, nz = z / 1.76;
+  const nx = x / 2.04, nz = z / 2.04;
   const edge = Math.max(Math.abs(nx), Math.abs(nz));
-  if (edge >= 1) return 0.018;
-  const pr = _activePouchProfile;
-  const r = Math.pow(
-    Math.pow(Math.abs(x) / pr.rx, pr.p) + Math.pow(Math.abs(z) / pr.rz, pr.p),
-    1 / pr.p
-  );
-  // 自然垂坠贴合曲线：捏捏正上方稳稳罩住，一离开捏捏边缘迅速落平贴紧袋底与热封边，彻底无充气鼓包感
-  const drape = Math.exp(-Math.pow(r, 3.0) * 1.15);
-  const sealPin = sm01((1.0 - edge) / 0.22);
-  return 0.018 + pr.peak * drape * sealPin;
+  if (edge >= 1) return 0.03;
+  // 饱满圆润的枕形鼓包，确保 4 款捏捏及外层脆壳在静止时均有充足顶空（>=0.18），绝不会被袋顶压碎
+  const dome = Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.84, nz * 0.84)) * Math.PI * 0.5), 0.52);
+  const pinch = 1 - edge * edge;
+  return 0.03 + 1.44 * dome * Math.min(1, pinch * 2.4);
 }
 
 export function createToyProps(scene, isLowEndPhone = false) {
@@ -1081,41 +1014,15 @@ export function createToyProps(scene, isLowEndPhone = false) {
   goldProp.visible = false;
   root.add(goldProp);
 
-  // 🛍️ 真 3D 双层透明手作密封袋：底膜平贴桌面 + 顶膜贴身垂坠，四周 4 边完整热压封口
-  const POUCH_PLANE_SIZE = 4.36;
-  const pouchBump = createPouchBumpMap();
-
-  // 1) 袋子底膜（平铺在木桌上，位于捏捏下方，让捏捏真正“装在双层塑料袋里面”）
-  const pouchBottomTex = createPouchBottomTexture();
-  const pouchBottomGeo = new THREE.PlaneGeometry(POUCH_PLANE_SIZE, POUCH_PLANE_SIZE, 1, 1);
-  pouchBottomGeo.rotateX(-Math.PI * 0.5);
-  const pouchBottomMat = new THREE.MeshPhysicalMaterial({
-    map: pouchBottomTex,
-    bumpMap: pouchBump,
-    bumpScale: 0.016,
-    transparent: true,
-    opacity: 1.0,
-    roughness: 0.10,
-    metalness: 0.0,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.06,
-    envMapIntensity: 1.25,
-    depthWrite: false,
-  });
-  const pouchBottom = new THREE.Mesh(pouchBottomGeo, pouchBottomMat);
-  pouchBottom.position.y = 0.008;
-  pouchBottom.renderOrder = 1;
-  root.add(pouchBottom);
-
-  // 2) 袋子顶膜（自然贴合捏捏垂坠，四周封边与底膜在 y=0.018 处热压合拢）
+  // 🛍️ 真 3D 立体透明手作密封袋（中低端手机自适应 32×32 网格保高帧率，桌面/平板 44×44）
   const pouchTexCanvas = document.createElement('canvas');
   pouchTexCanvas.width = pouchTexCanvas.height = 1024;
   const pouchTex = new THREE.CanvasTexture(pouchTexCanvas);
   pouchTex.colorSpace = THREE.SRGBColorSpace;
   pouchTex.anisotropy = 8;
 
-  const segs = isLowEndPhone ? 32 : 46;
-  const pouchGeo = new THREE.PlaneGeometry(POUCH_PLANE_SIZE, POUCH_PLANE_SIZE, segs, segs);
+  const segs = isLowEndPhone ? 32 : 44;
+  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, segs, segs);
   pouchGeo.rotateX(-Math.PI * 0.5);
   const pPos = pouchGeo.attributes.position;
   const vCount = pPos.count;
@@ -1127,45 +1034,36 @@ export function createToyProps(scene, isLowEndPhone = false) {
   const creaseArr = new Float32Array(vCount);
 
   for (let i = 0; i < vCount; i++) {
-    baseX[i] = pPos.getX(i);
-    baseZ[i] = pPos.getZ(i);
-    const edge = Math.max(Math.abs(baseX[i] / 1.76), Math.abs(baseZ[i] / 1.76));
-    edgeMask[i] = sm01((0.98 - edge) / 0.22);
+    const px = pPos.getX(i), pz = pPos.getZ(i);
+    const edge = Math.max(Math.abs(px / 2.02), Math.abs(pz / 2.02));
+    const mask = sm01((0.96 - edge) / 0.24);
+    // 叠加真实 OPP/PVC 塑料袋的自然张力微褶与四角微翘，不再是死板光滑数学曲面
+    const ang = Math.atan2(pz, px);
+    const rad = Math.hypot(px, pz);
+    const shoulder = Math.exp(-Math.pow((rad - 1.35) / 0.68, 2));
+    const naturalFold =
+      (Math.sin(ang * 4.0 + rad * 2.6) * 0.022 +
+       Math.cos(ang * 8.0 - rad * 3.4) * 0.012 +
+       Math.sin(px * 3.8 - pz * 3.2) * 0.010) * shoulder * mask;
+    const cornerLift = edge > 0.82 ? Math.pow((edge - 0.82) / 0.18, 2) * 0.022 * Math.abs(Math.sin(ang * 2.0)) : 0;
+    const y0 = Math.max(0.025, pouchCeilY(px, pz) + naturalFold + cornerLift);
+    baseX[i] = px;
+    baseZ[i] = pz;
+    baseY[i] = y0;
+    curY[i] = y0;
+    edgeMask[i] = mask;
+    pPos.setY(i, y0);
   }
-
-  function rebuildPouchRestShape() {
-    for (let i = 0; i < vCount; i++) {
-      const px = baseX[i], pz = baseZ[i];
-      const mask = edgeMask[i];
-      const ceil = pouchCeilY(px, pz);
-      // 在捏捏肩部到平贴封边的垂坠过渡带叠加细腻自然折痕（封边外严格平贴 y=0.018）
-      const ang = Math.atan2(pz, px);
-      const rad = Math.hypot(px, pz);
-      const drapeSlope = sm01((ceil - 0.03) / 0.22) * sm01((1.15 - ceil) / 0.55);
-      const naturalFold =
-        (Math.sin(ang * 5.0 + rad * 3.1) * 0.016 +
-         Math.cos(ang * 9.0 - rad * 3.8) * 0.009 +
-         Math.sin(px * 4.2 - pz * 3.6) * 0.007) * drapeSlope * mask;
-      const y0 = Math.max(0.018, ceil + naturalFold);
-      baseY[i] = y0;
-      curY[i] = y0;
-      creaseArr[i] = 0;
-      pPos.setY(i, y0);
-    }
-    pPos.needsUpdate = true;
-    creaseAttr.needsUpdate = true;
-    pouchGeo.computeVertexNormals();
-  }
-
   pPos.setUsage(THREE.DynamicDrawUsage);
   const creaseAttr = new THREE.BufferAttribute(creaseArr, 1).setUsage(THREE.DynamicDrawUsage);
   pouchGeo.setAttribute('crease', creaseAttr);
-  rebuildPouchRestShape();
+  pouchGeo.computeVertexNormals();
 
+  const pouchBump = createPouchBumpMap();
   const pouchMat = new THREE.MeshPhysicalMaterial({
     map: pouchTex,
     bumpMap: pouchBump,
-    bumpScale: 0.038,
+    bumpScale: 0.036,
     transparent: true,
     opacity: 1.0,
     roughness: 0.045,
@@ -1178,7 +1076,7 @@ export function createToyProps(scene, isLowEndPhone = false) {
     depthWrite: false,
   });
 
-  // 真实透明玻璃纸/PVC 薄膜光学：正视晶莹隐形，垂坠坡面与热封压花边呈现锐利银白镜面高光 + 微弱折射轮廓
+  // 真实透明玻璃纸/PVC 薄膜光学：正视晶莹隐形，斜坡与褶皱脊处骤现锐利银白镜面高光 + 极细暗边折射轮廓
   pouchMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float crease;\nvarying float vCrease;\nvarying vec2 vPouchUv;')
@@ -1191,26 +1089,25 @@ export function createToyProps(scene, isLowEndPhone = false) {
           vec3 N = normalize(vNormal);
           vec3 V = normalize(vViewPosition);
           float ndv = abs(dot(N, V));
-          float fresnel = pow(1.0 - ndv, 2.45);
+          float fresnel = pow(1.0 - ndv, 2.35);
           // 双影棚窗光锐利镜面反光（随 3D 旋转与按压褶皱真实流动闪烁）
-          vec3 L1 = normalize(vec3(-0.48, 0.76, 0.44));
+          vec3 L1 = normalize(vec3(-0.48, 0.75, 0.45));
           vec3 H1 = normalize(L1 + V);
-          float specSharp = pow(max(0.0, abs(dot(N, H1))), 140.0);
-          float specBroad = pow(max(0.0, abs(dot(N, H1))), 28.0);
-          vec3 L2 = normalize(vec3(0.58, 0.48, -0.64));
+          float specSharp = pow(max(0.0, abs(dot(N, H1))), 135.0);
+          float specBroad = pow(max(0.0, abs(dot(N, H1))), 26.0);
+          vec3 L2 = normalize(vec3(0.58, 0.46, -0.66));
           vec3 H2 = normalize(L2 + V);
-          float specRim = pow(max(0.0, abs(dot(N, H2))), 76.0);
-          // 袋身遮罩覆盖至外热封切边（m=42/1024 -> eDist=0.918），让四周封边完整受光
+          float specRim = pow(max(0.0, abs(dot(N, H2))), 72.0);
+          // 边缘遮罩（袋外投影区不加塑料反光）
           float eDist = max(abs(vPouchUv.x - 0.5), abs(vPouchUv.y - 0.5)) * 2.0;
-          float inBag = smoothstep(0.932, 0.912, eDist);
-          float onSeal = smoothstep(0.805, 0.825, eDist) * inBag;
-          float glint = (specSharp * 0.92 + specBroad * 0.14 + specRim * 0.48) * (0.52 + vCrease * 1.45 + onSeal * 0.35) * inBag;
-          float rimGlow = fresnel * (0.30 + vCrease * 0.42 + onSeal * 0.18) * inBag;
-          // 透明薄膜大倾角时的微弱折射暗边（凸显软膜贴合轮廓）
-          float darkEdge = smoothstep(0.42, 0.12, ndv) * 0.15 * inBag;
+          float inBag = smoothstep(0.92, 0.85, eDist);
+          float glint = (specSharp * 0.95 + specBroad * 0.16 + specRim * 0.52) * (0.55 + vCrease * 1.45) * inBag;
+          float rimGlow = fresnel * (0.34 + vCrease * 0.42) * inBag;
+          // 透明薄膜大倾角时的微弱折射暗边（让塑料厚度感瞬间拉满）
+          float darkEdge = smoothstep(0.42, 0.12, ndv) * 0.16 * inBag;
           gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.28, 0.22, 0.18), darkEdge);
-          gl_FragColor.rgb += vec3(1.0, 0.995, 0.985) * (glint + rimGlow * 0.82);
-          gl_FragColor.a = clamp(max(gl_FragColor.a, rimGlow * 0.58 + glint * 0.85 + darkEdge * 0.52), 0.0, 0.98);
+          gl_FragColor.rgb += vec3(1.0, 0.995, 0.985) * (glint + rimGlow * 0.85);
+          gl_FragColor.a = clamp(max(gl_FragColor.a, rimGlow * 0.62 + glint * 0.88 + darkEdge * 0.55), 0.0, 0.98);
         }
         #include <dithering_fragment>`
       );
@@ -1236,8 +1133,7 @@ export function createToyProps(scene, isLowEndPhone = false) {
       const f = fingers[j];
       totalPress += Math.min(1, f.depth / Math.max(0.15, f.maxDepth));
     }
-    // 未充气袋子按压时只有极轻微的空气微移，不会鼓成气球
-    const airBulge = Math.min(0.028, totalPress * 0.016);
+    const airBulge = Math.min(0.075, totalPress * 0.042);
 
     let maxDelta = 0;
     let maxVel = 0;
@@ -1251,7 +1147,7 @@ export function createToyProps(scene, isLowEndPhone = false) {
       const px = baseX[i];
       const pz = baseZ[i];
       const y0 = baseY[i];
-      let targetY = y0 + airBulge * mask * Math.min(1, y0 / 0.9);
+      let targetY = y0 + airBulge * mask * (0.4 + 0.6 * (y0 / 1.47));
       let cr = 0;
 
       for (let j = 0; j < fCount; j++) {
@@ -1262,36 +1158,36 @@ export function createToyProps(scene, isLowEndPhone = false) {
         const dx = px - f.c.x;
         const dz = pz - f.c.z;
         const r2 = dx * dx + dz * dz;
-        const rad = f.plate ? Math.min(1.22, f.r * 0.65) : Math.max(0.38, f.r * 2.25);
+        const rad = f.plate ? Math.min(1.28, f.r * 0.68) : Math.max(0.42, f.r * 2.35);
         const inv2R2 = 1 / (2 * rad * rad);
 
         const w = Math.exp(-r2 * inv2R2);
         if (w > 0.002) {
           const fingerY = f.plate
-            ? Math.max(0.20, f.c.y + 0.06)
-            : Math.max(0.14, f.c.y - f.r * 0.35 + 0.07);
+            ? Math.max(0.24, f.c.y + 0.07)
+            : Math.max(0.16, f.c.y - f.r * 0.35 + 0.08);
           const dipTarget = Math.min(targetY, fingerY);
           const dipAmt = (targetY - dipTarget) * w * (0.35 + 0.65 * pNorm) * mask;
           targetY -= dipAmt;
-          cr += w * pNorm * 0.68;
+          cr += w * pNorm * 0.65;
         }
 
-        if (r2 < rad * rad * 6.0) {
+        if (r2 < rad * rad * 6.2) {
           const d = Math.sqrt(r2);
-          const ring = Math.exp(-Math.pow((d - rad * 0.90) / (rad * 0.70), 2));
+          const ring = Math.exp(-Math.pow((d - rad * 0.92) / (rad * 0.72), 2));
           if (ring > 0.02) {
             const ang = Math.atan2(dz, dx);
             const fold =
-              Math.sin(ang * 7.0 + d * 4.4 + pouchPhase * 0.35) * 0.58 +
-              Math.cos(ang * 11.0 - d * 3.2) * 0.42;
-            const creaseWave = 0.036 * pNorm * ring * mask * fold;
+              Math.sin(ang * 7.0 + d * 4.2 + pouchPhase * 0.35) * 0.58 +
+              Math.cos(ang * 11.0 - d * 3.1) * 0.42;
+            const creaseWave = 0.042 * pNorm * ring * mask * fold;
             targetY += creaseWave;
-            cr += Math.abs(fold) * ring * pNorm * 0.95;
+            cr += Math.abs(fold) * ring * pNorm * 0.92;
           }
         }
       }
 
-      targetY = Math.max(0.022, targetY);
+      targetY = Math.max(0.06, targetY);
       const prev = curY[i];
       const next = prev + (targetY - prev) * kFollow;
       curY[i] = next;
@@ -1354,9 +1250,7 @@ export function createToyProps(scene, isLowEndPhone = false) {
 
   return {
     pouch3D,
-    pouchBottom,
     setToy(name) {
-      _activePouchProfile = POUCH_PROFILES[name] || POUCH_PROFILES.boiledegg;
       tanghuluProp.visible = name === 'tanghulu';
       goldProp.visible = name === 'goldbar';
       goldStamp.visible = name === 'goldbar';
@@ -1368,11 +1262,18 @@ export function createToyProps(scene, isLowEndPhone = false) {
       const meta = HOT_TOYS_LIST.find(x => x.id === name) || HOT_TOYS_LIST[0];
       renderPouchOverlayCanvas(pouchTexCanvas, meta);
       pouchTex.needsUpdate = true;
-      rebuildPouchRestShape();
+      for (let i = 0; i < vCount; i++) {
+        curY[i] = baseY[i];
+        creaseArr[i] = 0;
+        pPos.setY(i, baseY[i]);
+      }
+      pPos.needsUpdate = true;
+      creaseAttr.needsUpdate = true;
+      pouchGeo.computeVertexNormals();
       pouchActive = false;
     },
     setSquish(active) {
-      pouch3D.scale.set(active ? 1.008 : 1, active ? 0.96 : 1, active ? 1.008 : 1);
+      pouch3D.scale.set(active ? 1.015 : 1, active ? 0.94 : 1, active ? 1.015 : 1);
     },
     updatePouch,
     updateSesame,
