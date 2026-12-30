@@ -97,7 +97,7 @@
     .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
   }
 </style>
-<link rel="stylesheet" href="css/pro.css?v=20261230b">
+<link rel="stylesheet" href="css/pro.css?v=20261230d">
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -120,6 +120,13 @@
   </button>
 </div>
 
+<div id="xhsBar" aria-label="小红书互动工具栏">
+  <button id="btnXhsRank" class="xhs-pill" type="button">🏆 全服榜</button>
+  <button id="btnXhsComment" class="xhs-pill" type="button">💬 晒战绩</button>
+  <button id="btnXhsReward" class="xhs-pill" type="button">❤️ 赞赏</button>
+  <button id="btnXhsFollow" class="xhs-pill" type="button">➕ 关注</button>
+</div>
+
 <div id="zenTip">按住捏碎脆壳 · 拖动空白桌面可 3D 旋转</div>
 
 <div id="zenBottom">
@@ -138,6 +145,50 @@
       <button id="btnCatalogClose" class="catalog-close" type="button">×</button>
     </div>
     <div id="catalogGrid" class="catalog-grid"></div>
+  </div>
+</div>
+
+<!-- 小红书首次打开/关注作者引导卡（对齐 apple-peel 路数） -->
+<div id="xhsFollowModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="关注作者">
+  <div class="xhs-follow-arrow-box">
+    <div class="xhs-follow-arrow-icon">↗️</div>
+    <div class="xhs-follow-arrow-pill">点这里「···」关注作者</div>
+  </div>
+  <div class="xhs-card-modal">
+    <div class="xhs-modal-badge">🔔 关注更新不迷路</div>
+    <h2>喜欢这款脆皮捏捏吗？</h2>
+    <div class="xhs-author-note">💌 创作不易，点个关注，继续带来好玩的小游戏～</div>
+    <div class="xhs-follow-steps">
+      <div>1️⃣ 点击屏幕右上角 <b>「···」</b> 按钮</div>
+      <div>2️⃣ 点击 <b>「关注作者」</b></div>
+      <div>✨ 后续上新更多热点脆皮款与解压小游戏，第一时间不错过～</div>
+    </div>
+    <button id="btnXhsFollowClose" class="xhs-primary-btn" type="button">直接开捏 🥚</button>
+  </div>
+</div>
+
+<!-- 小红书全服捏碎榜弹窗 -->
+<div id="xhsRankModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="全服捏碎榜">
+  <div class="xhs-card-modal">
+    <div class="xhs-rank-head">
+      <h2>🏆 全服捏碎榜</h2>
+      <div class="xhs-rank-head-actions">
+        <button id="btnXhsRankRefresh" class="xhs-rank-mini-btn" type="button">刷新</button>
+        <button id="btnXhsRankClose" class="xhs-rank-mini-btn" type="button">关闭</button>
+      </div>
+    </div>
+    <div class="xhs-rank-tabs">
+      <button id="xhsTabDay" class="xhs-rank-tab active" type="button">🔥 今日榜</button>
+      <button id="xhsTabAll" class="xhs-rank-tab" type="button">👑 总榜 TOP100</button>
+    </div>
+    <div class="xhs-my-rank-box">
+      <span>我的排名：<b id="xhsMyRankVal">读取中…</b></span>
+      <span>累计捏碎：<b id="xhsMyBestVal">0 颗</b></span>
+    </div>
+    <div id="xhsRankList" class="xhs-rank-list">
+      <div class="xhs-rank-empty">正在读取全服榜单…</div>
+    </div>
+    <div class="xhs-rank-foot">按累计「完整捏碎脆皮颗数」排名 · 小红书内自动同步</div>
   </div>
 </div>
 
@@ -434,6 +485,7 @@ import {
   catPawShape, catPawShellGrad, makeCatPawTex
 } from './js/hot-shapes.js?v=20261230c';
 import { createRecorder } from './js/recorder.js';
+import { createXhsBridge } from './js/xhs-bridge.js?v=20261230d';
 
 /* ───────────────────────── 配置 ───────────────────────── */
 // 手感预设：全部用“弹簧常数”表达，与帧率无关
@@ -4855,10 +4907,20 @@ const CRUSHED_KEY = 'crispy-squishy-crushed-v1';
 const crushedSet = new Set((() => {
   try { return JSON.parse(localStorage.getItem(CRUSHED_KEY) || '[]'); } catch { return []; }
 })());
+const xhsBridge = createXhsBridge({
+  showToast,
+  isVibeEnabled: () => vibeEnabled,
+  getStats: () => ({
+    toyName: (HOT_TOYS_LIST[currentHotIdx] && HOT_TOYS_LIST[currentHotIdx].name) || '流心咸鸭蛋',
+    collected: crushedSet.size,
+    totalToys: HOT_TOYS_LIST.length,
+  }),
+});
 function markToyCrushed(id) {
   if (!id) return;
   crushedSet.add(id);
   try { localStorage.setItem(CRUSHED_KEY, JSON.stringify([...crushedSet])); } catch {}
+  xhsBridge.onToyCrushed();
   renderCatalog();
 }
 
@@ -4902,8 +4964,8 @@ function selectHotToy(id) {
   renderCatalog();
 }
 
-// 3D 透明袋随手指按压微幅压缩鼓动
-canvas.addEventListener('pointerdown', () => { if (!controls.enabled) toyProps.setSquish(true); });
+// 3D 透明袋随手指按压微幅压缩鼓动 + 小红书原生轻震动反馈
+canvas.addEventListener('pointerdown', () => { if (!controls.enabled) { toyProps.setSquish(true); xhsBridge.hapticShort(); } });
 addEventListener('pointerup', () => toyProps.setSquish(false));
 addEventListener('pointercancel', () => toyProps.setSquish(false));
 
