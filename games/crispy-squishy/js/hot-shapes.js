@@ -671,6 +671,127 @@ export function makeGoldBarTex(bakeTex) {
   });
 }
 
+// 5) 🍫 脆皮迪拜黑巧：3×2 凹凸黑巧排块 + 浓郁黑可可脆壳 + 翡翠开心果酥软芯（2026 全网爆款）
+export function dubaiChocShape(x, y, z) {
+  const p = 10.0, ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+  const nrm = Math.pow(Math.pow(ax, p) + Math.pow(ay, p) + Math.pow(az, p), 1 / p) || 1;
+  const bx = x / nrm, by = y / nrm, bz = z / nrm;
+  const X = bx * 1.42;
+  const Z = bz * 0.96;
+  let Y = by * 0.44;
+  if (by > 0.1) {
+    const gx = Math.abs(Math.sin(bx * Math.PI * 1.5));
+    const gz = Math.abs(Math.sin(bz * Math.PI * 1.0));
+    const block = sm01((gx - 0.14) / 0.22) * sm01((gz - 0.14) / 0.22);
+    Y += 0.08 * block * sm01((by - 0.1) / 0.5);
+  }
+  const t = Y + 0.34;
+  Y = -0.34 + 0.68 * t + 0.32 * Math.sqrt(t * t + 0.008);
+  return [X, Y, Z];
+}
+
+export function dubaiChocShellGrad(x, y, z) {
+  // 丝滑 70% 黑巧色 + 顶部点缀细微金绿开心果碎彩纹
+  const gx = Math.abs(Math.sin(x * Math.PI * 1.5));
+  const gz = Math.abs(Math.sin(z * Math.PI * 1.0));
+  const groove = 1 - sm01(Math.min(gx, gz) * 4.5);
+  const drizzle = y > 0.35 && Math.sin(x * 16 + z * 22 + Math.sin(x * 7) * 2.0) > 0.90 ? 1 : 0;
+  const r = 0.26 - 0.07 * groove + 0.28 * drizzle;
+  const g = 0.16 - 0.05 * groove + 0.42 * drizzle;
+  const b = 0.11 - 0.03 * groove + 0.12 * drizzle;
+  return lin([r, g, b]);
+}
+
+export function makeDubaiChocTex(bakeTex) {
+  return bakeTex(256, 131, (dx, dy, dz) => {
+    // 翡翠开心果酱 + 酥脆面包丝颗粒感
+    const k = 0.5 + 0.5 * Math.sin(dx * 16 + dz * 14) * Math.cos(dy * 12);
+    const crumb = Math.sin(dx * 48 + dz * 52 + dy * 39) > 0.72 ? 1 : 0;
+    return [
+      128 + 30 * k + 48 * crumb,
+      192 + 24 * k + 26 * crumb,
+      78 + 20 * k + 18 * crumb,
+    ];
+  });
+}
+
+// 6) 🍈 爆浆红心芭乐：青翠饱满微梨形芭乐脆壳 + 粉红多汁红心果肉（小红书爆火食玩）
+export function guavaShape(x, y, z) {
+  const pear = 1.0 + 0.10 * x - 0.06 * x * x;
+  const rib = 1.0 + 0.022 * Math.cos(Math.atan2(z, y) * 5.0) * (1 - x * x);
+  const X = x * 1.32 * rib;
+  let Y = y * 0.66 * pear * rib;
+  const Z = z * 1.12 * pear * rib;
+  const t = Y + 0.40;
+  Y = -0.40 + 0.66 * t + 0.34 * Math.sqrt(t * t + 0.014);
+  return [X, Y, Z];
+}
+
+export function guavaShellGrad(x, y, z) {
+  // 清新青绿果皮 + 向阳面微黄晕染 + 细腻果皮毛孔
+  const sun = sm01((y + 0.1) * 1.2) * sm01((x + 0.4) * 0.9);
+  const pore = Math.sin(x * 64 + z * 58 + y * 50) > 0.88 ? -0.05 : 0;
+  const r = 0.52 + 0.24 * sun + pore;
+  const g = 0.84 + 0.08 * sun + pore;
+  const b = 0.34 + 0.06 * sun + pore;
+  return lin([r, g, b]);
+}
+
+export function makeGuavaTex(bakeTex) {
+  return bakeTex(256, 137, (dx, dy, dz) => {
+    const core = Math.exp(-(dx * dx + dz * dz) * 1.8);
+    const seed = Math.sin(dx * 54 + dz * 48 + dy * 42) > 0.91 && core > 0.35 ? 1 : 0;
+    return [
+      246 - 12 * (1 - core) + 6 * seed,
+      106 + 78 * (1 - core) + 95 * seed,
+      128 + 64 * (1 - core) + 52 * seed,
+    ];
+  });
+}
+
+// 7) 🐾 脆皮粉嫩猫爪：饱满圆润奶白猫掌 + 4 颗粉色立体肉垫 + 草莓奶软芯
+export function catPawShape(x, y, z) {
+  const X = x * 1.26;
+  const Z = z * 1.16;
+  let Y = y * 0.52;
+  if (y > 0) {
+    const palm = Math.exp(-((x * x) / 0.16 + ((z - 0.18) * (z - 0.18)) / 0.11));
+    const toes = [[-0.58, -0.26], [-0.20, -0.48], [0.20, -0.48], [0.58, -0.26]];
+    let toe = 0;
+    for (const [tx, tz] of toes) {
+      toe = Math.max(toe, Math.exp(-((x - tx) * (x - tx) + (z - tz) * (z - tz)) / 0.042));
+    }
+    Y += (0.18 * palm + 0.15 * toe) * sm01(y / 0.45);
+  }
+  const t = Y + 0.36;
+  Y = -0.36 + 0.66 * t + 0.34 * Math.sqrt(t * t + 0.012);
+  return [X, Y, Z];
+}
+
+export function catPawShellGrad(x, y, z) {
+  let pad = 0;
+  if (y > 0.08) {
+    const palm = Math.exp(-((x * x) / 0.14 + ((z - 0.18) * (z - 0.18)) / 0.095));
+    const toes = [[-0.58, -0.26], [-0.20, -0.48], [0.20, -0.48], [0.58, -0.26]];
+    let toe = 0;
+    for (const [tx, tz] of toes) {
+      toe = Math.max(toe, Math.exp(-((x - tx) * (x - tx) + (z - tz) * (z - tz)) / 0.036));
+    }
+    pad = sm01((Math.max(palm, toe) - 0.32) / 0.36) * sm01((y - 0.08) / 0.25);
+  }
+  const r = 0.98 * (1 - pad) + 0.99 * pad;
+  const g = 0.96 * (1 - pad) + 0.66 * pad;
+  const b = 0.94 * (1 - pad) + 0.74 * pad;
+  return lin([r, g, b]);
+}
+
+export function makeCatPawTex(bakeTex) {
+  return bakeTex(256, 139, (dx, dy, dz) => {
+    const swirl = 0.5 + 0.5 * Math.sin(dx * 9 + dz * 9 + dy * 6);
+    return [255, 206 + 24 * swirl, 220 + 20 * swirl];
+  });
+}
+
 // ───────────────────────── 4. 袋内专属 3D 精雕配饰 ─────────────────────────
 function makeGoldStampTexture() {
   const cv = document.createElement('canvas');
@@ -1085,11 +1206,14 @@ export function createToyProps(scene, isLowEndPhone = false) {
 }
 
 export const HOT_TOYS_LIST = [
-  { id: 'boiledegg',   num: '01', name: '流心咸鸭蛋',   labelCn: '咸鸭蛋',   labelEn: 'SALTED EGG',    stamp: '流心', desc: '敲碎青壳 · 橙亮流心' },
-  { id: 'tanghulu',    num: '02', name: '脆皮冰糖葫芦', labelCn: '冰糖葫芦', labelEn: 'TANGHULU',      stamp: '脆糖', desc: '玻璃糖衣 · 实心山楂' },
-  { id: 'mochi',       num: '03', name: '爆浆抹茶麻薯', labelCn: '抹茶麻薯', labelEn: 'MATCHA MOCHI',  stamp: '爆浆', desc: '雪白脆皮 · 抹茶奶油' },
-  { id: 'goldbar',     num: '04', name: '足金大金砖',   labelCn: '大金砖',   labelEn: 'AU 999.9 GOLD', stamp: '暴富', desc: '24K脆金 · 软糯奶黄' },
-  { id: 'sweetpotato', num: '05', name: '流心烤红薯',   labelCn: '烤红薯',   labelEn: 'ROASTED YAM',   stamp: '流心', desc: '焦糖紫皮 · 金黄蜜薯' },
-  { id: 'pineapple',   num: '06', name: '酥皮菠萝包',   labelCn: '菠萝包',   labelEn: 'PINEAPPLE BUN', stamp: '酥脆', desc: '金黄菱格 · 奶黄软芯' },
-  { id: 'peach',       num: '07', name: '爆浆水蜜桃',   labelCn: '水蜜桃',   labelEn: 'JUICY PEACH',   stamp: '爆汁', desc: '粉嫩脆壳 · 蜜桃爆浆' },
+  { id: 'boiledegg',   num: '01', name: '流心咸鸭蛋',   labelCn: '咸鸭蛋',   labelEn: 'SALTED EGG',      stamp: '流心', desc: '敲碎青壳 · 橙亮流心' },
+  { id: 'tanghulu',    num: '02', name: '脆皮冰糖葫芦', labelCn: '冰糖葫芦', labelEn: 'TANGHULU',        stamp: '脆糖', desc: '玻璃糖衣 · 实心山楂' },
+  { id: 'mochi',       num: '03', name: '爆浆抹茶麻薯', labelCn: '抹茶麻薯', labelEn: 'MATCHA MOCHI',    stamp: '爆浆', desc: '雪白脆皮 · 抹茶奶油' },
+  { id: 'goldbar',     num: '04', name: '足金大金砖',   labelCn: '大金砖',   labelEn: 'AU 999.9 GOLD',   stamp: '暴富', desc: '24K脆金 · 软糯奶黄' },
+  { id: 'sweetpotato', num: '05', name: '焦糖烤红薯',   labelCn: '烤红薯',   labelEn: 'ROASTED YAM',     stamp: '软糯', desc: '焦糖紫皮 · 实心蜜薯' },
+  { id: 'pineapple',   num: '06', name: '酥皮菠萝包',   labelCn: '菠萝包',   labelEn: 'PINEAPPLE BUN',   stamp: '酥脆', desc: '金黄菱格 · 奶黄软芯' },
+  { id: 'peach',       num: '07', name: '爆浆水蜜桃',   labelCn: '水蜜桃',   labelEn: 'JUICY PEACH',     stamp: '爆汁', desc: '粉嫩脆壳 · 蜜桃爆浆' },
+  { id: 'dubai_choc',  num: '08', name: '脆皮迪拜黑巧', labelCn: '迪拜黑巧', labelEn: 'DUBAI CHOCOLATE', stamp: '脆巧', desc: '黑巧脆壳 · 开心果酥' },
+  { id: 'guava',       num: '09', name: '爆浆红心芭乐', labelCn: '红心芭乐', labelEn: 'RED GUAVA',       stamp: '爆汁', desc: '青翠果皮 · 粉红爆浆' },
+  { id: 'catpaw',      num: '10', name: '脆皮粉嫩猫爪', labelCn: '粉嫩猫爪', labelEn: 'PINK CAT PAW',    stamp: '治愈', desc: '奶白脆壳 · 粉色肉垫' },
 ];
