@@ -97,7 +97,7 @@
     .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
   }
 </style>
-<link rel="stylesheet" href="css/pro.css">
+<link rel="stylesheet" href="css/pro.css?v=20261230b">
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -110,8 +110,9 @@
     <span>图鉴</span>
   </button>
   <div class="zen-title-box">
-    <div id="zenIndex" class="zen-index">— 01 / 04 —</div>
+    <div id="zenIndex" class="zen-index">— 01 / 07 —</div>
     <h1 id="zenTitle" class="zen-title">流心咸鸭蛋</h1>
+    <div id="zenProgress" class="zen-progress"><span id="zenProgressFill"></span></div>
   </div>
   <button id="btnVibe" class="zen-circle-btn" type="button" aria-label="震动">
     <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8M11 17h2"/></svg>
@@ -119,9 +120,10 @@
   </button>
 </div>
 
-<div id="zenTip">按住捏碎脆壳，滑动揉捏更解压</div>
+<div id="zenTip">按住捏碎脆壳 · 拖动空白桌面可 3D 旋转</div>
 
 <div id="zenBottom">
+  <button id="btnZenCam" class="zen-pill-btn cream" type="button" title="回到俯视角">⌖ 回正</button>
   <button id="btnZenReset" class="zen-pill-btn cream" type="button">↺ 重捏</button>
   <button id="btnZenNext" class="zen-pill-btn emerald" type="button">下一个 →</button>
 </div>
@@ -397,8 +399,8 @@
 
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/"
 } }
 </script>
 <script>
@@ -406,7 +408,7 @@
     if (window.__loaded) return;
     const el = document.getElementById('err');
     el.style.display = 'flex';
-    el.textContent = '加载失败：' + (e.message || '请检查网络（需要从 CDN 加载 three.js）');
+    el.textContent = '加载失败：' + (e.message || '请刷新重试');
   });
 </script>
 <script src="sounds.js"></script>
@@ -421,14 +423,14 @@ import {
   pineappleBunShape, pineappleShellGrad, makePineappleTex,
   peachShape, peachShellGrad, makePeachTex,
   DIY_DEFAULTS, makeCustomClayTex
-} from './js/tray-and-toys.js';
+} from './js/tray-and-toys.js?v=20261230b';
 import {
   createWarmStudioEnv, createWaxSurfaceMaps, createBrushedGoldMaps, createLightWoodDeskTextures, createTreeShadowGoboTexture, renderPouchOverlayCanvas, pouchCeilY, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
   goldBarShape, goldBarShellGrad, makeGoldBarTex
-} from './js/hot-shapes.js?v=20261230a';
+} from './js/hot-shapes.js?v=20261230b';
 import { createRecorder } from './js/recorder.js';
 
 /* ───────────────────────── 配置 ───────────────────────── */
@@ -595,7 +597,7 @@ plate.rotation.y = 0.22;
 plate.position.y = 0;
 plate.receiveShadow = true;
 scene.add(plate);
-const toyProps = createToyProps(scene);
+const toyProps = createToyProps(scene, isLowEndPhone);
 
 function setTray(kind, silent = false) {
   PRO.trayKind = 'wood';
@@ -1812,6 +1814,9 @@ function advance(dt) {
         stepDetachedShards(dt);
         stepCrumbs(dt);
         updateToppings(dt);
+        if (toyName === 'tanghulu' && SD && shell.geometry.attributes.position) {
+          toyProps.updateSesame(SD, shell.geometry.attributes.position.array, shell.geometry.attributes.normal.array, shDet, shQuat, waxSt, WAX.n);
+        }
       } else {
         stepCrumbs(dt);
       }
@@ -2665,6 +2670,19 @@ function stepDetachedShards(dt) {
     sfx.pouchRustle(Math.min(1.5, pouchShake.mag * 0.22), dt, pPan);
   }
 
+  // 估算中间软泥主体的水平中心与包络半径，防止碎壳晃动时穿进软泥内部
+  let clayX = 0, clayZ = 0, clayCnt = 0, clayR2 = 0;
+  for (let i = 0; i < N * 3; i += 24) { clayX += pos[i]; clayZ += pos[i+2]; clayCnt++; }
+  if (clayCnt) { clayX /= clayCnt; clayZ /= clayCnt; }
+  for (let i = 0; i < N * 3; i += 24) {
+    if (pos[i+1] < 0.35) {
+      const dx = pos[i] - clayX, dz = pos[i+2] - clayZ;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > clayR2) clayR2 = d2;
+    }
+  }
+  const clayR = Math.max(0.55, Math.min(1.28, Math.sqrt(clayR2) * 0.84));
+
   for (let idx = 0; idx < dn; idx++) {
     const s = _detList[idx];
     const o = s * 3;
@@ -2697,6 +2715,19 @@ function stepDetachedShards(dt) {
           shAng[o+1] += (Math.random() - 0.5) * 2.5 * k;
           pushed = true;
         }
+      }
+    }
+
+    // 2.5) 软泥本体排斥：落在袋底的碎壳不穿入软泥内部，自然沿软泥边缘滑开聚堆
+    if (shPos[o+1] < 0.24) {
+      const cdx = shPos[o] - clayX, cdz = shPos[o+2] - clayZ;
+      const cd2 = cdx * cdx + cdz * cdz;
+      if (cd2 < clayR * clayR && cd2 > 1e-5) {
+        const cd = Math.sqrt(cd2);
+        const push = (clayR - cd) * 5.2 * dt;
+        shVel[o] += (cdx / cd) * push;
+        shVel[o+2] += (cdz / cd) * push;
+        pushed = true;
       }
     }
 
@@ -2857,22 +2888,39 @@ function updateCrackHud() {
   }
   const pct = total ? Math.round((broken / total) * 100) : 0;
   if (typeof toyProps !== 'undefined') {
-    let topY = 0.92;
-    if (toyName === 'goldbar' && pos && pos.length) {
-      let mx = 0;
-      for (let i = 1; i < pos.length; i += 12) if (pos[i] > mx) mx = pos[i];
-      topY = mx;
+    let topY = 0.92, avgY = 0.44, tiltZ = 0;
+    if (pos && pos.length) {
+      if (toyName === 'goldbar') {
+        let mx = 0;
+        for (let i = 1; i < pos.length; i += 12) if (pos[i] > mx) mx = pos[i];
+        topY = mx;
+      } else if (toyName === 'tanghulu') {
+        let sy = 0, cnt = 0, lSum = 0, lCnt = 0, rSum = 0, rCnt = 0;
+        for (let i = 0; i < pos.length; i += 12) {
+          sy += pos[i+1]; cnt++;
+          if (pos[i] < -0.35) { lSum += pos[i+1]; lCnt++; }
+          else if (pos[i] > 0.35) { rSum += pos[i+1]; rCnt++; }
+        }
+        if (cnt) avgY = sy / cnt;
+        if (lCnt && rCnt) tiltZ = (rSum / rCnt - lSum / lCnt) * 0.45;
+      }
     }
-    toyProps.update(toyName, total ? broken / total : 0, topY);
+    toyProps.update(toyName, total ? broken / total : 0, topY, avgY, tiltZ);
+  }
+  const zenBar = document.getElementById('zenProgressFill');
+  if (zenBar) {
+    zenBar.style.width = pct + '%';
+    zenBar.classList.toggle('done', pct >= 90);
   }
   const lbl = document.getElementById('crackLabel');
   const bar = document.getElementById('crackBarFill');
-  if (lbl) lbl.textContent = pct >= 96 ? '全碎达成' : `脆壳碎裂 ${pct}%`;
+  if (lbl) lbl.textContent = pct >= 90 ? '全碎达成' : `脆壳碎裂 ${pct}%`;
   if (bar) bar.style.width = pct + '%';
-  if (pct >= 96 && !PRO.allCrushedNotified && playing) {
+  if (pct >= 90 && !PRO.allCrushedNotified && playing) {
     PRO.allCrushedNotified = true;
     sfx.allCrushed();
-    showToast('整颗脆壳已全碎！点击托盘碎片还能二次捏成渣');
+    if (typeof markToyCrushed === 'function') markToyCrushed(toyName);
+    showToast('✨ 全碎达成！甩转视角可以晃动袋内碎壳哦', 2800);
   }
 }
 
@@ -4782,11 +4830,24 @@ const zenTipEl = document.getElementById('zenTip');
 const catalogModal = document.getElementById('catalogModal');
 const catalogGrid = document.getElementById('catalogGrid');
 
+const CRUSHED_KEY = 'crispy-squishy-crushed-v1';
+const crushedSet = new Set((() => {
+  try { return JSON.parse(localStorage.getItem(CRUSHED_KEY) || '[]'); } catch { return []; }
+})());
+function markToyCrushed(id) {
+  if (!id) return;
+  crushedSet.add(id);
+  try { localStorage.setItem(CRUSHED_KEY, JSON.stringify([...crushedSet])); } catch {}
+  renderCatalog();
+}
+
 function renderCatalog() {
   if (!catalogGrid) return;
+  const headH3 = document.querySelector('#catalogModal .catalog-head h3');
+  if (headH3) headH3.textContent = `脆皮手作图鉴 · 已捏碎 ${crushedSet.size}/${HOT_TOYS_LIST.length}`;
   catalogGrid.innerHTML = HOT_TOYS_LIST.map((item, idx) => `
     <button class="catalog-item ${idx === currentHotIdx ? 'on' : ''}" data-idx="${idx}" type="button">
-      <div class="c-num">— ${item.num} / 0${HOT_TOYS_LIST.length} —</div>
+      <div class="c-num">— ${item.num} / 0${HOT_TOYS_LIST.length} — ${crushedSet.has(item.id) ? '<span class="c-done">✓ 已捏碎</span>' : ''}</div>
       <div class="c-name">${item.name}</div>
       <div class="c-desc">${item.desc}</div>
     </button>
@@ -4809,6 +4870,9 @@ function selectHotToy(id) {
   loadToy(meta.id);
   resize();
   homeCam();
+  if (meta.id === 'tanghulu' && SD && shell.geometry.attributes.position) {
+    toyProps.updateSesame(SD, shell.geometry.attributes.position.array, shell.geometry.attributes.normal.array, shDet, shQuat, waxSt, WAX.n);
+  }
   if (zenIndexEl) zenIndexEl.textContent = `— ${meta.num} / 0${HOT_TOYS_LIST.length} —`;
   if (zenTitleEl) zenTitleEl.textContent = meta.name;
   if (zenTipEl) zenTipEl.textContent = '按住捏碎脆壳 · 拖动空白桌面可 3D 旋转';
@@ -4839,6 +4903,11 @@ if (btnVibe) {
     if (vibeEnabled) navigator.vibrate?.(15);
   };
 }
+
+document.getElementById('btnZenCam')?.addEventListener('click', () => {
+  homeCam();
+  showToast('已回到俯视角', 1200);
+});
 
 document.getElementById('btnZenReset')?.addEventListener('click', () => {
   sfx.wake();

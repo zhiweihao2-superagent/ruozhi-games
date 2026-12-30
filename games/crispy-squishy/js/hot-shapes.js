@@ -186,7 +186,7 @@ let _woodDeskCache = null;
 
 export function createLightWoodDeskTextures() {
   if (_woodDeskCache) return _woodDeskCache;
-  const S = 1024;
+  const S = 512;
   const cv = document.createElement('canvas');
   cv.width = cv.height = S;
   const g = cv.getContext('2d');
@@ -762,83 +762,80 @@ export function pouchCeilY(x, z) {
   return 0.03 + 1.44 * dome * Math.min(1, pinch * 2.4);
 }
 
-export function createToyProps(scene) {
+export function createToyProps(scene, isLowEndPhone = false) {
   const root = new THREE.Group();
   scene.add(root);
 
-  // 🍡 脆皮冰糖葫芦：细长削尖圆竹签 + 糖衣表面白芝麻
+  // 🍡 脆皮冰糖葫芦：细长削尖圆竹签（随压扁高度和倾斜度动态下落） + 绑定碎壳同步掉落的白芝麻
   const tanghuluProp = new THREE.Group();
+  const skewerGroup = new THREE.Group();
+  skewerGroup.position.set(0, 0.44, 0);
   const bambooMat = new THREE.MeshStandardMaterial({ color: 0xdcb478, roughness: 0.62, metalness: 0.0 });
   const skewer = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.04, 3.15, 16), bambooMat);
   skewer.rotation.z = Math.PI * 0.5;
-  skewer.position.set(0.14, 0.44, 0);
+  skewer.position.set(0.14, 0, 0);
   skewer.castShadow = true;
-  tanghuluProp.add(skewer);
+  skewerGroup.add(skewer);
   const skewerTip = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.20, 16), bambooMat);
   skewerTip.rotation.z = Math.PI * 0.5;
-  skewerTip.position.set(-1.52, 0.44, 0);
-  tanghuluProp.add(skewerTip);
+  skewerTip.position.set(-1.52, 0, 0);
+  skewerGroup.add(skewerTip);
+  tanghuluProp.add(skewerGroup);
 
   const sesGeo = new THREE.SphereGeometry(0.025, 8, 6);
   sesGeo.scale(1.6, 0.55, 0.9);
-  const sesMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, roughness: 0.45 });
+  const sesMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, roughness: 0.42 });
   const sesameCount = 36;
   const sesameMesh = new THREE.InstancedMesh(sesGeo, sesMat, sesameCount);
+  sesameMesh.frustumCulled = false;
   const dummy = new THREE.Object3D();
+  const sesameShards = new Int32Array(sesameCount).fill(-1);
+  const sesameRot = new Float32Array(sesameCount * 3);
+  let sesameBound = false;
   let sSeed = 77;
   const sRnd = () => (sSeed = (sSeed * 16807) % 2147483647) / 2147483647;
-  const centers = [-0.94, 0, 0.94];
   for (let i = 0; i < sesameCount; i++) {
-    const cx = centers[i % 3];
-    const theta = sRnd() * Math.PI * 2;
-    const phi = 0.20 + sRnd() * 0.95;
-    const r = 0.575;
-    const lx = Math.sin(phi) * Math.cos(theta) * r;
-    const ly = Math.cos(phi) * r * 0.86;
-    const lz = Math.sin(phi) * Math.sin(theta) * r * 0.96;
-    dummy.position.set(cx + lx, 0.44 + ly, lz);
-    dummy.lookAt(cx + lx * 2, 0.44 + ly * 2, lz * 2);
-    dummy.rotateZ(sRnd() * Math.PI);
-    dummy.updateMatrix();
-    sesameMesh.setMatrixAt(i, dummy.matrix);
+    sesameRot[i * 3] = sRnd() * Math.PI;
+    sesameRot[i * 3 + 1] = sRnd() * Math.PI * 2;
+    sesameRot[i * 3 + 2] = sRnd() * Math.PI;
   }
-  sesameMesh.instanceMatrix.needsUpdate = true;
   tanghuluProp.add(sesameMesh);
   tanghuluProp.visible = false;
   root.add(tanghuluProp);
 
-  // 🧱 脆皮大金砖：顶面 AU 999.9 浮雕金印牌（袋内平躺，带金属拉丝凹凸压印）
+  // 🧱 脆皮大金砖：顶面 AU 999.9 浮雕金印牌（带金属拉丝凹凸压印，碎裂时平滑淡出不闪没）
   const goldProp = new THREE.Group();
   const stampTex = makeGoldStampTexture();
-  const goldStamp = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.94, 1.02),
-    new THREE.MeshPhysicalMaterial({
-      map: stampTex.map,
-      bumpMap: stampTex.bumpMap,
-      bumpScale: 0.026,
-      metalness: 0.86,
-      roughness: 0.17,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.10,
-      envMapIntensity: 1.55,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-    })
-  );
+  const goldStampMat = new THREE.MeshPhysicalMaterial({
+    map: stampTex.map,
+    bumpMap: stampTex.bumpMap,
+    bumpScale: 0.026,
+    metalness: 0.86,
+    roughness: 0.17,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.10,
+    envMapIntensity: 1.55,
+    transparent: true,
+    opacity: 1,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const goldStamp = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 1.02), goldStampMat);
   goldStamp.rotation.x = -Math.PI * 0.5;
   goldStamp.position.set(0, 0.96, 0);
   goldProp.add(goldStamp);
   goldProp.visible = false;
   root.add(goldProp);
 
-  // 🛍️ 真 3D 立体透明手作密封袋（随 3D 视角自由旋转，四边热压贴桌、中央柔和鼓起，支持手指按压局部凹陷与动态塑料高光褶皱）
+  // 🛍️ 真 3D 立体透明手作密封袋（中低端手机自适应 32×32 网格保高帧率，桌面/平板 44×44）
   const pouchTexCanvas = document.createElement('canvas');
   pouchTexCanvas.width = pouchTexCanvas.height = 1024;
   const pouchTex = new THREE.CanvasTexture(pouchTexCanvas);
   pouchTex.colorSpace = THREE.SRGBColorSpace;
   pouchTex.anisotropy = 8;
 
-  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, 48, 48);
+  const segs = isLowEndPhone ? 32 : 44;
+  const pouchGeo = new THREE.PlaneGeometry(4.45, 4.45, segs, segs);
   pouchGeo.rotateX(-Math.PI * 0.5);
   const pPos = pouchGeo.attributes.position;
   const vCount = pPos.count;
@@ -921,14 +918,12 @@ export function createToyProps(scene) {
     const kFollow = 1 - Math.exp(-Math.min(0.1, dt) * (hasFingers ? 22 : 11));
     if (hasFingers) pouchPhase += dt * 4.2;
 
-    // 预提取手指按压参数，避免内层循环重复分配
     const fCount = hasFingers ? fingers.length : 0;
     let totalPress = 0;
     for (let j = 0; j < fCount; j++) {
       const f = fingers[j];
       totalPress += Math.min(1, f.depth / Math.max(0.15, f.maxDepth));
     }
-    // 密封袋内空气受压时，周边区域微微鼓起（体积守恒感）
     const airBulge = Math.min(0.075, totalPress * 0.042);
 
     let maxDelta = 0;
@@ -957,7 +952,6 @@ export function createToyProps(scene) {
         const rad = f.plate ? Math.min(1.28, f.r * 0.68) : Math.max(0.42, f.r * 2.35);
         const inv2R2 = 1 / (2 * rad * rad);
 
-        // 1) 局部手指按压凹陷
         const w = Math.exp(-r2 * inv2R2);
         if (w > 0.002) {
           const fingerY = f.plate
@@ -969,7 +963,6 @@ export function createToyProps(scene) {
           cr += w * pNorm * 0.65;
         }
 
-        // 2) 围绕指尖向外放射的动态塑料薄膜褶皱（产生真实闪烁高光条）
         if (r2 < rad * rad * 6.2) {
           const d = Math.sqrt(r2);
           const ring = Math.exp(-Math.pow((d - rad * 0.92) / (rad * 0.72), 2));
@@ -1010,17 +1003,56 @@ export function createToyProps(scene) {
     return maxVel;
   }
 
+  function updateSesame(SD, shellPos, shellNrm, shDet, shQuat, waxSt, waxN) {
+    if (!tanghuluProp.visible || !SD || !shellPos) return;
+    if (!sesameBound) {
+      // 挑出糖葫芦上半球 36 块糖壳碎片，让每颗白芝麻真正贴附在碎壳上，随糖壳裂开、弹飞与聚堆
+      const cand = [];
+      for (let s = 0; s < waxN; s++) {
+        if (SD.restC[s * 3 + 1] > 0.34) cand.push(s);
+      }
+      for (let i = 0; i < sesameCount; i++) {
+        sesameShards[i] = cand.length ? cand[Math.floor((i / sesameCount) * cand.length)] : -1;
+      }
+      sesameBound = true;
+    }
+    for (let i = 0; i < sesameCount; i++) {
+      const s = sesameShards[i];
+      if (s < 0 || shDet[s] === 2 || waxSt[s * 4] === 1) {
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        sesameMesh.setMatrixAt(i, dummy.matrix);
+        continue;
+      }
+      const v0 = SD.range[s * 2] * 3;
+      const nx = shellNrm[v0], ny = shellNrm[v0 + 1], nz = shellNrm[v0 + 2];
+      dummy.position.set(shellPos[v0] + nx * 0.015, shellPos[v0 + 1] + ny * 0.015, shellPos[v0 + 2] + nz * 0.015);
+      if (shDet[s] === 1) {
+        dummy.quaternion.copy(shQuat[s]);
+      } else {
+        dummy.rotation.set(sesameRot[i * 3], sesameRot[i * 3 + 1], sesameRot[i * 3 + 2]);
+      }
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      sesameMesh.setMatrixAt(i, dummy.matrix);
+    }
+    sesameMesh.instanceMatrix.needsUpdate = true;
+  }
+
   return {
     pouch3D,
     setToy(name) {
       tanghuluProp.visible = name === 'tanghulu';
       goldProp.visible = name === 'goldbar';
       goldStamp.visible = name === 'goldbar';
+      goldStampMat.opacity = 1;
       sesameMesh.visible = name === 'tanghulu';
+      sesameBound = false;
+      skewerGroup.position.set(0, 0.44, 0);
+      skewerGroup.rotation.set(0, 0, 0);
       const meta = HOT_TOYS_LIST.find(x => x.id === name) || HOT_TOYS_LIST[0];
       renderPouchOverlayCanvas(pouchTexCanvas, meta);
       pouchTex.needsUpdate = true;
-      // 切换玩具时重置袋面回弹
       for (let i = 0; i < vCount; i++) {
         curY[i] = baseY[i];
         creaseArr[i] = 0;
@@ -1035,20 +1067,29 @@ export function createToyProps(scene) {
       pouch3D.scale.set(active ? 1.015 : 1, active ? 0.94 : 1, active ? 1.015 : 1);
     },
     updatePouch,
-    update(name, crackRatio, topY) {
+    updateSesame,
+    update(name, crackRatio, topY, avgY = 0.44, tiltZ = 0) {
       if (name === 'goldbar') {
-        goldStamp.visible = crackRatio < 0.14;
+        const op = Math.max(0, Math.min(1, 1 - (crackRatio - 0.02) / 0.14));
+        goldStampMat.opacity = op;
+        goldStamp.visible = op > 0.02;
         if (goldStamp.visible && topY > 0.2) goldStamp.position.y = topY + 0.068;
       } else if (name === 'tanghulu') {
-        sesameMesh.visible = crackRatio < 0.22;
+        // 竹签跟随糖葫芦实时下沉贴桌，避免捏扁后悬在半空穿帮
+        const targetY = Math.max(0.065, Math.min(0.46, avgY * 0.88));
+        skewerGroup.position.y += (targetY - skewerGroup.position.y) * 0.25;
+        skewerGroup.rotation.z += (Math.max(-0.18, Math.min(0.18, tiltZ)) - skewerGroup.rotation.z) * 0.2;
       }
     }
   };
 }
 
 export const HOT_TOYS_LIST = [
-  { id: 'boiledegg', num: '01', name: '流心咸鸭蛋', labelCn: '咸鸭蛋', labelEn: 'SALTED EGG', stamp: '流心', desc: '敲碎青壳 · 橙亮流心' },
-  { id: 'tanghulu',  num: '02', name: '脆皮冰糖葫芦', labelCn: '冰糖葫芦', labelEn: 'TANGHULU', stamp: '脆糖', desc: '玻璃糖衣 · 实心山楂' },
-  { id: 'mochi',     num: '03', name: '爆浆抹茶麻薯', labelCn: '抹茶麻薯', labelEn: 'MATCHA MOCHI', stamp: '爆浆', desc: '雪白脆皮 · 抹茶奶油' },
-  { id: 'goldbar',   num: '04', name: '足金大金砖', labelCn: '大金砖', labelEn: 'AU 999.9 GOLD', stamp: '暴富', desc: '24K脆金 · 软糯奶黄' },
+  { id: 'boiledegg',   num: '01', name: '流心咸鸭蛋',   labelCn: '咸鸭蛋',   labelEn: 'SALTED EGG',    stamp: '流心', desc: '敲碎青壳 · 橙亮流心' },
+  { id: 'tanghulu',    num: '02', name: '脆皮冰糖葫芦', labelCn: '冰糖葫芦', labelEn: 'TANGHULU',      stamp: '脆糖', desc: '玻璃糖衣 · 实心山楂' },
+  { id: 'mochi',       num: '03', name: '爆浆抹茶麻薯', labelCn: '抹茶麻薯', labelEn: 'MATCHA MOCHI',  stamp: '爆浆', desc: '雪白脆皮 · 抹茶奶油' },
+  { id: 'goldbar',     num: '04', name: '足金大金砖',   labelCn: '大金砖',   labelEn: 'AU 999.9 GOLD', stamp: '暴富', desc: '24K脆金 · 软糯奶黄' },
+  { id: 'sweetpotato', num: '05', name: '流心烤红薯',   labelCn: '烤红薯',   labelEn: 'ROASTED YAM',   stamp: '流心', desc: '焦糖紫皮 · 金黄蜜薯' },
+  { id: 'pineapple',   num: '06', name: '酥皮菠萝包',   labelCn: '菠萝包',   labelEn: 'PINEAPPLE BUN', stamp: '酥脆', desc: '金黄菱格 · 奶黄软芯' },
+  { id: 'peach',       num: '07', name: '爆浆水蜜桃',   labelCn: '水蜜桃',   labelEn: 'JUICY PEACH',   stamp: '爆汁', desc: '粉嫩脆壳 · 蜜桃爆浆' },
 ];

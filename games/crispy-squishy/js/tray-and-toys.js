@@ -208,11 +208,11 @@ export function pineappleBunShape(x, y, z) {
     const cap = sm01((y + 0.05) / 0.45);
     r += 0.055 * cap * Math.pow(grid, 0.55);
   }
-  const X = x * 1.14 * r;
-  let Y = y * 0.84 * r;
-  const Z = z * 1.14 * r;
-  const t = Y + 0.48;
-  Y = -0.48 + 0.625 * t + 0.375 * Math.sqrt(t * t + 0.016);
+  const X = x * 1.18 * r;
+  let Y = y * 0.72 * r;
+  const Z = z * 1.18 * r;
+  const t = Y + 0.44;
+  Y = -0.44 + 0.625 * t + 0.375 * Math.sqrt(t * t + 0.016);
   return [X, Y, Z];
 }
 
@@ -236,18 +236,17 @@ export function makePineappleTex(bakeTex) {
   });
 }
 
-// 3) 爆浆白桃：带桃沟与微尖桃顶的可爱水蜜桃
+// 3) 爆浆白桃：带桃沟与微尖桃顶的可爱水蜜桃（袋内舒展平躺姿态）
 export function peachShape(x, y, z) {
-  // 桃顶微尖
-  const tip = y > 0.25 ? 0.18 * Math.pow((y - 0.25) / 0.75, 1.6) : 0;
-  // 正面桃沟（沿 z > 0, x ≈ 0 的柔和凹槽）
-  const cleft = z > 0 ? 0.11 * Math.exp(-(x * x) / 0.045) * sm01(z * 2.2) * (1 - Math.abs(y) * 0.5) : 0;
+  // 桃顶微尖（沿 +Z 朝前或微仰，俯视一眼辨识水蜜桃桃尖与桃沟）
+  const tip = z < -0.2 ? 0.18 * Math.pow((-z - 0.2) / 0.8, 1.5) : 0;
+  const cleft = y > 0 ? 0.09 * Math.exp(-(x * x) / 0.05) * sm01((y + 0.1) * 2.0) * (1 - Math.abs(z) * 0.4) : 0;
   const r = 1.0 + tip - cleft;
-  const X = x * 1.08 * r;
-  let Y = y * 0.96 * r;
-  const Z = z * 1.02 * r;
-  const t = Y + 0.54;
-  Y = -0.54 + 0.625 * t + 0.375 * Math.sqrt(t * t + 0.015);
+  const X = x * 1.18 * r;
+  let Y = y * 0.68 * r;
+  const Z = z * 1.14 * r;
+  const t = Y + 0.42;
+  Y = -0.42 + 0.64 * t + 0.36 * Math.sqrt(t * t + 0.014);
   return [X, Y, Z];
 }
 
