@@ -376,7 +376,75 @@ export function createTreeShadowGoboTexture() {
   return _treeShadowCache;
 }
 
-// ───────────────────────── 2.8 透明手作密封袋（热压边 + 折痕高光 + 印刷标签） ─────────────────────────
+// ───────────────────────── 2.7 透明塑料袋真实褶皱 + 热封压纹凹凸贴图 ─────────────────────────
+let _pouchBumpCache = null;
+
+function createPouchBumpMap() {
+  if (_pouchBumpCache) return _pouchBumpCache;
+  const S = 512;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, S, S);
+
+  // 从四角和四边向中央自然延伸的柔和塑料薄膜张力褶皱（只影响法线反光，绝不画成死白条）
+  const drawWrinkle = (x0, y0, cx, cy, x1, y1, w, amp) => {
+    const grd = g.createLinearGradient(x0, y0, x1, y1);
+    grd.addColorStop(0, 'rgba(128,128,128,0)');
+    grd.addColorStop(0.35, `rgba(${128 + amp},${128 + amp},${128 + amp},0.55)`);
+    grd.addColorStop(0.65, `rgba(${128 - amp},${128 - amp},${128 - amp},0.48)`);
+    grd.addColorStop(1, 'rgba(128,128,128,0)');
+    g.strokeStyle = grd;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.quadraticCurveTo(cx, cy, x1, y1);
+    g.stroke();
+  };
+
+  // 四角向内收束的自然折痕脊
+  drawWrinkle(28, 36, 95, 76, 178, 152, 16, 72);
+  drawWrinkle(42, 22, 118, 52, 198, 108, 11, 56);
+  drawWrinkle(22, 68, 72, 132, 132, 206, 12, 52);
+
+  drawWrinkle(S - 28, 34, S - 98, 78, S - 176, 158, 17, 74);
+  drawWrinkle(S - 48, 22, S - 122, 54, S - 204, 112, 11, 54);
+  drawWrinkle(S - 22, 74, S - 78, 136, S - 134, 210, 12, 50);
+
+  drawWrinkle(30, S - 36, 96, S - 82, 182, S - 156, 16, 68);
+  drawWrinkle(52, S - 24, 130, S - 64, 210, S - 118, 10, 48);
+
+  drawWrinkle(S - 30, S - 34, S - 94, S - 80, S - 178, S - 154, 17, 70);
+  drawWrinkle(S - 54, S - 24, S - 128, S - 62, S - 206, S - 120, 11, 50);
+
+  // 袋身肩部微微起伏的大斜折
+  drawWrinkle(95, 112, 240, 148, S - 108, 208, 22, 34);
+  drawWrinkle(108, S - 154, 260, S - 130, S - 96, S - 102, 20, 32);
+
+  // 四周热压封口细密压花齿纹
+  const m = 28, band = 14;
+  g.lineWidth = 1.6;
+  for (let x = m; x <= S - m; x += 4) {
+    g.strokeStyle = (x % 8 === 0) ? 'rgba(215,215,215,0.55)' : 'rgba(65,65,65,0.45)';
+    g.beginPath(); g.moveTo(x, m); g.lineTo(x, m + band); g.stroke();
+    g.beginPath(); g.moveTo(x, S - m - band); g.lineTo(x, S - m); g.stroke();
+  }
+  for (let y = m; y <= S - m; y += 4) {
+    g.strokeStyle = (y % 8 === 0) ? 'rgba(215,215,215,0.55)' : 'rgba(65,65,65,0.45)';
+    g.beginPath(); g.moveTo(m, y); g.lineTo(m + band, y); g.stroke();
+    g.beginPath(); g.moveTo(S - m - band, y); g.lineTo(S - m, y); g.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 8;
+  _pouchBumpCache = tex;
+  return _pouchBumpCache;
+}
+
+// ───────────────────────── 2.8 透明手作密封袋（细密热压齿边 + 易撕口 + 极简丝印标签） ─────────────────────────
 export function renderPouchOverlayCanvas(canvas, meta) {
   const S = 1024;
   if (canvas.width !== S || canvas.height !== S) {
@@ -385,143 +453,141 @@ export function renderPouchOverlayCanvas(canvas, meta) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, S, S);
 
-  const m = 54; // 留出袋子外部投影边距
-  const w = S - m * 2;
-  const h = S - m * 2;
+  const m = 54;
+  const cx = S * 0.5, cy = S * 0.5;
 
-  // 绘制微微鼓起内收的真实塑料密封袋外轮廓路径
+  // 自然微鼓内收的真实热压透明袋轮廓（带柔和波浪张力）
   const pouchPath = (inset = 0) => {
     const x0 = m + inset, y0 = m + inset;
     const x1 = S - m - inset, y1 = S - m - inset;
-    const cx = S * 0.5, cy = S * 0.5;
-    const pinch = 28;
+    const pinch = 26;
     g.beginPath();
-    g.moveTo(x0 + 18, y0 + 10);
-    g.quadraticCurveTo(cx, y0 + 28, x1 - 18, y0 + 8);
-    g.quadraticCurveTo(x1 - 4, y0 + 12, x1 - 8, y0 + 28);
-    g.quadraticCurveTo(x1 - pinch, cy, x1 - 8, y1 - 28);
-    g.quadraticCurveTo(x1 - 4, y1 - 10, x1 - 22, y1 - 8);
-    g.quadraticCurveTo(cx, y1 - 24, x0 + 22, y1 - 10);
-    g.quadraticCurveTo(x0 + 4, y1 - 12, x0 + 8, y1 - 28);
-    g.quadraticCurveTo(x0 + pinch, cy, x0 + 8, y0 + 28);
-    g.quadraticCurveTo(x0 + 4, y0 + 12, x0 + 18, y0 + 10);
+    g.moveTo(x0 + 16, y0 + 10);
+    g.quadraticCurveTo(cx, y0 + 26, x1 - 16, y0 + 8);
+    g.quadraticCurveTo(x1 - 4, y0 + 12, x1 - 8, y0 + 26);
+    g.quadraticCurveTo(x1 - pinch, cy, x1 - 8, y1 - 26);
+    g.quadraticCurveTo(x1 - 4, y1 - 10, x1 - 20, y1 - 8);
+    g.quadraticCurveTo(cx, y1 - 22, x0 + 20, y1 - 10);
+    g.quadraticCurveTo(x0 + 4, y1 - 12, x0 + 8, y1 - 26);
+    g.quadraticCurveTo(x0 + pinch, cy, x0 + 8, y0 + 26);
+    g.quadraticCurveTo(x0 + 4, y0 + 12, x0 + 16, y0 + 10);
     g.closePath();
   };
 
-  // 1. 袋子落在木桌上的清晰暖棕投影（增强立体悬浮与主体分离感）
+  // 1. 袋子贴桌的柔和暖棕投影（自然不生硬）
   g.save();
-  g.shadowColor = 'rgba(46, 24, 10, 0.48)';
-  g.shadowBlur = 36;
-  g.shadowOffsetX = 18;
-  g.shadowOffsetY = 26;
+  g.shadowColor = 'rgba(44, 24, 10, 0.34)';
+  g.shadowBlur = 34;
+  g.shadowOffsetX = 14;
+  g.shadowOffsetY = 22;
   pouchPath(4);
-  g.fillStyle = 'rgba(255, 250, 242, 0.05)';
+  g.fillStyle = 'rgba(255, 250, 242, 0.02)';
   g.fill();
   g.restore();
 
-  // 2. 透明 PVC 袋子本体：中央完全晶莹通透不泛白，仅四周折边带细腻玻璃光泽
+  // 2. 袋身主体：中央近乎 100% 晶莹透明（高光完全交给真 3D 法线与菲涅尔着色器，绝不画假白条）
   g.save();
   pouchPath(0);
-  const bodyGrd = g.createLinearGradient(m, m, S - m, S - m);
-  bodyGrd.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
-  bodyGrd.addColorStop(0.22, 'rgba(255, 255, 255, 0.015)');
-  bodyGrd.addColorStop(0.50, 'rgba(255, 255, 255, 0.005)');
-  bodyGrd.addColorStop(0.78, 'rgba(255, 255, 255, 0.03)');
-  bodyGrd.addColorStop(1, 'rgba(240, 232, 224, 0.14)');
+  const bodyGrd = g.createRadialGradient(cx, cy, S * 0.16, cx, cy, S * 0.48);
+  bodyGrd.addColorStop(0, 'rgba(255, 255, 255, 0.004)');
+  bodyGrd.addColorStop(0.72, 'rgba(255, 255, 255, 0.018)');
+  bodyGrd.addColorStop(0.92, 'rgba(255, 252, 248, 0.085)');
+  bodyGrd.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
   g.fillStyle = bodyGrd;
   g.fill();
   g.clip();
 
-  // 3. 四角与边缘真实塑料袋褶皱高光条（像真实揉捏过的透明袋！）
-  const drawCrease = (x0, y0, x1, y1, width, alpha) => {
-    const gr = g.createLinearGradient(x0, y0, x1, y1);
-    gr.addColorStop(0, `rgba(255,255,255,0)`);
-    gr.addColorStop(0.42, `rgba(255,255,255,${alpha})`);
-    gr.addColorStop(0.58, `rgba(255,255,255,${alpha * 0.65})`);
-    gr.addColorStop(1, `rgba(255,255,255,0)`);
-    g.strokeStyle = gr;
-    g.lineWidth = width;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(x0, y0);
-    g.quadraticCurveTo((x0 + x1) * 0.5 + 18, (y0 + y1) * 0.5 - 12, x1, y1);
-    g.stroke();
-  };
+  // 3. 四周细密热压封口压纹带（真实 OPP/PVC 密封袋的齿状热封边）
+  g.save();
+  pouchPath(11);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+  g.lineWidth = 22;
+  g.stroke();
 
-  drawCrease(m + 20, m + 35, m + 230, m + 250, 22, 0.34);
-  drawCrease(m + 50, m + 16, m + 260, m + 170, 12, 0.26);
-  drawCrease(S - m - 25, m + 30, S - m - 260, m + 260, 26, 0.38);
-  drawCrease(S - m - 70, m + 20, S - m - 210, m + 310, 14, 0.24);
-  drawCrease(m + 25, S - m - 40, m + 240, S - m - 220, 20, 0.28);
-  drawCrease(S - m - 30, S - m - 30, S - m - 250, S - m - 230, 22, 0.30);
-  // 袋面大斜向自然反光带
-  drawCrease(m + 140, m + 190, S - m - 160, m + 380, 38, 0.16);
-  drawCrease(m + 120, S - m - 250, S - m - 180, S - m - 140, 28, 0.13);
+  // 细密压花热封齿线
+  pouchPath(11);
+  g.setLineDash([3, 4]);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  g.lineWidth = 16;
+  g.stroke();
+  pouchPath(11);
+  g.setLineDash([2, 5]);
+  g.strokeStyle = 'rgba(110, 82, 54, 0.14)';
+  g.lineWidth = 14;
+  g.stroke();
+  g.setLineDash([]);
 
-  // 4. 透明袋中央极简日系国潮印刷标签（大金砖自身已带 AU 999.9 浮雕，标贴下移到袋子下半部不遮挡）
+  // 封口内沿极细透明折光线
+  pouchPath(22);
+  g.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  g.lineWidth = 1.6;
+  g.stroke();
+  g.restore();
+
+  // 4. 透明袋极简日系国潮丝印标签（清淡不抢镜，像真实印在透明袋外膜上的油墨）
   if (meta) {
     const lx = S * 0.5;
-    const ly = meta.id === 'goldbar' ? S * 0.77 : S * 0.56;
+    const ly = meta.id === 'goldbar' ? S * 0.78 : S * 0.74;
     g.save();
-    g.globalAlpha = 0.82;
+    g.globalAlpha = 0.72;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
 
-    // 轻微白色描边防止深色捏捏上看不清
-    g.font = '900 54px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif';
-    g.lineWidth = 5;
-    g.strokeStyle = 'rgba(255, 250, 242, 0.55)';
-    g.strokeText(meta.labelCn, lx - 22, ly);
+    g.font = '900 44px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif';
+    g.lineWidth = 4;
+    g.strokeStyle = 'rgba(255, 250, 242, 0.45)';
+    g.strokeText(meta.labelCn, lx - 18, ly);
     g.fillStyle = '#332419';
-    g.fillText(meta.labelCn, lx - 22, ly);
+    g.fillText(meta.labelCn, lx - 18, ly);
 
-    // 英文副标与细横线
-    g.font = '700 18px -apple-system, BlinkMacSystemFont, sans-serif';
-    g.fillStyle = 'rgba(62, 44, 30, 0.80)';
-    g.fillText(`——  ${meta.labelEn}  ——`, lx - 22, ly + 42);
+    g.font = '700 15px -apple-system, BlinkMacSystemFont, sans-serif';
+    g.fillStyle = 'rgba(62, 44, 30, 0.74)';
+    g.fillText(`——  ${meta.labelEn}  ——`, lx - 18, ly + 34);
 
-    // 右侧竖排红印章框
-    const sx = lx + (meta.labelCn.length >= 4 ? 102 : 76);
+    const sx = lx + (meta.labelCn.length >= 4 ? 86 : 64);
     const sy = ly - 2;
     g.save();
     g.translate(sx, sy);
     g.rotate(-0.07);
     g.strokeStyle = '#a82c24';
-    g.lineWidth = 3.2;
-    g.fillStyle = 'rgba(255, 248, 240, 0.48)';
+    g.lineWidth = 2.8;
+    g.fillStyle = 'rgba(255, 248, 240, 0.40)';
     g.beginPath();
-    g.roundRect(-18, -32, 36, 64, 5);
+    g.roundRect(-15, -27, 30, 54, 4);
     g.fill();
     g.stroke();
-    g.font = '800 20px "Songti SC", "STSong", serif';
+    g.font = '800 17px "Songti SC", "STSong", serif';
     g.fillStyle = '#a82c24';
-    g.fillText(meta.stamp[0] || '脆', 0, -13);
-    g.fillText(meta.stamp[1] || '皮', 0, 14);
+    g.fillText(meta.stamp[0] || '脆', 0, -11);
+    g.fillText(meta.stamp[1] || '皮', 0, 11);
     g.restore();
     g.restore();
   }
   g.restore();
 
-  // 6. 四周热压封边双层透明压痕 + 顶部虚线易撕口
+  // 5. 外轮廓极细玻璃折光边 + 顶部左右小三角易撕口
   g.save();
   pouchPath(0);
-  g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-  g.lineWidth = 6;
+  g.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+  g.lineWidth = 2.4;
   g.stroke();
-  pouchPath(0);
-  g.strokeStyle = 'rgba(130, 102, 76, 0.28)';
-  g.lineWidth = 2;
+  pouchPath(1.5);
+  g.strokeStyle = 'rgba(92, 66, 42, 0.24)';
+  g.lineWidth = 1.2;
   g.stroke();
 
-  pouchPath(20);
-  g.setLineDash([6, 7]);
-  g.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-  g.lineWidth = 2.5;
-  g.stroke();
-  pouchPath(22);
-  g.strokeStyle = 'rgba(120, 96, 74, 0.22)';
-  g.lineWidth = 1.5;
-  g.stroke();
+  // 左右上角真实小易撕口（V 形微缺口）
+  const drawNotch = (nx, ny, dir) => {
+    g.fillStyle = 'rgba(92, 66, 42, 0.22)';
+    g.beginPath();
+    g.moveTo(nx, ny - 6);
+    g.lineTo(nx + dir * 11, ny);
+    g.lineTo(nx, ny + 6);
+    g.closePath();
+    g.fill();
+  };
+  drawNotch(m + 8, m + 96, 1);
+  drawNotch(S - m - 8, m + 96, -1);
   g.restore();
 }
 
@@ -969,13 +1035,23 @@ export function createToyProps(scene, isLowEndPhone = false) {
 
   for (let i = 0; i < vCount; i++) {
     const px = pPos.getX(i), pz = pPos.getZ(i);
-    const y0 = pouchCeilY(px, pz);
+    const edge = Math.max(Math.abs(px / 2.02), Math.abs(pz / 2.02));
+    const mask = sm01((0.96 - edge) / 0.24);
+    // 叠加真实 OPP/PVC 塑料袋的自然张力微褶与四角微翘，不再是死板光滑数学曲面
+    const ang = Math.atan2(pz, px);
+    const rad = Math.hypot(px, pz);
+    const shoulder = Math.exp(-Math.pow((rad - 1.35) / 0.68, 2));
+    const naturalFold =
+      (Math.sin(ang * 4.0 + rad * 2.6) * 0.022 +
+       Math.cos(ang * 8.0 - rad * 3.4) * 0.012 +
+       Math.sin(px * 3.8 - pz * 3.2) * 0.010) * shoulder * mask;
+    const cornerLift = edge > 0.82 ? Math.pow((edge - 0.82) / 0.18, 2) * 0.022 * Math.abs(Math.sin(ang * 2.0)) : 0;
+    const y0 = Math.max(0.025, pouchCeilY(px, pz) + naturalFold + cornerLift);
     baseX[i] = px;
     baseZ[i] = pz;
     baseY[i] = y0;
     curY[i] = y0;
-    const edge = Math.max(Math.abs(px / 2.02), Math.abs(pz / 2.02));
-    edgeMask[i] = sm01((0.96 - edge) / 0.24);
+    edgeMask[i] = mask;
     pPos.setY(i, y0);
   }
   pPos.setUsage(THREE.DynamicDrawUsage);
@@ -983,43 +1059,55 @@ export function createToyProps(scene, isLowEndPhone = false) {
   pouchGeo.setAttribute('crease', creaseAttr);
   pouchGeo.computeVertexNormals();
 
+  const pouchBump = createPouchBumpMap();
   const pouchMat = new THREE.MeshPhysicalMaterial({
     map: pouchTex,
+    bumpMap: pouchBump,
+    bumpScale: 0.036,
     transparent: true,
-    opacity: 0.94,
-    roughness: 0.10,
+    opacity: 1.0,
+    roughness: 0.045,
     metalness: 0.0,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.05,
-    envMapIntensity: 0.72,
-    reflectivity: 0.92,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    envMapIntensity: 1.85,
+    reflectivity: 1.0,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
-  // 注入动态塑料高光褶皱着色：静止时保持袋面晶莹通透不泛白，按压凹陷与放射状折痕处闪烁清晰高光
+  // 真实透明玻璃纸/PVC 薄膜光学：正视晶莹隐形，斜坡与褶皱脊处骤现锐利银白镜面高光 + 极细暗边折射轮廓
   pouchMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float crease;\nvarying float vCrease;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrease = crease;');
+      .replace('#include <common>', '#include <common>\nattribute float crease;\nvarying float vCrease;\nvarying vec2 vPouchUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrease = crease;\nvPouchUv = uv;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vCrease;')
+      .replace('#include <common>', '#include <common>\nvarying float vCrease;\nvarying vec2 vPouchUv;')
       .replace(
         '#include <dithering_fragment>',
         `{
           vec3 N = normalize(vNormal);
           vec3 V = normalize(vViewPosition);
           float ndv = abs(dot(N, V));
-          float fresnel = pow(1.0 - ndv, 2.8);
-          vec3 L1 = normalize(vec3(-0.46, 0.76, 0.45));
+          float fresnel = pow(1.0 - ndv, 2.35);
+          // 双影棚窗光锐利镜面反光（随 3D 旋转与按压褶皱真实流动闪烁）
+          vec3 L1 = normalize(vec3(-0.48, 0.75, 0.45));
           vec3 H1 = normalize(L1 + V);
-          float spec1 = pow(max(0.0, abs(dot(N, H1))), 64.0);
-          vec3 L2 = normalize(vec3(0.55, 0.50, -0.66));
+          float specSharp = pow(max(0.0, abs(dot(N, H1))), 135.0);
+          float specBroad = pow(max(0.0, abs(dot(N, H1))), 26.0);
+          vec3 L2 = normalize(vec3(0.58, 0.46, -0.66));
           vec3 H2 = normalize(L2 + V);
-          float spec2 = pow(max(0.0, abs(dot(N, H2))), 38.0);
-          float sheen = (spec1 * 0.42 + spec2 * 0.18) * (0.16 + vCrease * 1.65) + vCrease * (0.10 + 0.24 * fresnel);
-          gl_FragColor.rgb += vec3(1.0, 0.99, 0.96) * sheen;
-          gl_FragColor.a = min(0.98, gl_FragColor.a + sheen * 0.34);
+          float specRim = pow(max(0.0, abs(dot(N, H2))), 72.0);
+          // 边缘遮罩（袋外投影区不加塑料反光）
+          float eDist = max(abs(vPouchUv.x - 0.5), abs(vPouchUv.y - 0.5)) * 2.0;
+          float inBag = smoothstep(0.92, 0.85, eDist);
+          float glint = (specSharp * 0.95 + specBroad * 0.16 + specRim * 0.52) * (0.55 + vCrease * 1.45) * inBag;
+          float rimGlow = fresnel * (0.34 + vCrease * 0.42) * inBag;
+          // 透明薄膜大倾角时的微弱折射暗边（让塑料厚度感瞬间拉满）
+          float darkEdge = smoothstep(0.42, 0.12, ndv) * 0.16 * inBag;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.28, 0.22, 0.18), darkEdge);
+          gl_FragColor.rgb += vec3(1.0, 0.995, 0.985) * (glint + rimGlow * 0.85);
+          gl_FragColor.a = clamp(max(gl_FragColor.a, rimGlow * 0.62 + glint * 0.88 + darkEdge * 0.55), 0.0, 0.98);
         }
         #include <dithering_fragment>`
       );
