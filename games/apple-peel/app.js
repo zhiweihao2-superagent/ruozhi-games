@@ -683,6 +683,7 @@
   // ==========================================
   var BEST_STORAGE_KEY = 'apple_peel_best_cm_v1';
   var localBestCm = 0;
+  var sessionFailCount = 0;
   try {
     localBestCm = parseFloat(localStorage.getItem(BEST_STORAGE_KEY) || '0') || 0;
   } catch (_) {}
@@ -870,13 +871,17 @@
       var canRevive = !state.reviveUsed;
       var rBanner = document.getElementById('reviveBanner');
       var bFollow = document.getElementById('btnModalFollow');
+      sessionFailCount += 1;
       if (rBanner) {
         rBanner.className = canRevive ? 'revive-banner' : 'revive-banner used';
         rBanner.textContent = canRevive
-          ? '🩹 本局还有 1 次接皮复活机会！评论 / 赞赏 / 关注任选其一，保留全部长度与桌面果皮！'
+          ? '🩹 本局还有 1 次接皮复活机会！赞赏或关注作者即可保留全部长度与桌面果皮！'
           : '本局复活机会已用完（1/1）· 点「再削一颗」重新获得复活机会';
       }
-      if (btnComment) btnComment.textContent = canRevive ? '💬 评论晒长度·复活' : '💬 评论晒长度';
+      if (btnComment) {
+        btnComment.style.display = sessionFailCount >= 2 ? '' : 'none';
+        btnComment.textContent = '💬 去评论区炫耀战绩';
+      }
       if (bFollow) bFollow.textContent = canRevive ? '🔔 关注作者·复活' : '🔔 关注更新';
       if (btnModalReward) {
         btnModalReward.textContent = canRevive
@@ -2539,11 +2544,49 @@
   // ==========================================
   // 9. FULL-SERVER LEADERBOARD & SDK ACTIONS (window.xhs.miniTool)
   // ==========================================
-  var RANK_BOARD_ID = 'apple_peel_cm';
+  var RANK_BOARD_ID = 1;
   var activeRankTab = 'day';
   var lastSubmittedScore = 0;
   var rankCache = { day: null, all: null };
   var RANK_CACHE_TTL = 15000;
+
+  var lastSubmitDiag = '';
+
+  function extractSdkErr(err) {
+    if (!err) return { code: '', msg: '未知错误' };
+    var code = err.errCode != null ? err.errCode : (err.code != null ? err.code : (err.errorCode != null ? err.errorCode : ''));
+    var msg = err.errMsg || err.message || err.msg || (typeof err === 'string' ? err : '');
+    if (!msg) {
+      try { msg = JSON.stringify(err); } catch (_) { msg = String(err); }
+    }
+    return { code: code, msg: String(msg).slice(0, 120) };
+  }
+
+  function extractRankArray(res) {
+    if (!res) return [];
+    if (Array.isArray(res)) return res;
+    if (Array.isArray(res.data)) return res.data;
+    if (Array.isArray(res.list)) return res.list;
+    if (Array.isArray(res.items)) return res.items;
+    if (res.data && Array.isArray(res.data.list)) return res.data.list;
+    if (res.data && Array.isArray(res.data.items)) return res.data.items;
+    return [];
+  }
+
+  function escRankHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function wrapRankSettle(p) {
+    try {
+      return Promise.resolve(p).then(
+        function (v) { return { ok: true, value: v }; },
+        function (e) { return { ok: false, error: e }; }
+      );
+    } catch (e) {
+      return Promise.resolve({ ok: false, error: e });
+    }
+  }
 
   function submitCloudScore(scoreInt) {
     var val = Math.max(0, Math.min(1000000, Math.floor(Number(scoreInt) || 0)));
@@ -2555,12 +2598,19 @@
       return Promise.resolve(mt.submitScore({ board: RANK_BOARD_ID, score: val }))
         .then(function (res) {
           lastSubmittedScore = Math.max(lastSubmittedScore, val);
+          lastSubmitDiag = '';
           rankCache.day = null;
           rankCache.all = null;
           return res;
         })
-        .catch(function () { return null; });
-    } catch (_) {
+        .catch(function (err) {
+          var info = extractSdkErr(err);
+          lastSubmitDiag = 'submit:' + (info.code !== '' ? info.code : 'err') + ' ' + info.msg;
+          return null;
+        });
+    } catch (err) {
+      var info = extractSdkErr(err);
+      lastSubmitDiag = 'submit:' + (info.code !== '' ? info.code : 'err') + ' ' + info.msg;
       return Promise.resolve(null);
     }
   }
@@ -2581,7 +2631,7 @@
       html += '<div class="rank-item"><div class="rank-left">' +
         '<span class="rank-num">' + medal + '</span>' +
         (avatar ? '<img class="rank-avatar" src="' + String(avatar).replace(/"/g, '&quot;') + '" alt="" />' : '<span class="rank-avatar" style="display:inline-flex;align-items:center;justify-content:center;font-size:13px;">🍎</span>') +
-        '<span class="rank-name">' + String(name).replace(/</g, '&lt;') + '</span>' +
+        '<span class="rank-name">' + escRankHtml(name) + '</span>' +
         '</div><span class="rank-score">' + cmStr + '</span></div>';
     }
     rankListEl.innerHTML = html;
@@ -2610,7 +2660,7 @@
     myBestVal.textContent = Math.max(localBestCm, state.lengthCm || 0).toFixed(1) + ' cm';
 
     var mt = getMiniTool();
-    if (!mt || typeof mt.getRankList !== 'function' || typeof mt.getMyRank !== 'function') {
+    if (!mt || typeof mt.getRankList !== 'function') {
       myRankVal.textContent = '小红书内可用';
       rankListEl.innerHTML = '<div class="rank-empty">🏆 全服果皮榜在小红书小工具内自动开启！<br/>在小红书 App 内打开即可与全服玩家 PK 谁削的苹果皮更长~</div>';
       return;
@@ -2626,26 +2676,38 @@
     myRankVal.textContent = tries > 0 ? '同步中…' : '读取中…';
     rankListEl.innerHTML = '<div class="rank-empty">' + (tries > 0 ? '榜单正在同步，马上就好…' : '正在读取全服榜单…') + '</div>';
 
-    Promise.all([
-      mt.getRankList({ board: RANK_BOARD_ID, period: period }),
-      mt.getMyRank({ board: RANK_BOARD_ID, period: period })
-    ]).then(function (results) {
-      var listRes = results[0];
-      var myRes = results[1];
-      var listData = (listRes && Array.isArray(listRes.data)) ? listRes.data : ((listRes && Array.isArray(listRes.list)) ? listRes.list : []);
-      rankCache[period] = { at: Date.now(), list: listData, my: myRes };
-      if (activeRankTab === period) {
-        renderMyRankInfo(myRes);
+    var listPromise = wrapRankSettle(mt.getRankList({ board: RANK_BOARD_ID, period: period }));
+    var myPromise = typeof mt.getMyRank === 'function'
+      ? wrapRankSettle(mt.getMyRank({ board: RANK_BOARD_ID, period: period }))
+      : Promise.resolve({ ok: true, value: null });
+
+    Promise.all([listPromise, myPromise]).then(function (results) {
+      if (activeRankTab !== period) return;
+      var listOutcome = results[0];
+      var myOutcome = results[1];
+
+      if (listOutcome.ok) {
+        var listData = extractRankArray(listOutcome.value);
+        var myVal = myOutcome.ok ? myOutcome.value : null;
+        rankCache[period] = { at: Date.now(), list: listData, my: myVal };
         renderRankRows(listData);
+        if (myOutcome.ok) {
+          renderMyRankInfo(myVal);
+        } else {
+          var myErr = extractSdkErr(myOutcome.error);
+          myRankVal.textContent = Number(myErr.code) === 1005 ? '待授权' : '暂未上榜';
+        }
+        return;
       }
-    }).catch(function (err) {
-      var code = err && (err.errCode || err.code);
-      if (code === 1005) {
+
+      var errInfo = extractSdkErr(listOutcome.error);
+      var codeNum = Number(errInfo.code);
+      if (codeNum === 1005) {
         myRankVal.textContent = '待授权/上线';
         rankListEl.innerHTML = '<div class="rank-empty">🏆 全服榜单需要「用户头像和昵称」权限。<br/>• 预览模式下暂未开放云端榜单，上线后自动生效。<br/>• 若已上线，请允许头像昵称授权后点击「刷新」重试。</div>';
         return;
       }
-      if (code === 2002 && tries < 3) {
+      if (codeNum === 2002 && tries < 3) {
         setTimeout(function () {
           if (rankModal.classList.contains('open') && activeRankTab === period) {
             loadLeaderboard(true, tries + 1);
@@ -2654,7 +2716,8 @@
         return;
       }
       myRankVal.textContent = '读取失败';
-      rankListEl.innerHTML = '<div class="rank-empty">榜单加载失败，请点「刷新」重试</div>';
+      var diag = (errInfo.code !== '' ? ('code=' + errInfo.code + ' · ') : '') + errInfo.msg + (lastSubmitDiag ? (' | ' + lastSubmitDiag) : '');
+      rankListEl.innerHTML = '<div class="rank-empty">榜单加载失败，请点「刷新」重试<div style="margin-top:8px;font-size:10.5px;color:#94a3b8;word-break:break-all;">诊断：' + escRankHtml(diag) + '</div></div>';
     });
   }
 
@@ -2698,7 +2761,6 @@
   }
 
   function triggerCommentShare() {
-    var canRevive = state.phase === 'snapped' && !state.reviveUsed;
     var cm = (Math.round(Math.max(state.lengthCm || 0, localBestCm || 0) * 10) / 10).toFixed(1);
     var text = '我在【削苹果不断皮】一刀削出了 ' + cm + ' cm 不断皮苹果皮（' + getComparison(Number(cm)) + '），完整削完 ' + state.applesDone + ' 颗！有人能超过我吗？🍎🔪';
     var mt = getMiniTool();
@@ -2711,8 +2773,7 @@
           },
           saveToAlbum: false
         })).then(function () {
-          if (canRevive) reviveCurrentRun('评论');
-          else showToast('💬 已拉起评论并填入战绩，去晒长度吧！');
+          showToast('💬 已拉起评论并填入战绩，去评论区炫耀一下吧！');
         }).catch(function () {
           showToast('💬 评论框未打开，已为你准备战绩文案');
         });
@@ -2721,12 +2782,12 @@
     }
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(text).then(function () {
-        showToast('💬 战绩文案已复制，请在小红书评论区粘贴晒长度！');
+        showToast('💬 战绩文案已复制，请在小红书评论区粘贴炫耀！');
       }).catch(function () {
-        showToast('💬 请在小红书 App 内打开一键发评论晒战绩！');
+        showToast('💬 请在小红书 App 内打开一键发评论炫耀战绩！');
       });
     } else {
-      showToast('💬 请在小红书 App 内打开一键发评论晒战绩！');
+      showToast('💬 请在小红书 App 内打开一键发评论炫耀战绩！');
     }
   }
 
