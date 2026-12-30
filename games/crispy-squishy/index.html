@@ -423,7 +423,7 @@ import {
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
 import {
-  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, renderPouchOverlayCanvas, pouchCeilY, createToyProps, HOT_TOYS_LIST,
+  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, createTreeShadowGoboTexture, renderPouchOverlayCanvas, pouchCeilY, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
@@ -547,22 +547,51 @@ scene.add(key);
 const rim = new THREE.DirectionalLight(0xffe6c7, 0.98); rim.position.set(3.6, 2.6, -3.4); scene.add(rim);
 const hemi = new THREE.HemisphereLight(0xfff6ea, 0x6b4b32, 0.28); scene.add(hemi);
 
-// 超大焦糖橡木哑光桌面 + 暖雾柔光过渡（哑光木纹衬托高亮捏捏与透明袋反光，主体更跳脱）
+// 超大无缝焦糖橡木桌面 + 世界空间微风摇曳的树影阳光（Komorebi 斑驳叶影，零拼接感）
 const _deskTex = createLightWoodDeskTextures();
-const plate = new THREE.Mesh(
-  new THREE.PlaneGeometry(96, 96),
-  new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    map: _deskTex.map,
-    bumpMap: _deskTex.bumpMap,
-    bumpScale: 0.012,
-    roughness: 0.76,
-    clearcoat: 0.05,
-    clearcoatRoughness: 0.65,
-    envMapIntensity: 0.45
-  })
-);
+const _treeGoboTex = createTreeShadowGoboTexture();
+const deskU = {
+  uTreeGobo: { value: _treeGoboTex },
+  uTime: { value: 0 },
+};
+const plateMatDesk = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  map: _deskTex.map,
+  bumpMap: _deskTex.bumpMap,
+  bumpScale: 0.011,
+  roughness: 0.76,
+  clearcoat: 0.05,
+  clearcoatRoughness: 0.65,
+  envMapIntensity: 0.45
+});
+plateMatDesk.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, deskU);
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vDeskWorld;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeskWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform sampler2D uTreeGobo;\nuniform float uTime;\nvarying vec3 vDeskWorld;')
+    .replace('#include <map_fragment>', `
+      #include <map_fragment>
+      // 大尺度自然木色微变化，进一步消除任何远距离重复感
+      float macroVar = 0.96 + 0.04 * sin(vDeskWorld.x * 0.27 + 0.5) * cos(vDeskWorld.z * 0.23 - 0.8);
+      diffuseColor.rgb *= macroVar;
+      // 午后微风轻拂的树叶斑驳阳光（世界空间连续投影，无接缝）
+      vec2 sway = vec2(
+        sin(uTime * 0.52 + vDeskWorld.z * 0.32) * 0.011 + sin(uTime * 0.88 - vDeskWorld.x * 0.22) * 0.004,
+        cos(uTime * 0.44 + vDeskWorld.x * 0.28) * 0.010
+      );
+      vec2 gUv = vDeskWorld.xz * 0.088 + vec2(0.5, 0.5) + sway;
+      float gobo = texture2D(uTreeGobo, gUv).r;
+      // 树荫处呈现温润柔和暗调，阳光缝隙透出金暖午后光斑
+      vec3 leafShade = mix(vec3(0.62, 0.56, 0.52), vec3(1.16, 1.11, 1.01), smoothstep(0.18, 0.92, gobo));
+      diffuseColor.rgb *= leafShade;
+    `);
+};
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(96, 96), plateMatDesk);
+plate.rotation.order = 'YXZ';
 plate.rotation.x = -Math.PI * 0.5;
+plate.rotation.y = 0.22;
 plate.position.y = 0;
 plate.receiveShadow = true;
 scene.add(plate);
@@ -1714,6 +1743,7 @@ const _shakeOff = new THREE.Vector3();
 function frame(now) {
   if (!playing) { last = now; requestAnimationFrame(frame); return; }      // 在首页时不模拟、不渲染
   const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+  deskU.uTime.value = now * 0.001;
   if (!window.__manual) advance(dt);        // __manual：自动测试时由脚本自己一步步推进，不受浏览器给后台标签页降速的影响
   controls.update(); hintTick(now);
   // 破壳微震：仅在渲染瞬间叠加镜头偏移，不干扰 OrbitControls 轨道

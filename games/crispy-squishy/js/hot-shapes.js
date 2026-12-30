@@ -115,7 +115,7 @@ export function createWaxSurfaceMaps() {
   return _waxMapsCache;
 }
 
-// ───────────────────────── 2.5 日系治愈浅色斜纹原木桌面（对齐参考图） ─────────────────────────
+// ───────────────────────── 2.5 100% 无缝自然原木桌面纹理 + 树影阳光 Gobo ─────────────────────────
 let _woodDeskCache = null;
 
 export function createLightWoodDeskTextures() {
@@ -129,92 +129,185 @@ export function createLightWoodDeskTextures() {
   bcv.width = bcv.height = S;
   const bg = bcv.getContext('2d');
 
-  let seed = 313;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // 使用周期函数（2π 整数倍）逐行绘制木纹，确保左右与上下边缘 100% 无缝拼接，彻底消除网格接缝感
+  const img = g.createImageData(S, S);
+  const bimg = bg.createImageData(S, S);
+  const d = img.data;
+  const bd = bimg.data;
+  const TAU = Math.PI * 2;
 
-  // 温润焦糖浅橡木底色（比浅色捏捏略沉两度，清晰衬托主体轮廓与高光）
-  g.fillStyle = '#b68c64';
-  g.fillRect(0, 0, S, S);
-  bg.fillStyle = '#808080';
-  bg.fillRect(0, 0, S, S);
+  for (let y = 0; y < S; y++) {
+    const v = y / S;
+    const tv = v * TAU;
+    // 大尺度与中尺度木纹年轮（沿 Y 周期连续）
+    const warpY = Math.sin(tv * 2 + 0.4) * 0.22 + Math.sin(tv * 5 - 1.1) * 0.08;
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const tu = u * TAU;
+      // 沿木纹方向（X）缓慢起伏的周期扰动，让木纹自然流动且左右无缝
+      const wave =
+        Math.sin(tu * 1 + tv * 2 + 0.3) * 0.35 +
+        Math.sin(tu * 2 - tv * 1 + 1.7) * 0.18 +
+        Math.cos(tu * 3 + tv * 3 - 0.8) * 0.07;
+      const p = (v + warpY * 0.08 + wave * 0.065) * TAU;
+      const ring = Math.sin(p * 11.0) * 0.5 + 0.5;
+      const mid = Math.sin(p * 23.0 + Math.sin(tu * 2) * 0.9) * 0.5 + 0.5;
+      const fine = Math.sin(p * 59.0 + Math.cos(tu * 4 + tv * 2) * 0.7) * 0.5 + 0.5;
+      // 细微木导管纤维（沿 X 拉伸、周期无缝）
+      const pore = Math.sin(tu * 9.0 + tv * 83.0) * Math.sin(tu * 17.0 - tv * 41.0);
+      const fiber = pore > 0.78 ? -0.09 : pore < -0.82 ? 0.05 : 0;
 
-  // 细腻无缝自然木纹（微倾斜向纹理）
-  g.save();
-  bg.save();
-  g.translate(S * 0.5, S * 0.5);
-  g.rotate(0.24);
-  g.translate(-S * 0.75, -S * 0.75);
-  bg.translate(S * 0.5, S * 0.5);
-  bg.rotate(0.24);
-  bg.translate(-S * 0.75, -S * 0.75);
+      const t = ring * 0.58 + mid * 0.27 + fine * 0.15 + fiber;
+      const tc = Math.max(0, Math.min(1, t));
 
-  const W = S * 1.5;
-  for (let y = 0; y < W; y += 1.5) {
-    const wave = Math.sin(y * 0.022) * 14 + Math.sin(y * 0.007) * 28;
-    const ring = Math.sin((y + wave) * 0.14) * 0.5 + 0.5;
-    const fine = Math.sin((y + wave * 0.5) * 0.52) * 0.5 + 0.5;
-    const v = ring * 0.72 + fine * 0.28;
-    const r = Math.round(156 + v * 34 + (rnd() - 0.5) * 3);
-    const gr = Math.round(116 + v * 30 + (rnd() - 0.5) * 3);
-    const b = Math.round(80 + v * 25 + (rnd() - 0.5) * 2.5);
-    g.fillStyle = `rgb(${r},${gr},${b})`;
-    g.fillRect(0, y, W, 2);
+      // 温润暖橡木色阶（与浅色/高饱和捏捏保持清晰对比）
+      const r = Math.round(162 + tc * 42);
+      const gr = Math.round(122 + tc * 38);
+      const b = Math.round(86 + tc * 30);
 
-    const bv = Math.round(118 + v * 20);
-    bg.fillStyle = `rgb(${bv},${bv},${bv})`;
-    bg.fillRect(0, y, W, 2);
+      const idx = (y * S + x) * 4;
+      d[idx] = r;
+      d[idx + 1] = gr;
+      d[idx + 2] = b;
+      d[idx + 3] = 255;
+
+      const bv = Math.round(114 + tc * 28);
+      bd[idx] = bv;
+      bd[idx + 1] = bv;
+      bd[idx + 2] = bv;
+      bd[idx + 3] = 255;
+    }
   }
-
-  for (let i = 0; i < 1400; i++) {
-    const x = rnd() * W, y = rnd() * W, len = 35 + rnd() * 140;
-    g.strokeStyle = rnd() < 0.55 ? 'rgba(92, 58, 30, 0.14)' : 'rgba(232, 198, 158, 0.10)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + len, y + (rnd() - 0.5) * 2);
-    g.stroke();
-  }
-  g.restore();
-  bg.restore();
-
-  // 柔和斜向午后窗光（降低泛白度，保留桌面温润质感）
-  const sunGrd = g.createLinearGradient(0, 0, S, S);
-  sunGrd.addColorStop(0, 'rgba(62, 36, 16, 0.18)');
-  sunGrd.addColorStop(0.28, 'rgba(255, 236, 206, 0.10)');
-  sunGrd.addColorStop(0.48, 'rgba(255, 242, 220, 0.14)');
-  sunGrd.addColorStop(0.72, 'rgba(84, 52, 24, 0.12)');
-  sunGrd.addColorStop(1, 'rgba(56, 32, 14, 0.20)');
-  g.fillStyle = sunGrd;
-  g.fillRect(0, 0, S, S);
-
-  // 柔和斜向窗棂光影带
-  g.save();
-  g.translate(S * 0.5, S * 0.5);
-  g.rotate(-0.42);
-  for (let i = -2; i <= 2; i++) {
-    const sy = i * 240;
-    const band = g.createLinearGradient(0, sy - 90, 0, sy + 90);
-    band.addColorStop(0, 'rgba(255,255,255,0)');
-    band.addColorStop(0.5, i % 2 === 0 ? 'rgba(255, 240, 214, 0.11)' : 'rgba(68, 40, 18, 0.14)');
-    band.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = band;
-    g.fillRect(-S, sy - 90, S * 2, 180);
-  }
-  g.restore();
+  g.putImageData(img, 0, 0);
+  bg.putImageData(bimg, 0, 0);
 
   const map = new THREE.CanvasTexture(cv);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(7.8, 7.8);
+  map.repeat.set(8.5, 8.5);
   map.anisotropy = 8;
 
   const bumpMap = new THREE.CanvasTexture(bcv);
   bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-  bumpMap.repeat.set(7.8, 7.8);
+  bumpMap.repeat.set(8.5, 8.5);
   bumpMap.anisotropy = 4;
 
   _woodDeskCache = { map, bumpMap };
   return _woodDeskCache;
+}
+
+// ───────────────────────── 2.6 午后树影阳光斑驳投影贴图（世界空间无拼接） ─────────────────────────
+let _treeShadowCache = null;
+
+export function createTreeShadowGoboTexture() {
+  if (_treeShadowCache) return _treeShadowCache;
+  // 使用 384x384 + 线性采样形成真实窗外树叶的柔焦半影（全端兼容，不依赖 ctx.filter）
+  const S = 384;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+
+  // 基础底色：温暖明媚的午后阳光（白色 = 阳光直射，暗色 = 树叶阴影）
+  g.fillStyle = '#f5f2ec';
+  g.fillRect(0, 0, S, S);
+
+  // 柔和斑驳树叶轮廓绘制器（多层半透明椭圆叠加，形成自然半影边缘）
+  const drawSoftLeaf = (cx, cy, rx, ry, ang, alpha) => {
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(ang);
+    // 外层柔焦半影
+    const grd = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(rx, ry));
+    grd.addColorStop(0, `rgba(28, 20, 14, ${alpha})`);
+    grd.addColorStop(0.55, `rgba(34, 24, 16, ${alpha * 0.72})`);
+    grd.addColorStop(1, 'rgba(34, 24, 16, 0)');
+    g.fillStyle = grd;
+    g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+    g.beginPath();
+    g.arc(0, 0, Math.max(rx, ry), 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  };
+
+  // 绘制斜向伸展的柔和树枝与叶片群（从左上、右上、右下斜掠过桌面，中央留出温暖的阳光空隙照亮捏捏）
+  const drawBranch = (x0, y0, x1, y1, cx, cy, leafCount, seedInit) => {
+    let s = seedInit;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+    // 柔和枝干阴影
+    for (let pass = 0; pass < 3; pass++) {
+      g.strokeStyle = `rgba(32, 22, 14, ${0.14 - pass * 0.03})`;
+      g.lineWidth = 7 + pass * 7;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(cx, cy, x1, y1);
+      g.stroke();
+    }
+
+    // 沿枝干两侧生长的自然树叶群
+    for (let i = 0; i < leafCount; i++) {
+      const t = 0.06 + (i / leafCount) * 0.92;
+      const omt = 1 - t;
+      const bx = omt * omt * x0 + 2 * omt * t * cx + t * t * x1;
+      const by = omt * omt * y0 + 2 * omt * t * cy + t * t * y1;
+      const tx = 2 * omt * (cx - x0) + 2 * t * (x1 - cx);
+      const ty = 2 * omt * (cy - y0) + 2 * t * (y1 - cy);
+      const baseAng = Math.atan2(ty, tx);
+      const side = i % 2 === 0 ? 1 : -1;
+      const spread = 14 + rnd() * 26;
+      const lx = bx + Math.cos(baseAng + side * 1.15) * spread;
+      const ly = by + Math.sin(baseAng + side * 1.15) * spread;
+      const rx = 18 + rnd() * 20;
+      const ry = 9 + rnd() * 9;
+      const leafAng = baseAng + side * (0.55 + rnd() * 0.65);
+      drawSoftLeaf(lx, ly, rx, ry, leafAng, 0.36 + rnd() * 0.24);
+    }
+  };
+
+  // 四角与边缘斜掠的树枝群，营造慵懒治愈的树荫与光斑
+  drawBranch(-24, 52, 185, 138, 78, 86, 16, 101);
+  drawBranch(20, -18, 165, 108, 108, 36, 13, 211);
+  drawBranch(S + 24, 48, 225, 152, 310, 88, 15, 307);
+  drawBranch(S + 18, 228, 210, 326, 304, 286, 15, 409);
+  drawBranch(-18, 275, 158, 365, 72, 318, 14, 503);
+  drawBranch(130, S + 20, 275, 295, 210, 355, 12, 607);
+
+  // 额外点缀几处轻盈飘落的远景散景叶影（不遮死中央捏捏）
+  let s2 = 719;
+  const rnd2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 24; i++) {
+    const px = rnd2() * S, py = rnd2() * S;
+    const dc = Math.hypot(px - S * 0.5, py - S * 0.5);
+    if (dc < S * 0.19) continue; // 中央留出明亮的阳光斑块
+    drawSoftLeaf(px, py, 16 + rnd2() * 24, 10 + rnd2() * 14, rnd2() * Math.PI, 0.22 + rnd2() * 0.18);
+  }
+
+  // 在中央和左上叠加柔和阳光散景光斑（树叶缝隙透下的金色圆光点）
+  const spots = [
+    [S * 0.48, S * 0.47, 88, 0.55],
+    [S * 0.34, S * 0.36, 52, 0.42],
+    [S * 0.62, S * 0.56, 58, 0.40],
+    [S * 0.26, S * 0.62, 44, 0.36],
+    [S * 0.72, S * 0.34, 48, 0.36],
+  ];
+  for (const [sx, sy, sr, sa] of spots) {
+    const sg = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
+    sg.addColorStop(0, `rgba(255, 252, 244, ${sa})`);
+    sg.addColorStop(0.6, `rgba(255, 248, 234, ${sa * 0.45})`);
+    sg.addColorStop(1, 'rgba(255, 248, 234, 0)');
+    g.fillStyle = sg;
+    g.beginPath();
+    g.arc(sx, sy, sr, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.MirroredRepeatWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  _treeShadowCache = tex;
+  return _treeShadowCache;
 }
 
 // ───────────────────────── 2.8 透明手作密封袋（热压边 + 折痕高光 + 印刷标签） ─────────────────────────
