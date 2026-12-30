@@ -451,7 +451,7 @@ function drawFourSideHeatSeal(g, S, m, band, isBottom = false) {
 
   // 1. 四周双层热压封边半透明磨砂底带（上、下、左、右四条完整封边，平贴桌面）
   g.save();
-  g.fillStyle = isBottom ? 'rgba(255, 250, 244, 0.24)' : 'rgba(255, 252, 248, 0.28)';
+  g.fillStyle = isBottom ? 'rgba(255, 250, 244, 0.28)' : 'rgba(255, 252, 248, 0.36)';
   g.beginPath();
   g.roundRect(x0, y0, w, h, 8);
   g.rect(x0 + band, y0 + band, w - band * 2, h - band * 2);
@@ -459,16 +459,16 @@ function drawFourSideHeatSeal(g, S, m, band, isBottom = false) {
 
   // 2. 真实机器热压垂直压花齿纹（上下封边为竖齿，左右封边为横齿，四角为细密网纹）
   const step = 8;
-  g.lineWidth = 2.2;
+  g.lineWidth = 2.4;
   // 上封边 + 下封边（确保底部封边与顶部封边同样清晰利落）
   for (let x = x0 + 6; x <= x1 - 6; x += step) {
-    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.50)';
+    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.66)';
     g.beginPath();
     g.moveTo(x, y0 + 4); g.lineTo(x, y0 + band - 4);
     g.moveTo(x, y1 - band + 4); g.lineTo(x, y1 - 4);
     g.stroke();
 
-    g.strokeStyle = isBottom ? 'rgba(92, 66, 42, 0.16)' : 'rgba(92, 66, 42, 0.22)';
+    g.strokeStyle = isBottom ? 'rgba(84, 58, 34, 0.22)' : 'rgba(76, 52, 32, 0.30)';
     g.beginPath();
     g.moveTo(x + 3.5, y0 + 4); g.lineTo(x + 3.5, y0 + band - 4);
     g.moveTo(x + 3.5, y1 - band + 4); g.lineTo(x + 3.5, y1 - 4);
@@ -476,13 +476,13 @@ function drawFourSideHeatSeal(g, S, m, band, isBottom = false) {
   }
   // 左封边 + 右封边
   for (let y = y0 + 6; y <= y1 - 6; y += step) {
-    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.50)';
+    g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.66)';
     g.beginPath();
     g.moveTo(x0 + 4, y); g.lineTo(x0 + band - 4, y);
     g.moveTo(x1 - band + 4, y); g.lineTo(x1 - 4, y);
     g.stroke();
 
-    g.strokeStyle = isBottom ? 'rgba(92, 66, 42, 0.16)' : 'rgba(92, 66, 42, 0.22)';
+    g.strokeStyle = isBottom ? 'rgba(84, 58, 34, 0.22)' : 'rgba(76, 52, 32, 0.30)';
     g.beginPath();
     g.moveTo(x0 + 4, y + 3.5); g.lineTo(x0 + band - 4, y + 3.5);
     g.moveTo(x1 - band + 4, y + 3.5); g.lineTo(x1 - 4, y + 3.5);
@@ -490,27 +490,27 @@ function drawFourSideHeatSeal(g, S, m, band, isBottom = false) {
   }
 
   // 3. 内侧热熔封口压线（清晰界定内袋空间与四周平贴封边）
-  g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.38)' : 'rgba(255, 255, 255, 0.62)';
-  g.lineWidth = 2.0;
+  g.strokeStyle = isBottom ? 'rgba(255, 255, 255, 0.48)' : 'rgba(255, 255, 255, 0.76)';
+  g.lineWidth = 2.4;
   g.beginPath();
   g.roundRect(x0 + band, y0 + band, w - band * 2, h - band * 2, 4);
   g.stroke();
 
-  g.strokeStyle = 'rgba(84, 58, 36, 0.26)';
-  g.lineWidth = 1.2;
+  g.strokeStyle = 'rgba(74, 50, 30, 0.34)';
+  g.lineWidth = 1.5;
   g.beginPath();
   g.roundRect(x0 + band + 2, y0 + band + 2, w - band * 2 - 4, h - band * 2 - 4, 3);
   g.stroke();
 
   // 4. 外切边双层折光轮廓（高光外边 + 微弱折射暗边，让四条外边在亮木桌上清晰可见）
-  g.strokeStyle = 'rgba(255, 255, 255, 0.82)';
-  g.lineWidth = 2.8;
+  g.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+  g.lineWidth = 3.0;
   g.beginPath();
   g.roundRect(x0, y0, w, h, 8);
   g.stroke();
 
-  g.strokeStyle = 'rgba(72, 48, 28, 0.34)';
-  g.lineWidth = 1.6;
+  g.strokeStyle = 'rgba(66, 44, 24, 0.42)';
+  g.lineWidth = 1.8;
   g.beginPath();
   g.roundRect(x0 - 1.5, y0 - 1.5, w + 3, h + 3, 9);
   g.stroke();
@@ -1010,9 +1010,9 @@ export function pouchCeilY(x, z) {
     Math.pow(Math.abs(x) / pr.rx, pr.p) + Math.pow(Math.abs(z) / pr.rz, pr.p),
     1 / pr.p
   );
-  // 自然垂坠帐篷曲线：捏捏上方稳稳贴合，一离开捏捏轮廓就迅速柔顺垂落平贴到袋底与热封边
-  const drape = 1.0 / (1.0 + Math.pow(r * 0.94, 3.6));
-  const sealPin = sm01((1.0 - edge) / 0.24);
+  // 自然垂坠贴合曲线：捏捏正上方稳稳罩住，一离开捏捏边缘迅速落平贴紧袋底与热封边，彻底无充气鼓包感
+  const drape = Math.exp(-Math.pow(r, 3.0) * 1.15);
+  const sealPin = sm01((1.0 - edge) / 0.22);
   return 0.018 + pr.peak * drape * sealPin;
 }
 
