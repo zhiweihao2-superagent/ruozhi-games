@@ -423,7 +423,7 @@ import {
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
 import {
-  createWarmStudioEnv, createWaxSurfaceMaps, createLightWoodDeskTextures, createTreeShadowGoboTexture, renderPouchOverlayCanvas, pouchCeilY, createToyProps, HOT_TOYS_LIST,
+  createWarmStudioEnv, createWaxSurfaceMaps, createBrushedGoldMaps, createLightWoodDeskTextures, createTreeShadowGoboTexture, renderPouchOverlayCanvas, pouchCeilY, createToyProps, HOT_TOYS_LIST,
   boiledEggShape, boiledEggShellGrad, makeBoiledEggTex,
   tanghuluShape, tanghuluShellGrad, makeTanghuluTex,
   mochiShape, mochiShellGrad, makeMochiTex,
@@ -1085,7 +1085,7 @@ skin.onBeforeCompile = sh => {
     `)
     .replace('#include <roughnessmap_fragment>', `
       #include <roughnessmap_fragment>
-      roughnessFactor = mix(roughnessFactor, 0.16, clamp(vStain * 0.85, 0.0, 0.85));
+      roughnessFactor = mix(roughnessFactor, 0.10, clamp(vStain * 0.92, 0.0, 0.92));
     `);
 };
 // 不同手感配不同质感：硅胶微亮、奶油哑光、水感湿亮
@@ -1863,17 +1863,25 @@ const cellStart = new Int32Array(GN * GN * GN + 1), cellOf = new Int32Array(SL.M
 
 const FLUIDS = {
   slime: { spring: 0.12, yieldR: 0.12, plast: 8, visc: 0.08, drag: 1.0, gravity: 12, stick: 0.75, body: 0, coh: 1, mcR: 0.33, mcIso: 3.0,
-           color: 0x86e3d2, transmission: 0.35, atten: 0x4fd2b8 },
-  cream: { spring: 0.07, yieldR: 0.1, plast: 6, visc: 0.14, drag: 1.6, gravity: 9, stick: 0.7, body: 0.075, coh: 0.9, mcR: 0.33, mcIso: 2.6,      // 丝滑爆浆奶油/流沙：湿润高光、稠而不腻
-           color: 0xffdca0, transmission: 0, atten: 0xffdca0, rough: 0.24, coat: 0.65 },
-  yolk:  { spring: 0, yieldR: 0.12, plast: 12, visc: 0.018, drag: 0.15, gravity: 12, stick: 0.12, body: 0.075, coh: 0.12, mcR: 0.27, mcIso: 2.0,     // 亮泽溏心流心：镜面水光感
-           color: 0xffa51f, transmission: 0.26, atten: 0xff8a00, rough: 0.05, coat: 1.0 },
+           color: 0x86e3d2, transmission: 0.35, atten: 0x4fd2b8, ior: 1.35, env: 1.2 },
+  cream: { spring: 0.07, yieldR: 0.1, plast: 6, visc: 0.14, drag: 1.6, gravity: 9, stick: 0.7, body: 0.075, coh: 0.9, mcR: 0.33, mcIso: 2.6,      // 丝滑油润抹茶/奶油流心
+           color: 0xffdca0, transmission: 0, atten: 0xffdca0, rough: 0.14, coat: 0.94, coatRough: 0.05, ior: 1.44, env: 1.45 },
+  yolk:  { spring: 0, yieldR: 0.12, plast: 12, visc: 0.022, drag: 0.18, gravity: 12, stick: 0.14, body: 0.075, coh: 0.16, mcR: 0.27, mcIso: 2.0,     // 红油亮泽流心咸蛋黄：高折射油光感
+           color: 0xff8c08, transmission: 0.14, atten: 0xd94e00, rough: 0.03, coat: 1.0, coatRough: 0.02, ior: 1.47, env: 1.85 },
 };
 function fluidProfile(name) {
   const f = FLUIDS[name];
   Object.assign(SL, { spring: f.spring, yieldR: f.yieldR, plast: f.plast, visc: f.visc, drag: f.drag, gravity: f.gravity, stick: f.stick, body: f.body, coh: f.coh });
   MCG.R = f.mcR; MCG.iso = f.mcIso;
-  slimeMat.color.set(f.color); slimeMat.transmission = coarse ? 0 : f.transmission; slimeMat.attenuationColor.set(f.atten); slimeMat.roughness = f.rough ?? 0.07; slimeMat.clearcoat = f.coat ?? 1; slimeMat.needsUpdate = true;
+  slimeMat.color.set(f.color);
+  slimeMat.transmission = coarse ? 0 : f.transmission;
+  slimeMat.attenuationColor.set(f.atten);
+  slimeMat.roughness = f.rough ?? 0.07;
+  slimeMat.clearcoat = f.coat ?? 1;
+  slimeMat.clearcoatRoughness = f.coatRough ?? 0.03;
+  slimeMat.ior = f.ior ?? 1.38;
+  slimeMat.envMapIntensity = f.env ?? 1.25;
+  slimeMat.needsUpdate = true;
 }
 // 方向 → 那个方向上的黏土顶点（让流出来的浆贴着捏捏的表面往下淌，而不是穿进去）
 const DG = 20, dirGrid = new Int32Array(6 * DG * DG); let dirGridReady = false;
@@ -2252,6 +2260,7 @@ function waxInit() {
    蜡板是硬的、黏土是软的，所以黏土一变形，相邻蜡板之间就真的错开、翘起、露出缝，从侧面能看到蜡的厚度。 */
 const SHELL = { t: 0.055, sink: 0.03, rings: 3, seg: 0.085 };
 const _waxMaps = createWaxSurfaceMaps();
+const _goldMaps = createBrushedGoldMaps();
 const shellMat = new THREE.MeshPhysicalMaterial({
   vertexColors: true, color: 0xfffaf5, roughness: 0.28, roughnessMap: _waxMaps.roughnessMap,
   bumpMap: _waxMaps.bumpMap, bumpScale: 0.018,
@@ -2427,13 +2436,56 @@ function spawnCrumbs(x, y, z, count, nx = 0, ny = 1, nz = 0, boost = 1) {
   if (waxCrumbMesh.instanceColor) waxCrumbMesh.instanceColor.needsUpdate = true;
 }
 
+// 碎壳与碎渣在袋内晃动聚堆的惯性源（支持 3D 甩转视角晃袋 + 手机摇一摇）
+const pouchShake = { x: 0, z: 0, mag: 0, prevCamX: 0, prevCamZ: 0, inited: false, rattleCd: 0 };
+if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
+  window.addEventListener('devicemotion', (ev) => {
+    const acc = ev.acceleration || ev.accelerationIncludingGravity;
+    if (!acc) return;
+    const ax = acc.x || 0, az = acc.y || 0;
+    const m = Math.hypot(ax, az);
+    if (m > 2.4) {
+      pouchShake.x = Math.max(-14, Math.min(14, pouchShake.x + ax * 0.9));
+      pouchShake.z = Math.max(-14, Math.min(14, pouchShake.z - az * 0.9));
+    }
+  }, { passive: true });
+}
+function updatePouchShake(dt) {
+  const cx = camera.position.x, cz = camera.position.z;
+  const r = Math.hypot(cx, cz) || 1;
+  const nx = cx / r, nz = cz / r;
+  if (pouchShake.inited && dt > 0.001) {
+    const dnx = (nx - pouchShake.prevCamX) / dt;
+    const dnz = (nz - pouchShake.prevCamZ) / dt;
+    const spd = Math.hypot(dnx, dnz);
+    // 快速晃动/甩转 3D 视角时，给袋内碎壳施加自然惯性滑动与轻弹
+    if (spd > 0.45) {
+      pouchShake.x = Math.max(-14, Math.min(14, pouchShake.x + dnx * 2.1));
+      pouchShake.z = Math.max(-14, Math.min(14, pouchShake.z + dnz * 2.1));
+    }
+  }
+  pouchShake.prevCamX = nx; pouchShake.prevCamZ = nz; pouchShake.inited = true;
+  const decay = Math.exp(-7.5 * dt);
+  pouchShake.x *= decay;
+  pouchShake.z *= decay;
+  pouchShake.mag = Math.hypot(pouchShake.x, pouchShake.z);
+  if (pouchShake.rattleCd > 0) pouchShake.rattleCd = Math.max(0, pouchShake.rattleCd - dt);
+}
+
 function stepCrumbs(dt) {
+  updatePouchShake(dt);
   let dirty = false;
   const tray = TRAY_PRESETS[PRO.trayKind];
+  const shaking = pouchShake.mag > 0.25;
   for (let i = 0; i < CRUMB_MAX; i++) {
     if (!crActive[i]) continue;
     const o = i * 3;
-    const moving = crPos[o+1] > 0.025 || Math.abs(crVel[o]) > 0.02 || Math.abs(crVel[o+1]) > 0.02 || Math.abs(crVel[o+2]) > 0.02;
+    if (shaking) {
+      crVel[o] += (pouchShake.x + (Math.random() - 0.5) * 1.2) * dt * 2.4;
+      crVel[o+2] += (pouchShake.z + (Math.random() - 0.5) * 1.2) * dt * 2.4;
+      if (crPos[o+1] <= 0.025 && Math.random() < 0.16) crVel[o+1] += 0.28 + Math.random() * 0.32;
+    }
+    const moving = shaking || crPos[o+1] > 0.025 || Math.abs(crVel[o]) > 0.02 || Math.abs(crVel[o+1]) > 0.02 || Math.abs(crVel[o+2]) > 0.02;
     if (!moving) continue;
     dirty = true;
     crVel[o+1] -= 13.5 * dt;
@@ -2593,18 +2645,89 @@ function detachShard(s, kickDir = null, kickMul = 1) {
   spawnCrumbs(shPos[s*3], shPos[s*3+1], shPos[s*3+2], 2, outX, outY, outZ, boost);
 }
 
+const _detList = [];
 function stepDetachedShards(dt) {
   if (!SD) return;
   const tray = TRAY_PRESETS[PRO.trayKind];
-  for (let s = 0; s < WAX.n; s++) {
-    if (shDet[s] !== 1) continue;
+  const shaking = pouchShake.mag > 0.25;
+  const hasFingers = fingers.length > 0;
+
+  _detList.length = 0;
+  for (let s = 0; s < WAX.n; s++) if (shDet[s] === 1) _detList.push(s);
+  const dn = _detList.length;
+  if (!dn) return;
+
+  if (shaking && pouchShake.rattleCd <= 0) {
+    pouchShake.rattleCd = 0.075 + Math.random() * 0.06;
+    const sPick = _detList[(Math.random() * dn) | 0];
+    const pPan = worldToPan(shPos[sPick*3], 0.06, shPos[sPick*3+2]);
+    sfx.shardBounce(pPan, Math.min(2.2, 0.55 + pouchShake.mag * 0.16), PRO.trayKind);
+    sfx.pouchRustle(Math.min(1.5, pouchShake.mag * 0.22), dt, pPan);
+  }
+
+  for (let idx = 0; idx < dn; idx++) {
+    const s = _detList[idx];
     const o = s * 3;
+
+    // 1) 晃动袋子时：碎壳在袋内整体滑移、轻微跳动翻滚
+    if (shaking) {
+      shVel[o] += (pouchShake.x + (Math.random() - 0.5) * 1.1) * dt * 2.1;
+      shVel[o+2] += (pouchShake.z + (Math.random() - 0.5) * 1.1) * dt * 2.1;
+      if (shPos[o+1] <= 0.12 && Math.random() < 0.14) {
+        shVel[o+1] += 0.24 + Math.min(0.45, pouchShake.mag * 0.06) * Math.random();
+        shAng[o] += (Math.random() - 0.5) * 4.5;
+        shAng[o+1] += (Math.random() - 0.5) * 4.5;
+        shAng[o+2] += (Math.random() - 0.5) * 4.5;
+      }
+    }
+
+    // 2) 手指按压/划动袋面时：推开附近的碎壳，可把碎壳拢到角落聚堆
+    let pushed = false;
+    if (hasFingers) {
+      for (let j = 0; j < fingers.length; j++) {
+        const f = fingers[j];
+        const dx = shPos[o] - f.c.x, dz = shPos[o+2] - f.c.z;
+        const d2 = dx * dx + dz * dz;
+        const pushR = (f.plate ? 1.15 : f.r + 0.34);
+        if (d2 < pushR * pushR && d2 > 1e-5) {
+          const d = Math.sqrt(d2);
+          const k = (1 - d / pushR) * (f.plate ? 5.5 : 8.5) * dt;
+          shVel[o] += (dx / d) * k;
+          shVel[o+2] += (dz / d) * k;
+          shAng[o+1] += (Math.random() - 0.5) * 2.5 * k;
+          pushed = true;
+        }
+      }
+    }
+
+    // 3) 碎壳之间轻微推斥与自然 3D 聚堆高度（滑到袋角时自然叠成小碎壳堆）
+    let neighbors = 0;
+    const sx = shPos[o], sz = shPos[o+2];
+    for (let j = 0; j < dn; j++) {
+      if (j === idx) continue;
+      const o2 = _detList[j] * 3;
+      const dx = sx - shPos[o2], dz = sz - shPos[o2+2];
+      const d2 = dx * dx + dz * dz;
+      if (d2 < 0.032) { // r ≈ 0.18
+        neighbors++;
+        if (d2 > 1e-6 && d2 < 0.016) {
+          const d = Math.sqrt(d2);
+          const rep = (0.126 - d) * 2.4 * dt;
+          shVel[o] += (dx / d) * rep;
+          shVel[o+2] += (dz / d) * rep;
+        }
+      }
+    }
+    const pileFloor = 0.034 + Math.min(0.115, neighbors * 0.016);
+
     const speedSq = shVel[o]*shVel[o] + shVel[o+1]*shVel[o+1] + shVel[o+2]*shVel[o+2];
-    if (shPos[o+1] <= 0.036 && speedSq < 0.002 && Math.abs(shAng[o]) + Math.abs(shAng[o+1]) + Math.abs(shAng[o+2]) < 0.08) {
+    if (!shaking && !pushed && shPos[o+1] <= pileFloor + 0.004 && speedSq < 0.002 && Math.abs(shAng[o]) + Math.abs(shAng[o+1]) + Math.abs(shAng[o+2]) < 0.08) {
       shVel[o] = shVel[o+1] = shVel[o+2] = 0;
       shAng[o] = shAng[o+1] = shAng[o+2] = 0;
+      shPos[o+1] += (pileFloor - shPos[o+1]) * Math.min(1, dt * 8);
       continue;
     }
+
     shVel[o+1] -= 13.5 * dt;
     shPos[o] += shVel[o] * dt;
     shPos[o+1] += shVel[o+1] * dt;
@@ -2618,27 +2741,27 @@ function stepDetachedShards(dt) {
       shQuat[s].premultiply(_dq).normalize();
     }
 
-    // 透明手作袋四壁边界轻弹回，让所有碎蜡片稳稳留在密封袋里
-    const limX = 1.74, limZ = 1.70;
+    // 透明手作袋四壁边界轻弹回，让所有碎蜡片稳稳留在密封袋里并自然聚拢在边角
+    const limX = 1.72, limZ = 1.68;
     if (Math.abs(shPos[o]) > limX) {
       shPos[o] = Math.sign(shPos[o]) * limX;
-      shVel[o] *= -0.35;
+      shVel[o] *= -0.32;
     }
     if (Math.abs(shPos[o+2]) > limZ) {
       shPos[o+2] = Math.sign(shPos[o+2]) * limZ;
-      shVel[o+2] *= -0.35;
+      shVel[o+2] *= -0.32;
     }
     const ceilS = pouchCeilY(shPos[o], shPos[o+2]) - 0.05;
     if (shPos[o+1] > ceilS) {
-      shPos[o+1] = Math.max(0.034, ceilS);
+      shPos[o+1] = Math.max(pileFloor, ceilS);
       if (shVel[o+1] > 0) shVel[o+1] = -shVel[o+1] * 0.25;
     }
 
-    // 桌面碰撞 + 托盘材质碰撞音（陶瓷叮嗒 / 木板空心敲击 / 硅胶闷扑）
-    if (shPos[o+1] < 0.034) {
+    // 桌面/碎壳堆碰撞 + 托盘材质碰撞音
+    if (shPos[o+1] < pileFloor) {
       const impact = Math.abs(shVel[o+1]);
-      shPos[o+1] = 0.034;
-      if (impact > 0.45 && shBounced[s] < 3) {
+      shPos[o+1] = pileFloor;
+      if (impact > 0.45 && shBounced[s] < 4) {
         shBounced[s]++;
         sfx.shardBounce(worldToPan(shPos[o], 0.04, shPos[o+2]), impact, PRO.trayKind);
       }
@@ -2868,25 +2991,39 @@ function waxCustom({ S, P }) {
 }
 const _frostCol = new THREE.Color(0xe6f6ff);
 const _creamSheenCol = new THREE.Color(0xfff1de);
+const _amberAttenCol = new THREE.Color(0xd96b14);
+const _defaultAttenCol = new THREE.Color(0xffffff);
 const _baseShellCol = new THREE.Color();
 function applyShellTempLook() {
   const toy = TOYS[toyName];
   if (!toy || !toy.wax) return;
   const tn = tempNorm(); // -1 冷藏 ↔ +1 捂热
+  const isGold = toyName === 'goldbar';
+  const isTanghulu = toyName === 'tanghulu';
   _baseShellCol.set(toy.shellColor || 0xfffaf5);
   if (tn < 0) _baseShellCol.lerp(_frostCol, -tn * 0.24);
   shellMat.color.copy(_baseShellCol);
   const clear = toy.clear || 0;
   const baseRough = toy.shellRoughness ?? (clear ? 0.30 : 0.28);
+  // 切换大金砖专属金属拉丝凹凸贴图 vs 常规脆蜡微纹贴图
+  shellMat.bumpMap = isGold ? _goldMaps.bumpMap : _waxMaps.bumpMap;
+  shellMat.roughnessMap = isGold ? _goldMaps.roughnessMap : _waxMaps.roughnessMap;
   // 冷藏略带白霜磨砂感，捂热表面微微出油发亮
-  shellMat.roughness = Math.max(0.06, Math.min(0.68, baseRough + (tn < 0 ? -tn * 0.14 : -tn * 0.10)));
-  shellMat.metalness = toy.shellMetalness ?? 0;
+  shellMat.roughness = Math.max(0.035, Math.min(0.68, baseRough + (tn < 0 ? -tn * 0.14 : -tn * 0.10)));
+  shellMat.metalness = isGold ? 0.86 : (toy.shellMetalness ?? 0);
   const baseCoat = toy.shellClearcoat ?? 0.62;
   shellMat.clearcoat = tn < 0 ? Math.min(1, baseCoat + 0.16) : tn > 0 ? Math.max(0.25, baseCoat - 0.12) : baseCoat;
+  shellMat.clearcoatRoughness = isTanghulu ? 0.02 : isGold ? 0.08 : 0.14;
+  // 糖葫芦琥珀玻璃糖衣：高折射率 1.54 + 琥珀色透射衰减 + 强镜面环境反光
+  shellMat.ior = isTanghulu ? 1.54 : 1.45;
+  shellMat.envMapIntensity = isTanghulu ? 2.05 : isGold ? 1.68 : 1.02;
+  shellMat.attenuationColor.copy(isTanghulu ? _amberAttenCol : _defaultAttenCol);
+  shellMat.attenuationDistance = isTanghulu ? 0.52 : 2.2;
+  shellMat.thickness = isTanghulu ? 0.36 : 0.22;
   // 半透奶油光柔晕：常温保持细腻奶油次表面光泽，冷藏切为冰霜冷晕
-  shellMat.sheen = tn < 0 ? 0.72 * (-tn) : 0.42;
+  shellMat.sheen = isGold ? 0.08 : (tn < 0 ? 0.72 * (-tn) : 0.42);
   shellMat.sheenColor = tn < 0 ? _frostCol : _creamSheenCol;
-  shellMat.bumpScale = clear > 0.65 ? 0.008 : 0.018;
+  shellMat.bumpScale = isGold ? 0.026 : (clear > 0.65 ? 0.006 : 0.018);
   if (isLowEndPhone) { shellMat.transmission = clear; }
   else { shellMat.transmission = clear || 0.16; }
   shellMat.needsUpdate = true;

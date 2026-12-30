@@ -115,6 +115,72 @@ export function createWaxSurfaceMaps() {
   return _waxMapsCache;
 }
 
+// ───────────────────────── 2.1 足金大金砖金属拉丝凹凸与粗糙度贴图 ─────────────────────────
+let _brushedGoldCache = null;
+
+export function createBrushedGoldMaps() {
+  if (_brushedGoldCache) return _brushedGoldCache;
+  const S = 512;
+  const bcv = document.createElement('canvas');
+  bcv.width = bcv.height = S;
+  const bg = bcv.getContext('2d');
+
+  const rcv = document.createElement('canvas');
+  rcv.width = rcv.height = S;
+  const rg = rcv.getContext('2d');
+
+  let seed = 521;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  bg.fillStyle = '#808080';
+  bg.fillRect(0, 0, S, S);
+  rg.fillStyle = '#383838';
+  rg.fillRect(0, 0, S, S);
+
+  // 细腻定向金属拉丝发纹（横向高密度微划痕）
+  for (let i = 0; i < 1600; i++) {
+    const y = rnd() * S;
+    const x = rnd() * S;
+    const len = 60 + rnd() * 240;
+    const bright = rnd() < 0.5;
+    bg.strokeStyle = bright ? 'rgba(215,215,215,0.16)' : 'rgba(52,52,52,0.16)';
+    bg.lineWidth = 0.7 + rnd() * 1.1;
+    bg.beginPath();
+    bg.moveTo(x, y);
+    bg.lineTo(x + len, y + (rnd() - 0.5) * 1.4);
+    bg.stroke();
+
+    rg.strokeStyle = bright ? 'rgba(92,92,92,0.20)' : 'rgba(30,30,30,0.18)';
+    rg.lineWidth = 1.0;
+    rg.beginPath();
+    rg.moveTo(x, y);
+    rg.lineTo(x + len, y + (rnd() - 0.5) * 1.4);
+    rg.stroke();
+  }
+
+  // 锻造金条微锻点质感
+  for (let i = 0; i < 420; i++) {
+    const x = rnd() * S, y = rnd() * S, r = 1.2 + rnd() * 3.0;
+    bg.fillStyle = rnd() < 0.5 ? 'rgba(185,185,185,0.08)' : 'rgba(85,85,85,0.08)';
+    bg.beginPath();
+    bg.arc(x, y, r, 0, Math.PI * 2);
+    bg.fill();
+  }
+
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(2.5, 2.5);
+  bumpMap.anisotropy = 8;
+
+  const roughnessMap = new THREE.CanvasTexture(rcv);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.repeat.set(2.5, 2.5);
+  roughnessMap.anisotropy = 8;
+
+  _brushedGoldCache = { bumpMap, roughnessMap };
+  return _brushedGoldCache;
+}
+
 // ───────────────────────── 2.5 100% 无缝自然原木桌面纹理 + 树影阳光 Gobo ─────────────────────────
 let _woodDeskCache = null;
 
@@ -392,20 +458,7 @@ export function renderPouchOverlayCanvas(canvas, meta) {
   drawCrease(m + 140, m + 190, S - m - 160, m + 380, 38, 0.16);
   drawCrease(m + 120, S - m - 250, S - m - 180, S - m - 140, 28, 0.13);
 
-  // 4. 袋底角落细腻的白色防粘微珠/碎屑（增加手作真实感）
-  let pSeed = 91;
-  const pRnd = () => (pSeed = (pSeed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 110; i++) {
-    const px = m + 55 + pRnd() * (w - 110);
-    const py = S - m - 36 - Math.pow(pRnd(), 2.2) * 115;
-    const pr = 2.5 + pRnd() * 6.5;
-    g.fillStyle = pRnd() < 0.85 ? 'rgba(255, 252, 246, 0.62)' : 'rgba(255, 226, 130, 0.45)';
-    g.beginPath();
-    g.arc(px, py, pr, 0, Math.PI * 2);
-    g.fill();
-  }
-
-  // 5. 透明袋中央极简日系国潮印刷标签（大金砖自身已带 AU 999.9 浮雕，标贴下移到袋子下半部不遮挡）
+  // 4. 透明袋中央极简日系国潮印刷标签（大金砖自身已带 AU 999.9 浮雕，标贴下移到袋子下半部不遮挡）
   if (meta) {
     const lx = S * 0.5;
     const ly = meta.id === 'goldbar' ? S * 0.77 : S * 0.56;
@@ -624,28 +677,68 @@ function makeGoldStampTexture() {
   cv.width = 512;
   cv.height = 256;
   const g = cv.getContext('2d');
+
+  const bcv = document.createElement('canvas');
+  bcv.width = 512;
+  bcv.height = 256;
+  const bg = bcv.getContext('2d');
+
   const grd = g.createLinearGradient(0, 0, 512, 256);
-  grd.addColorStop(0, '#ffe480');
-  grd.addColorStop(0.5, '#f2ba36');
-  grd.addColorStop(1, '#d4941a');
+  grd.addColorStop(0, '#ffe88c');
+  grd.addColorStop(0.45, '#f2ba34');
+  grd.addColorStop(0.75, '#e0a222');
+  grd.addColorStop(1, '#c88614');
   g.fillStyle = grd;
   g.fillRect(0, 0, 512, 256);
 
-  g.strokeStyle = 'rgba(126, 70, 6, 0.78)';
+  bg.fillStyle = '#909090';
+  bg.fillRect(0, 0, 512, 256);
+
+  // 细腻金属拉丝纹理
+  let s = 337;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 480; i++) {
+    const y = rnd() * 256;
+    const x = rnd() * 440;
+    const len = 40 + rnd() * 140;
+    g.strokeStyle = rnd() < 0.5 ? 'rgba(255,248,200,0.16)' : 'rgba(130,78,10,0.12)';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke();
+    bg.strokeStyle = rnd() < 0.5 ? 'rgba(200,200,200,0.18)' : 'rgba(80,80,80,0.18)';
+    bg.lineWidth = 1;
+    bg.beginPath(); bg.moveTo(x, y); bg.lineTo(x + len, y); bg.stroke();
+  }
+
+  g.strokeStyle = 'rgba(116, 62, 6, 0.85)';
   g.lineWidth = 10;
   g.strokeRect(20, 20, 472, 216);
-  g.strokeStyle = 'rgba(255, 246, 198, 0.72)';
+  g.strokeStyle = 'rgba(255, 248, 206, 0.80)';
   g.lineWidth = 4;
   g.strokeRect(28, 28, 456, 200);
 
+  bg.strokeStyle = '#383838';
+  bg.lineWidth = 10;
+  bg.strokeRect(20, 20, 472, 216);
+  bg.strokeStyle = '#dcdcdc';
+  bg.lineWidth = 4;
+  bg.strokeRect(28, 28, 456, 200);
+
   g.textAlign = 'center';
   g.textBaseline = 'middle';
+  bg.textAlign = 'center';
+  bg.textBaseline = 'middle';
   const drawEngraved = (txt, x, y, font) => {
     g.font = font;
-    g.fillStyle = 'rgba(255, 248, 205, 0.75)';
+    g.fillStyle = 'rgba(255, 248, 205, 0.82)';
     g.fillText(txt, x + 2, y + 2);
-    g.fillStyle = 'rgba(112, 62, 6, 0.92)';
+    g.fillStyle = 'rgba(104, 54, 4, 0.94)';
     g.fillText(txt, x, y);
+
+    bg.font = font;
+    bg.fillStyle = '#e0e0e0';
+    bg.fillText(txt, x + 1.5, y + 1.5);
+    bg.fillStyle = '#282828';
+    bg.fillText(txt, x, y);
   };
   drawEngraved('足金 · 脆皮暴富', 256, 68, '900 32px "PingFang SC","Microsoft YaHei",sans-serif');
   drawEngraved('AU 999.9', 256, 134, '900 66px Georgia, serif');
@@ -654,7 +747,9 @@ function makeGoldStampTexture() {
   const map = new THREE.CanvasTexture(cv);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
-  return map;
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  bumpMap.anisotropy = 8;
+  return { map, bumpMap };
 }
 
 export function pouchCeilY(x, z) {
@@ -712,17 +807,20 @@ export function createToyProps(scene) {
   tanghuluProp.visible = false;
   root.add(tanghuluProp);
 
-  // 🧱 脆皮大金砖：顶面 AU 999.9 浮雕金印牌（袋内平躺，无底座）
+  // 🧱 脆皮大金砖：顶面 AU 999.9 浮雕金印牌（袋内平躺，带金属拉丝凹凸压印）
   const goldProp = new THREE.Group();
-  const stampMap = makeGoldStampTexture();
+  const stampTex = makeGoldStampTexture();
   const goldStamp = new THREE.Mesh(
     new THREE.PlaneGeometry(1.94, 1.02),
     new THREE.MeshPhysicalMaterial({
-      map: stampMap,
-      metalness: 0.72,
-      roughness: 0.18,
+      map: stampTex.map,
+      bumpMap: stampTex.bumpMap,
+      bumpScale: 0.026,
+      metalness: 0.86,
+      roughness: 0.17,
       clearcoat: 0.92,
-      clearcoatRoughness: 0.12,
+      clearcoatRoughness: 0.10,
+      envMapIntensity: 1.55,
       polygonOffset: true,
       polygonOffsetFactor: -2,
     })
