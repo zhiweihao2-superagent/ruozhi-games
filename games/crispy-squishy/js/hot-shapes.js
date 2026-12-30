@@ -565,12 +565,13 @@ function makeGoldStampTexture() {
 }
 
 export function pouchCeilY(x, z) {
-  const nx = x / 2.02, nz = z / 2.02;
+  const nx = x / 2.04, nz = z / 2.04;
   const edge = Math.max(Math.abs(nx), Math.abs(nz));
   if (edge >= 1) return 0.03;
-  const dome = Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.88, nz * 0.88)) * Math.PI * 0.5), 0.68);
+  // 饱满圆润的枕形鼓包，确保 4 款捏捏及外层脆壳在静止时均有充足顶空（>=0.18），绝不会被袋顶压碎
+  const dome = Math.pow(Math.cos(Math.min(1, Math.hypot(nx * 0.84, nz * 0.84)) * Math.PI * 0.5), 0.52);
   const pinch = 1 - edge * edge;
-  return 0.03 + 1.16 * dome * Math.min(1, pinch * 2.2);
+  return 0.03 + 1.44 * dome * Math.min(1, pinch * 2.4);
 }
 
 export function createToyProps(scene) {
@@ -751,7 +752,7 @@ export function createToyProps(scene) {
       const px = baseX[i];
       const pz = baseZ[i];
       const y0 = baseY[i];
-      let targetY = y0 + airBulge * mask * (0.4 + 0.6 * (y0 / 1.19));
+      let targetY = y0 + airBulge * mask * (0.4 + 0.6 * (y0 / 1.47));
       let cr = 0;
 
       for (let j = 0; j < fCount; j++) {
