@@ -97,7 +97,7 @@
     .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
   }
 </style>
-<link rel="stylesheet" href="css/pro.css?v=20261230d">
+<link rel="stylesheet" href="css/pro.css?v=20261230e">
 </head>
 <body>
 <canvas id="stage"></canvas>
@@ -121,7 +121,6 @@
 </div>
 
 <div id="xhsBar" aria-label="小红书互动工具栏">
-  <button id="btnXhsRank" class="xhs-pill" type="button">🏆 全服榜</button>
   <button id="btnXhsComment" class="xhs-pill" type="button">💬 晒战绩</button>
   <button id="btnXhsReward" class="xhs-pill" type="button">❤️ 赞赏</button>
   <button id="btnXhsFollow" class="xhs-pill" type="button">➕ 关注</button>
@@ -148,7 +147,7 @@
   </div>
 </div>
 
-<!-- 小红书首次打开/关注作者引导卡（对齐 apple-peel 路数） -->
+<!-- 小红书首次打开/关注作者引导卡（支持切出关注返回自动解锁全图鉴） -->
 <div id="xhsFollowModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="关注作者">
   <div class="xhs-follow-arrow-box">
     <div class="xhs-follow-arrow-icon">↗️</div>
@@ -161,34 +160,27 @@
     <div class="xhs-follow-steps">
       <div>1️⃣ 点击屏幕右上角 <b>「···」</b> 按钮</div>
       <div>2️⃣ 点击 <b>「关注作者」</b></div>
-      <div>✨ 后续上新更多热点脆皮款与解压小游戏，第一时间不错过～</div>
+      <div>✨ 关注后自动解锁全部 5 款限定热点脆皮，后续上新第一时间不错过～</div>
+    </div>
+    <div id="xhsFollowUnlockRow" style="display:none;margin-bottom:8px;">
+      <button id="btnXhsFollowUnlock" class="xhs-secondary-btn" type="button">🔓 我已点右上角关注，立即解锁全部！</button>
     </div>
     <button id="btnXhsFollowClose" class="xhs-primary-btn" type="button">直接开捏 🥚</button>
   </div>
 </div>
 
-<!-- 小红书全服捏碎榜弹窗 -->
-<div id="xhsRankModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="全服捏碎榜">
+<!-- 限定热点捏捏解锁弹窗（评论解锁本款 / 关注或赞赏解锁全部 5 款） -->
+<div id="xhsUnlockModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="解锁限定捏捏">
   <div class="xhs-card-modal">
-    <div class="xhs-rank-head">
-      <h2>🏆 全服捏碎榜</h2>
-      <div class="xhs-rank-head-actions">
-        <button id="btnXhsRankRefresh" class="xhs-rank-mini-btn" type="button">刷新</button>
-        <button id="btnXhsRankClose" class="xhs-rank-mini-btn" type="button">关闭</button>
-      </div>
+    <div class="xhs-modal-badge">✨ 2026 热点限定款</div>
+    <h2 id="xhsUnlockTitle">解锁限定脆皮</h2>
+    <div id="xhsUnlockDesc" class="xhs-unlock-desc">黑巧脆壳 · 开心果酥</div>
+    <div class="xhs-unlock-btns">
+      <button id="btnXhsUnlockComment" class="xhs-primary-btn" type="button">💬 发评论晒体验 · 解锁本款</button>
+      <button id="btnXhsUnlockFollow" class="xhs-secondary-btn" type="button">➕ 关注作者 · 解锁全部 5 款</button>
+      <button id="btnXhsUnlockReward" class="xhs-reward-bar" type="button">❤️ 赞赏支持作者 · 立即解锁全图鉴</button>
     </div>
-    <div class="xhs-rank-tabs">
-      <button id="xhsTabDay" class="xhs-rank-tab active" type="button">🔥 今日榜</button>
-      <button id="xhsTabAll" class="xhs-rank-tab" type="button">👑 总榜 TOP100</button>
-    </div>
-    <div class="xhs-my-rank-box">
-      <span>我的排名：<b id="xhsMyRankVal">读取中…</b></span>
-      <span>累计捏碎：<b id="xhsMyBestVal">0 颗</b></span>
-    </div>
-    <div id="xhsRankList" class="xhs-rank-list">
-      <div class="xhs-rank-empty">正在读取全服榜单…</div>
-    </div>
-    <div class="xhs-rank-foot">按累计「完整捏碎脆皮颗数」排名 · 小红书内自动同步</div>
+    <button id="btnXhsUnlockClose" class="xhs-text-close" type="button">先玩免费款</button>
   </div>
 </div>
 
@@ -485,7 +477,7 @@ import {
   catPawShape, catPawShellGrad, makeCatPawTex
 } from './js/hot-shapes.js?v=20261230c';
 import { createRecorder } from './js/recorder.js';
-import { createXhsBridge } from './js/xhs-bridge.js?v=20261230d';
+import { createXhsBridge } from './js/xhs-bridge.js?v=20261230e';
 
 /* ───────────────────────── 配置 ───────────────────────── */
 // 手感预设：全部用“弹簧常数”表达，与帧率无关
@@ -4915,6 +4907,10 @@ const xhsBridge = createXhsBridge({
     collected: crushedSet.size,
     totalToys: HOT_TOYS_LIST.length,
   }),
+  onUnlocked: (unlockedId) => {
+    renderCatalog();
+    if (unlockedId) selectHotToy(unlockedId);
+  },
 });
 function markToyCrushed(id) {
   if (!id) return;
@@ -4929,17 +4925,28 @@ function renderCatalog() {
   const totalStr = String(HOT_TOYS_LIST.length).padStart(2, '0');
   const headH3 = document.querySelector('#catalogModal .catalog-head h3');
   if (headH3) headH3.textContent = `脆皮手作图鉴 · 已捏碎 ${crushedSet.size}/${HOT_TOYS_LIST.length}`;
-  catalogGrid.innerHTML = HOT_TOYS_LIST.map((item, idx) => `
-    <button class="catalog-item ${idx === currentHotIdx ? 'on' : ''}" data-idx="${idx}" type="button">
-      <div class="c-num">— ${item.num} / ${totalStr} — ${crushedSet.has(item.id) ? '<span class="c-done">✓ 已捏碎</span>' : ''}</div>
+  catalogGrid.innerHTML = HOT_TOYS_LIST.map((item, idx) => {
+    const unlocked = xhsBridge.isUnlocked(item.id);
+    const badge = !unlocked
+      ? '<span class="c-lock">🔒 限定解锁</span>'
+      : (crushedSet.has(item.id) ? '<span class="c-done">✓ 已捏碎</span>' : '');
+    return `
+    <button class="catalog-item ${idx === currentHotIdx ? 'on' : ''} ${!unlocked ? 'locked' : ''}" data-idx="${idx}" type="button">
+      <div class="c-num">— ${item.num} / ${totalStr} — ${badge}</div>
       <div class="c-name">${item.name}</div>
       <div class="c-desc">${item.desc}</div>
     </button>
-  `).join('');
+  `;
+  }).join('');
   for (const btn of catalogGrid.querySelectorAll('.catalog-item')) {
     btn.onclick = () => {
       sfx.wake();
-      selectHotToy(HOT_TOYS_LIST[Number(btn.dataset.idx)].id);
+      const target = HOT_TOYS_LIST[Number(btn.dataset.idx)];
+      if (!xhsBridge.isUnlocked(target.id)) {
+        xhsBridge.openUnlockModal(target);
+        return;
+      }
+      selectHotToy(target.id);
       catalogModal?.classList.remove('open');
     };
   }
@@ -4997,7 +5004,12 @@ document.getElementById('btnZenReset')?.addEventListener('click', () => {
 document.getElementById('btnZenNext')?.addEventListener('click', () => {
   sfx.wake();
   const nextIdx = (currentHotIdx + 1) % HOT_TOYS_LIST.length;
-  selectHotToy(HOT_TOYS_LIST[nextIdx].id);
+  const nextMeta = HOT_TOYS_LIST[nextIdx];
+  if (!xhsBridge.isUnlocked(nextMeta.id)) {
+    xhsBridge.openUnlockModal(nextMeta);
+    return;
+  }
+  selectHotToy(nextMeta.id);
 });
 
 const btnZenMute = document.getElementById('zenMute');
