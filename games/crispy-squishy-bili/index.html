@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fbe3f1">
+<title>脆皮捏捏 Pro · 3D ASMR 解压</title>
+<style>
+  :root { --ink:#5b4660; --pill:rgba(255,255,255,.62); --line:rgba(255,255,255,.9); --accent:#ff8fab; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  html,body { margin:0; height:100%; overflow:hidden; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei","HarmonyOS Sans SC",system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(125% 95% at 50% 18%, #fffaf4 0%, #f6e7d8 44%, #e5d0bd 100%);
+    user-select:none; -webkit-user-select:none;
+  }
+  canvas#stage { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  .glass { background:var(--pill); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+           box-shadow:0 8px 28px rgba(150,110,170,.16); }
+  header { position:fixed; left:112px; top:14px; pointer-events:none; }
+  header h1 { margin:0; font-size:24px; letter-spacing:2px; font-weight:800; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.7; }
+  #topright { position:fixed; right:16px; top:16px; display:flex; gap:8px; align-items:center; }
+  button { font:inherit; color:inherit; cursor:pointer; border:none; }
+  .pillbtn { height:38px; padding:0 14px; border-radius:999px; font-size:13px; }
+  .pillbtn.off { opacity:.6; }
+  .icon { width:38px; height:38px; border-radius:50%; font-size:17px; }
+  #tools { position:fixed; left:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px;
+           padding:8px; border-radius:26px; }
+  #tools button { width:58px; height:58px; border-radius:20px; background:transparent; font-size:12px; line-height:1.25; transition:.18s; }
+  #tools button i { display:block; font-style:normal; font-size:22px; }
+  #tools button.on, .seg button.on { background:#fff; box-shadow:0 4px 14px rgba(255,120,160,.28); color:#e0527a; }
+  #bottom { position:fixed; left:0; right:0; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none; }
+  #bottom > * { pointer-events:auto; }
+  .seg { display:flex; gap:4px; padding:5px; border-radius:999px; }
+  .seg button { padding:8px 18px; border-radius:999px; background:transparent; font-size:13px; transition:.18s; }
+  /* 首页：选一只捏捏点进去 */
+  #home { position:fixed; inset:0; overflow-y:auto; padding:56px 20px 40px; display:flex; flex-direction:column; align-items:center; }
+  #home h1 { margin:0 0 34px; font-size:40px; letter-spacing:6px; font-weight:800; }
+  #home > p { margin:10px 0 26px; font-size:15px; opacity:.7; }
+  #home section { width:100%; max-width:1040px; margin-bottom:40px; }
+  #home h2 { margin:0 0 16px; font-size:20px; letter-spacing:2px; text-align:center; }
+  #home h2 small { font-size:12px; font-weight:400; letter-spacing:0; opacity:.6; margin-left:8px; }
+  .grid, .grid.big { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 193px)); gap:18px; justify-content:center; }
+  .card { display:flex; flex-direction:column; align-items:center; padding:10px 10px 14px; border-radius:24px; text-align:center;
+          transition:transform .18s, box-shadow .18s; }
+  button.card:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 18px 40px rgba(255,120,160,.28); }
+  button.card:active { transform:scale(.97); }
+  .card .thumb { width:100%; aspect-ratio:1; border-radius:20px; background:rgba(255,255,255,.55) center/cover no-repeat;
+                 display:flex; align-items:center; justify-content:center; font-size:64px; }
+  .card b { margin-top:10px; font-size:15px; }
+  .card small { margin-top:3px; font-size:12px; opacity:.65; }
+  .card.soon { opacity:.5; }
+  #back { position:fixed; left:16px; top:16px; }
+  body:not(.playing) :is(header, #topright, #tools, #bottom, #back, canvas#stage) { display:none; }
+  body.playing #home { display:none; }
+  header h1 { pointer-events:auto; }
+  body.clean :is(header, #topright, #tools, #bottom, #back) { display:none; }
+  #cleanExit { position:fixed; left:0; top:0; width:84px; height:84px; display:none; background:transparent; z-index:20; }
+  body.clean.playing #cleanExit { display:block; }
+  /* 操作提示：一只半透明的小手演示动作，不写字；只在头几次出现，做过这个动作以后就不再出现 */
+  #hint { position:fixed; left:50%; top:85%; width:200px; height:90px; margin:-45px 0 0 -100px; transform:scale(1.3); pointer-events:none; opacity:0; transition:opacity .5s; z-index:5; }
+  #hint.on { opacity:1; }
+  #hint svg { position:absolute; inset:0; width:100%; height:100%; }
+  #hint i { position:absolute; left:0; top:0; font-style:normal; font-size:38px; line-height:1; opacity:.82;
+            offset-path:path('M 34 28 Q 100 60 166 28'); offset-rotate:0deg; offset-anchor:50% 8%; animation:hintSwipe 1.5s ease-in-out infinite alternate; }
+  @keyframes hintSwipe { from { offset-distance:0%; } to { offset-distance:100%; } }
+  /* 长按提示：小手按在要捏的地方，一圈圆环往里收 */
+  #hintHold { position:fixed; left:0; top:0; width:0; height:0; pointer-events:none; opacity:0; transition:opacity .5s; z-index:5; }
+  #hintHold.on { opacity:1; }
+  #hintHold b { position:absolute; left:-34px; top:-34px; width:68px; height:68px; border-radius:50%; border:3.5px solid rgba(91,70,96,.5); animation:hintRing 1.2s ease-in infinite; }
+  #hintHold i { position:absolute; left:-19px; top:-4px; font-style:normal; font-size:38px; line-height:1; opacity:.82; }
+  @keyframes hintRing { from { transform:scale(1.5); opacity:0; } 30% { opacity:1; } to { transform:scale(.45); opacity:.9; } }
+  /* 手势栏提示：一只小手指着手势栏，顺着一根双向箭头在三个手势之间来回移动；只指着其中一个不动 = 该选这个 */
+  #hintTool { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .5s; z-index:5; }
+  #hintTool.on { opacity:1; }
+  #hintTool svg { position:absolute; inset:0; width:100%; height:100%; }
+  #hintTool i { position:absolute; left:-19px; top:-19px; font-style:normal; font-size:38px; line-height:1; opacity:.82; }
+  body.clean :is(#hint, #hintHold, #hintTool), body:not(.playing) :is(#hint, #hintHold, #hintTool) { display:none; }
+  #err { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:30px; text-align:center; font-size:15px; }
+  /* 手机版：顶上一行是 返回 / 重置 / 声音，标题在第二行居中；工具栏横着放在底部，手感栏在它上面 */
+  @media (max-width:640px) {
+    #back { left:calc(10px + env(safe-area-inset-left)); top:calc(10px + env(safe-area-inset-top)); }
+    #topright { right:calc(10px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); gap:6px; }
+    header { left:0; right:0; top:calc(58px + env(safe-area-inset-top)); text-align:center; }
+    header h1 { font-size:19px; } header p { display:none; }
+    #tools { top:auto; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); flex-direction:row; gap:6px; padding:6px; border-radius:24px; }
+    #tools button { width:74px; height:60px; }
+    #bottom { bottom:calc(94px + env(safe-area-inset-bottom)); }
+    .seg button { padding:8px 14px; }
+    #hint { top:75%; transform:none; }
+    #home { padding:calc(34px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom)); }
+    #home h1 { font-size:30px; margin-bottom:22px; }
+    .grid, .grid.big { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+    .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
+  }
+</style>
+<link rel="stylesheet" href="./css/pro.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="sunlightOverlay" aria-hidden="true"></div>
+<canvas id="pouchOverlay" aria-hidden="true"></canvas>
+
+<div id="zenTop">
+  <button id="btnCatalog" class="zen-circle-btn" type="button" aria-label="图鉴">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5v-13z"/></svg>
+    <span>图鉴</span>
+  </button>
+  <div class="zen-title-box">
+    <div id="zenIndex" class="zen-index">— 01 / 10 —</div>
+    <h1 id="zenTitle" class="zen-title">流心咸鸭蛋</h1>
+    <div id="zenProgress" class="zen-progress"><span id="zenProgressFill"></span></div>
+  </div>
+  <button id="btnVibe" class="zen-circle-btn" type="button" aria-label="震动">
+    <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8M21 8v8M11 17h2"/></svg>
+    <span>震动</span>
+  </button>
+</div>
+
+<div id="xhsBar" aria-label="B站互动工具栏">
+  <button id="btnBiliIce" class="xhs-pill" type="button">❄️ 极脆🔒</button>
+  <button id="btnBiliFollow" class="xhs-pill" type="button">🔔 关注解锁</button>
+  <button id="btnBiliTriple" class="xhs-pill bili-triple-pill" type="button">👍 三连限定</button>
+</div>
+
+<div id="zenTip">按住捏碎脆壳 · 拖动空白桌面可 3D 旋转</div>
+
+<div id="zenBottom">
+  <button id="btnZenReset" class="zen-pill-btn cream" type="button">↺ 重捏</button>
+  <button id="btnZenNext" class="zen-pill-btn emerald" type="button">下一个 →</button>
+</div>
+
+<button id="zenMute" type="button" aria-label="切换声音">
+  <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+</button>
+
+<div id="catalogModal" role="dialog" aria-modal="true" aria-label="脆皮手作图鉴">
+  <div class="catalog-card">
+    <div class="catalog-head">
+      <h3>脆皮手作图鉴</h3>
+      <button id="btnCatalogClose" class="catalog-close" type="button">×</button>
+    </div>
+    <div id="catalogGrid" class="catalog-grid"></div>
+  </div>
+</div>
+
+<!-- B站关注 UP 主解锁弹窗 -->
+<div id="biliFollowModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="关注UP主解锁">
+  <div class="xhs-card-modal bili-modal-card">
+    <div class="xhs-modal-badge bili-badge-pink">🔔 B站关注专属权益</div>
+    <h2 id="biliFollowTitle">关注 UP 主解锁限定</h2>
+    <div id="biliFollowDesc" class="xhs-author-note">关注 UP 主即可解锁「焦糖烤红薯」「酥皮菠萝包」+ 隐藏「-18°C 极脆冰冻模式」！</div>
+    <div class="xhs-follow-steps">
+      <div>1️⃣ 点击下方 <b>「前往 UP 主主页关注」</b></div>
+      <div>2️⃣ 点个关注后返回本页，自动验证秒解锁</div>
+      <div>✨ 解锁后永久有效，后续上新脆皮不错过～</div>
+    </div>
+    <div id="biliFollowStatus" class="bili-verify-status"></div>
+    <div class="xhs-unlock-btns">
+      <button id="btnBiliGoFollow" class="xhs-primary-btn bili-pink-btn" type="button">➕ 前往 UP 主主页关注</button>
+      <button id="btnBiliVerifyFollow" class="xhs-secondary-btn bili-blue-btn" type="button">🔓 我已关注 · 立即验证解锁</button>
+    </div>
+    <button id="btnBiliFollowClose" class="xhs-text-close" type="button">先玩免费款</button>
+  </div>
+</div>
+
+<!-- B站一键三连解锁弹窗 -->
+<div id="biliTripleModal" class="xhs-modal-bg" role="dialog" aria-modal="true" aria-label="一键三连解锁">
+  <div class="xhs-card-modal bili-modal-card">
+    <div class="xhs-modal-badge bili-badge-gold">👍🪙⭐ 一键三连顶流限定</div>
+    <h2 id="biliTripleTitle">一键三连解锁全部顶流款</h2>
+    <div id="biliTripleDesc" class="xhs-author-note">给配套视频完成「点赞 + 投币 + 收藏」一键三连，永久解锁 4 款人气爆棚限定脆皮！</div>
+    <div class="xhs-follow-steps">
+      <div>🍑 <b>爆浆水蜜桃</b> · 粉嫩脆壳爆汁</div>
+      <div>🍫 <b>脆皮迪拜黑巧</b> · 开心果酥脆壳</div>
+      <div>🍈 <b>爆浆红心芭乐</b> · 🐾 <b>脆皮粉嫩猫爪</b></div>
+    </div>
+    <div id="biliTripleStatus" class="bili-verify-status"></div>
+    <div class="xhs-unlock-btns">
+      <button id="btnBiliGoTriple" class="xhs-primary-btn bili-pink-btn" type="button">🎬 去视频页一键三连</button>
+      <button id="btnBiliVerifyTriple" class="xhs-secondary-btn bili-blue-btn" type="button">✨ 我已三连 · 立即验证解锁</button>
+    </div>
+    <button id="btnBiliTripleClose" class="xhs-text-close" type="button">先玩免费款</button>
+  </div>
+</div>
+
+<div id="frostOverlay" aria-hidden="true"></div>
+<div id="snapRipple" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<button id="back" class="pillbtn glass">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  <span>全部捏捏</span>
+</button>
+<button id="cleanExit" aria-label="显示按钮"></button>
+<button id="recPill" title="点击停止录制"><span class="dot"></span><span id="recTime">00:00</span> 停止</button>
+
+<header>
+  <div class="title-row">
+    <h1 id="toyTitle" title="点击进入纯净画面">电子捏捏</h1>
+    <span id="tempBadge" data-mode="room">22°C</span>
+  </div>
+  <div id="crackHud" class="glass">
+    <span id="crackLabel">脆壳 0%</span>
+    <div id="crackBarTrack"><div id="crackBarFill"></div></div>
+  </div>
+</header>
+
+<div id="hint"><svg viewBox="0 0 200 90" fill="none" stroke="#5b4660" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 26Q100 60 170 26"/><path d="M34.9 34.7L30 26L39.9 24.4"/><path d="M165.1 34.7L170 26L160.1 24.4"/></svg><i>👆</i></div>
+<div id="hintHold"><b></b><i>👆</i></div>
+<div id="hintTool"><svg fill="none" stroke="#5b4660" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path/></svg><i>👇</i></div>
+
+<div id="topright">
+  <button id="btnTopTemp" class="pillbtn glass" title="切换冰脆 / 常温">🌡️ 常温</button>
+  <button id="reset" class="pillbtn glass" title="换一个全新的">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    <span>换新</span>
+  </button>
+  <button id="sound" class="icon glass" title="声音" aria-label="切换声音">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+  </button>
+</div>
+
+<div id="hotDock" aria-label="脆皮款式与手势切换">
+  <div class="dock-gestures">
+    <button data-tool="poke" class="on">👆 戳</button>
+    <button data-tool="pinch">🤏 捏</button>
+    <button data-tool="palm">✋ 掌压</button>
+    <button data-tool="peel">🔪 剥壳</button>
+  </div>
+  <div class="dock-shapes">
+    <button data-toy="boiledegg" class="on"><span class="emo">🥚</span><span class="lbl">水煮蛋</span></button>
+    <button data-toy="tanghulu"><span class="emo">🍡</span><span class="lbl">冰糖葫芦</span></button>
+    <button data-toy="mochi"><span class="emo">🍡</span><span class="lbl">爆浆麻薯</span></button>
+    <button data-toy="goldbar"><span class="emo">🧱</span><span class="lbl">大金砖</span></button>
+  </div>
+</div>
+
+<div id="tools" class="glass">
+  <button data-tool="poke" class="on">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M9 12V7a1.5 1.5 0 0 1 3 0"/><path d="M12 9a1.5 1.5 0 0 1 3 0v3"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5.5 5.5 0 0 1-5-3.2L4.6 15a1.4 1.4 0 0 1 2.2-1.6L9 15"/></svg>
+    <span>戳</span>
+  </button>
+  <button data-tool="pinch">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M7 5l4 5-4 5"/><path d="M17 5l-4 5 4 5"/><circle cx="12" cy="10" r="1.5" fill="currentColor" stroke="none"/></svg>
+    <span>捏</span>
+  </button>
+  <button data-tool="palm">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M4 16h16"/><path d="M12 4v9"/><path d="M8.5 9.5L12 13l3.5-3.5"/><path d="M6 19h12"/></svg>
+    <span>压</span>
+  </button>
+  <button data-tool="peel">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M4 18c4-1 7-4 8-8 1-4 4-6 8-6"/><path d="M12 10l3.5-1.5L14 12"/><path d="M6 20h12"/></svg>
+    <span>剥壳</span>
+  </button>
+</div>
+
+<div id="rightRail" class="glass">
+  <button id="btnTemp" title="切换冷藏 / 室温 / 捂热">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M4.93 7l14.14 10"/><path d="M19.07 7L4.93 17"/><path d="M9 4l3 2 3-2"/><path d="M9 20l3-2 3 2"/></svg>
+    <span id="btnTempLabel">冷藏</span>
+  </button>
+  <button id="btnTray" title="切换托盘材质与碰撞音色">
+    <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M3 14v2c0 2.2 4 4 9 4s9-1.8 9-4v-2"/></svg>
+    <span id="btnTrayLabel">陶瓷盘</span>
+  </button>
+  <button id="btnAsmr" class="on" title="贴耳立体声 ASMR 模式">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/></svg>
+    <span>ASMR</span>
+  </button>
+  <button id="btnDiy" title="DIY 淋蜡工坊">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+    <span>淋蜡</span>
+  </button>
+  <button id="btnRec" title="录制 ASMR 解压视频">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>
+    <span>录制</span>
+  </button>
+</div>
+
+<aside id="diyDrawer" aria-label="DIY 淋蜡工坊">
+  <div class="diy-head">
+    <h2>DIY 淋蜡工坊</h2>
+    <button id="diyClose" class="diy-close" aria-label="关闭工坊">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="diy-body">
+    <div class="diy-group">
+      <label>造型模板</label>
+      <div class="diy-chips" data-diy="shape">
+        <button data-val="crisp" class="on">经典团子</button>
+        <button data-val="boiledegg">水煮蛋</button>
+        <button data-val="tanghulu">冰糖葫芦</button>
+        <button data-val="mochi">爆浆麻薯</button>
+        <button data-val="goldbar">大金砖</button>
+        <button data-val="sweetpotato">烤红薯</button>
+        <button data-val="pineapple">菠萝包</button>
+        <button data-val="peach">白桃</button>
+        <button data-val="donut">甜甜圈</button>
+        <button data-val="egg">流心蛋</button>
+      </div>
+    </div>
+    <div class="diy-group">
+      <label>内芯质感</label>
+      <div class="diy-chips" data-diy="coreStyle">
+        <button data-val="solid">纯色软泥</button>
+        <button data-val="marble" class="on">大理石混色</button>
+        <button data-val="burst">爆浆流心</button>
+      </div>
+    </div>
+    <div class="diy-group">
+      <label>内芯颜色</label>
+      <div class="diy-swatches" data-diy="coreColor">
+        <button class="swatch on" data-val="#ff96b2" style="background:#ff96b2" aria-label="草莓粉"></button>
+        <button class="swatch" data-val="#ffd166" style="background:#ffd166" aria-label="蜜薯金"></button>
+        <button class="swatch" data-val="#a8e6cf" style="background:#a8e6cf" aria-label="抹茶薄荷"></button>
+        <button class="swatch" data-val="#c7b8ff" style="background:#c7b8ff" aria-label="香芋紫"></button>
+        <button class="swatch" data-val="#fff3dc" style="background:#fff3dc" aria-label="奶白"></button>
+        <button class="swatch" data-val="#8d5b3c" style="background:#8d5b3c" aria-label="可可棕"></button>
+      </div>
+    </div>
+    <div class="diy-group">
+      <label>脆皮蜡色</label>
+      <div class="diy-swatches" data-diy="waxColor">
+        <button class="swatch on" data-val="#fffaf5" style="background:#fffaf5" aria-label="奶白蜡"></button>
+        <button class="swatch" data-val="#ffd4e2" style="background:#ffd4e2" aria-label="樱花粉蜡"></button>
+        <button class="swatch" data-val="#ffe29a" style="background:#ffe29a" aria-label="琥珀蜜蜡"></button>
+        <button class="swatch" data-val="#c9f0d8" style="background:#c9f0d8" aria-label="青提冰蜡"></button>
+        <button class="swatch" data-val="#c8e7ff" style="background:#c8e7ff" aria-label="海盐冰壳"></button>
+        <button class="swatch" data-val="#5b3319" style="background:#5b3319" aria-label="黑巧脆壳"></button>
+      </div>
+    </div>
+    <div class="diy-group">
+      <label>淋蜡层数 <span id="diyLayerVal">2 层标准</span></label>
+      <div class="diy-chips" data-diy="waxLayers">
+        <button data-val="1">1层薄脆</button>
+        <button data-val="2" class="on">2层标准</button>
+        <button data-val="3">3层厚壳</button>
+      </div>
+    </div>
+    <div class="diy-group">
+      <label>透光冰感 <span id="diyClearVal">35%</span></label>
+      <input id="diyClearSlider" class="diy-slider" type="range" min="0" max="85" value="35">
+    </div>
+    <div class="diy-group">
+      <label>表面撒料（碎壳一起飞溅）</label>
+      <div class="diy-chips" data-diy="topping">
+        <button data-val="none">纯素</button>
+        <button data-val="sprinkles" class="on">彩虹糖珠</button>
+        <button data-val="nuts">焦糖坚果碎</button>
+        <button data-val="gold">金箔碎</button>
+      </div>
+    </div>
+  </div>
+  <div class="diy-foot">
+    <button id="diyDipBtn" class="diy-btn primary">蘸热蜡锅</button>
+    <button id="diyChillPlay" class="diy-btn ice">速冻开捏</button>
+  </div>
+</aside>
+
+<div id="bottom">
+  <div id="feel" class="seg glass">
+    <button data-feel="bouncy" class="on">Q弹硅胶</button>
+    <button data-feel="slow">奶油感</button>
+    <button data-feel="water">水感</button>
+  </div>
+</div>
+<div id="home">
+  <h1>脆皮捏捏 Pro · 写实热点版</h1>
+  <button id="openDiyHome" class="hero-diy">
+    <div class="hero-diy-info">
+      <h3>DIY 淋蜡脆皮工坊</h3>
+      <p>自选造型、内芯流心、淋 1~3 层脆蜡、撒料并放进冰箱速冻，再亲手压爆</p>
+    </div>
+    <span class="hero-diy-cta">开始定制</span>
+  </button>
+  <section>
+    <h2>🔥 猎奇整活热点脆皮 <small>手工裹蜡纹理 · 压裂白化纹 · 高光爆浆流心</small></h2>
+    <div class="grid big">
+      <button class="card glass" data-toy="boiledegg" data-name="脆皮水煮蛋"><span class="badge-hot">🔥 溏心爆浆</span><span class="thumb"></span><b>🥚 脆皮水煮蛋</b></button>
+      <button class="card glass" data-toy="tanghulu" data-name="脆皮冰糖葫芦"><span class="badge-hot">🔥 玻璃脆壳</span><span class="thumb"></span><b>🍡 脆皮冰糖葫芦</b></button>
+      <button class="card glass" data-toy="mochi" data-name="脆皮爆浆麻薯"><span class="badge-hot">🔥 抹茶流心</span><span class="thumb"></span><b>🍡 脆皮爆浆麻薯</b></button>
+      <button class="card glass" data-toy="goldbar" data-name="脆皮大金砖"><span class="badge-hot">🔥 9999反差</span><span class="thumb"></span><b>🧱 脆皮大金砖</b></button>
+    </div>
+  </section>
+  <section>
+    <h2>经典脆皮捏捏 <small>支持击穿阻力 · 碎片真脱落 · 冷藏更脆 · 剥壳玩法</small></h2>
+    <div class="grid big">
+      <button class="card glass" data-toy="sweetpotato" data-name="流心烤红薯"><span class="badge-new">NEW</span><span class="thumb"></span><b>流心烤红薯</b></button>
+      <button class="card glass" data-toy="pineapple" data-name="酥皮菠萝包"><span class="badge-new">NEW</span><span class="thumb"></span><b>酥皮菠萝包</b></button>
+      <button class="card glass" data-toy="peach" data-name="爆浆白桃"><span class="badge-new">NEW</span><span class="thumb"></span><b>爆浆白桃</b></button>
+      <button class="card glass" data-toy="crisp" data-name="脆皮捏捏"><span class="thumb"></span><b>脆皮捏捏</b></button>
+      <button class="card glass" data-toy="layer" data-name="多层脆皮捏捏"><span class="thumb"></span><b>多层脆皮捏捏</b></button>
+      <button class="card glass" data-toy="burger" data-name="汉堡捏捏"><span class="thumb"></span><b>汉堡捏捏</b></button>
+      <button class="card glass" data-toy="fries" data-name="薯条捏捏"><span class="thumb"></span><b>薯条捏捏</b></button>
+      <button class="card glass" data-toy="donut" data-name="甜甜圈捏捏"><span class="thumb"></span><b>甜甜圈捏捏</b></button>
+      <button class="card glass" data-toy="carrot" data-name="胡萝卜捏捏"><span class="thumb"></span><b>胡萝卜捏捏</b></button>
+      <button class="card glass" data-toy="hotdog" data-name="热狗捏捏"><span class="thumb"></span><b>热狗捏捏</b></button>
+      <button class="card glass" data-toy="bread" data-name="面包捏捏"><span class="thumb"></span><b>面包捏捏</b></button>
+      <button class="card glass" data-toy="ice" data-name="脆皮冰激凌"><span class="thumb"></span><b>脆皮冰激凌</b></button>
+      <button class="card glass" data-toy="egg" data-name="咸鸭蛋捏捏"><span class="thumb"></span><b>咸鸭蛋捏捏</b></button>
+      <button class="card glass" data-toy="mango" data-name="芒果爆浆捏捏"><span class="thumb"></span><b>芒果爆浆捏捏</b></button>
+      <button class="card glass" data-toy="choco" data-name="巧克力脆球捏捏"><span class="thumb"></span><b>巧克力脆球捏捏</b></button>
+      <button class="card glass" data-toy="melon" data-name="西瓜捏捏"><span class="thumb"></span><b>西瓜捏捏</b></button>
+      <button class="card glass" data-toy="berry" data-name="草莓捏捏"><span class="thumb"></span><b>草莓捏捏</b></button>
+      <button class="card glass" data-toy="apple" data-name="苹果片捏捏"><span class="thumb"></span><b>苹果片捏捏</b></button>
+      <button class="card glass" data-toy="citrus" data-name="橙子柠檬片捏捏"><span class="thumb"></span><b>橙子柠檬片捏捏</b></button>
+    </div>
+  </section>
+  <section>
+    <h2>球皮捏捏</h2>
+    <div class="grid">
+      <button class="card glass" data-toy="malt" data-name="麦芽糖捏捏"><span class="thumb"></span><b>麦芽糖捏捏</b></button>
+      <button class="card glass" data-toy="bead" data-name="粉珠捏捏"><span class="thumb"></span><b>粉珠捏捏</b></button>
+      <button class="card glass" data-toy="pearl" data-name="蓝珠捏捏"><span class="thumb"></span><b>蓝珠捏捏</b></button>
+      <button class="card glass" data-toy="brick" data-name="积木捏捏"><span class="thumb"></span><b>积木捏捏</b></button>
+      <button class="card glass" data-toy="butter" data-name="凡士林黄油条捏捏"><span class="thumb"></span><b>凡士林黄油条捏捏</b></button>
+    </div>
+  </section>
+  <section>
+    <h2>气泡捏捏</h2>
+    <div class="grid">
+      <button class="card glass" data-toy="fizz" data-name="碳酸小袋子捏捏"><span class="thumb"></span><b>碳酸小袋子捏捏</b></button>
+      <button class="card glass" data-toy="fizzO" data-name="橘子气泡水捏捏"><span class="thumb"></span><b>橘子气泡水捏捏</b></button>
+      <button class="card glass" data-toy="fizzC" data-name="可乐气泡水捏捏"><span class="thumb"></span><b>可乐气泡水捏捏</b></button>
+      <button class="card glass" data-toy="fizzL" data-name="荔枝气泡水捏捏"><span class="thumb"></span><b>荔枝气泡水捏捏</b></button>
+    </div>
+  </section>
+  <section>
+    <h2>其他</h2>
+    <div class="grid">
+      <button class="card glass" data-toy="soap" data-name="肥皂球捏捏"><span class="thumb"></span><b>肥皂球捏捏</b></button>
+      <button class="card glass" data-toy="cake" data-name="草莓蛋糕"><span class="thumb"></span><b>草莓蛋糕</b></button>
+      <button class="card glass" data-toy="cat" data-name="奶油小猫"><span class="thumb"></span><b>奶油小猫</b></button>
+      <button class="card glass" data-toy="slime" data-name="史莱姆"><span class="thumb"></span><b>史莱姆</b></button>
+    </div>
+  </section>
+</div>
+<div id="err"></div>
+
+<script>
+  window.addEventListener('error', function (e) {
+    if (window.__loaded) return;
+    var el = document.getElementById('err');
+    if (el) { el.style.display = 'flex'; el.textContent = '加载失败：' + (e.message || '请刷新重试'); }
+  });
+</script>
+<script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+<script src="./bili-config.js"></script>
+<script src="./bili-toy-bridge.js"></script>
+<script src="./sounds.js"></script>
+<script src="./js/app.bundle.js"></script>
+</body>
+</html>

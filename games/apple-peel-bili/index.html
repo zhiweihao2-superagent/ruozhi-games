@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>削苹果不断皮 · 强迫症解压挑战</title>
+  <meta name="description" content="手指匀速滑动控制真实水果刀，一刀削到底不断皮！写实苹果质感、ASMR脆响音效，挑战全服最长苹果皮。" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #2b1810;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #451a03;
+      touch-action: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #f6e7d4;
+      overflow: hidden;
+    }
+
+    /* Fullscreen interactive stage */
+    #gameCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Floating Top HUD */
+    .top-overlay {
+      position: relative;
+      z-index: 10;
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--xhs-safe-top, 12px));
+      padding-left: 14px;
+      padding-right: 14px;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      pointer-events: auto;
+    }
+
+    .brand h1 {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fffbeb;
+      text-shadow: 0 2px 8px rgba(45, 18, 6, 0.65);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      border: 1.5px solid rgba(255, 245, 225, 0.45);
+      background: rgba(45, 22, 10, 0.55);
+      backdrop-filter: blur(8px);
+      color: #fffbeb;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hud-strip {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .hud-card {
+      flex: 1;
+      background: rgba(255, 251, 243, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(180, 83, 9, 0.22);
+      border-radius: 14px;
+      padding: 7px 11px;
+      box-shadow: 0 6px 18px rgba(45, 18, 6, 0.16);
+    }
+
+    .hud-card.main {
+      flex: 1.6;
+    }
+
+    .hud-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9a3412;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hud-val {
+      font-size: 26px;
+      font-weight: 900;
+      color: #b91c1c;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-val small {
+      font-size: 13px;
+      color: #c2410c;
+      margin-left: 2px;
+    }
+
+    .hud-val.green {
+      color: #15803d;
+      font-size: 21px;
+    }
+
+    .hud-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #78350f;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Fruit switcher */
+    .fruit-bar {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      pointer-events: auto;
+    }
+
+    .fruit-chip {
+      border: 1.5px solid rgba(255, 251, 235, 0.5);
+      background: rgba(45, 22, 10, 0.48);
+      backdrop-filter: blur(6px);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .fruit-chip.active {
+      background: #dc2626;
+      border-color: #fef08a;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.42);
+    }
+
+    /* Center-top feedback pills */
+    .toast-pill {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + var(--xhs-safe-top, 12px) + 148px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(45, 18, 6, 0.86);
+      color: #fef3c7;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(253, 224, 71, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom speed / status guide */
+    .bottom-hud {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .speed-panel {
+      background: rgba(38, 18, 8, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(254, 240, 138, 0.32);
+      border-radius: 16px;
+      padding: 9px 14px;
+      color: #fffbeb;
+    }
+
+    .speed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .speed-status {
+      color: #86efac;
+    }
+
+    .speed-status.warn {
+      color: #fca5a5;
+    }
+
+    .speed-bar-bg {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #93c5fd 0%, #4ade80 28%, #22c55e 66%, #facc15 80%, #ef4444 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .speed-sweet {
+      position: absolute;
+      left: 24%;
+      width: 46%;
+      top: -2px;
+      bottom: -2px;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.65);
+    }
+
+    .speed-dot {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fffbeb;
+      border: 3px solid #451a03;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .bottom-tip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .tip-badge {
+      flex: 1;
+      background: rgba(255, 251, 243, 0.9);
+      color: #7c2d12;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(45, 18, 6, 0.2);
+    }
+
+    .reset-btn {
+      border: 1.5px solid rgba(254, 240, 138, 0.6);
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 9px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(45, 18, 6, 0.25);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 12, 4, 0.66);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .card-modal {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #fffdf9 0%, #fef3e2 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 22px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 18px 40px rgba(28, 12, 4, 0.4);
+      text-align: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card-modal h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #991b1b;
+      margin-bottom: 4px;
+    }
+
+    .big-score {
+      font-size: 40px;
+      font-weight: 900;
+      color: #dc2626;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+    }
+
+    .big-score small {
+      font-size: 18px;
+      color: #b45309;
+    }
+
+    .compare-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(180, 83, 9, 0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .stats-grid .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(180, 83, 9, 0.14);
+    }
+
+    .stats-grid .row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .m-btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .m-btn.primary {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+      color: #fffbeb;
+    }
+
+    .m-btn.comment {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .m-btn.gold {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .rank-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .rank-close {
+      border: none;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rank-tab {
+      flex: 1;
+      border: 1.5px solid rgba(180, 83, 9, 0.22);
+      background: #fff;
+      color: #7c2d12;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .rank-tab.active {
+      background: #dc2626;
+      color: #fffbeb;
+      border-color: #b91c1c;
+    }
+
+    .my-rank-box {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .rank-list {
+      max-height: 250px;
+      overflow-y: auto;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid rgba(180, 83, 9, 0.15);
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 8px;
+      border-bottom: 1px dashed rgba(180, 83, 9, 0.14);
+      font-size: 13px;
+    }
+
+    .rank-item:last-child {
+      border-bottom: none;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      width: 22px;
+      text-align: center;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .rank-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fed7aa;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .rank-name {
+      font-weight: 700;
+      color: #451a03;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 130px;
+    }
+
+    .rank-score {
+      font-weight: 900;
+      color: #dc2626;
+      white-space: nowrap;
+    }
+
+    .rank-empty {
+      padding: 28px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: #78716c;
+      line-height: 1.6;
+    }
+
+    .rank-foot {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #9a3412;
+    }
+
+    .follow-tip-bar {
+      margin-top: 10px;
+      width: 100%;
+      border: 1px dashed #fbbf24;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .follow-arrow-box {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + var(--xhs-safe-top, 12px) + 40px);
+      right: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    .follow-arrow-icon {
+      font-size: 32px;
+      line-height: 1;
+      animation: bounceUpRight 0.9s ease-in-out infinite;
+      filter: drop-shadow(0 2px 8px rgba(251, 191, 36, 0.85));
+    }
+
+    .follow-arrow-pill {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #fef08a;
+    }
+
+    @keyframes bounceUpRight {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(5px, -7px); }
+    }
+
+    .follow-steps {
+      text-align: left;
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0 14px;
+      font-size: 13px;
+      color: #451a03;
+      line-height: 1.75;
+    }
+
+    .follow-steps b {
+      color: #dc2626;
+    }
+
+    .revive-banner {
+      margin: 8px 0 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .revive-banner.used {
+      background: #f5f5f4;
+      border-color: #d6d3d1;
+      color: #78716c;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="top-overlay">
+      <header class="top-bar">
+        <div class="brand">
+          <h1>🍎 削苹果不断皮</h1>
+        </div>
+        <div class="top-actions">
+          <button class="pill-btn" id="btnRank" type="button">🏆 排行</button>
+          <button class="pill-btn" id="btnFollow" type="button">🔔 关注</button>
+          <button class="pill-btn" id="btnTriple" type="button" style="background:linear-gradient(135deg,#fb7299,#ec4899);border-color:rgba(255,255,255,0.65);">👍 三连</button>
+          <button class="pill-btn" id="btnSound" type="button">🔊</button>
+        </div>
+      </header>
+
+      <section class="hud-strip">
+        <div class="hud-card main">
+          <div class="hud-lbl">
+            <span>不断皮长度</span>
+            <span id="comboTag" style="color:#15803d;">准备下刀</span>
+          </div>
+          <div class="hud-val" id="valLength">0.0<small>cm</small></div>
+          <div class="hud-sub" id="valCompare">手指在苹果上匀速左右滑动削皮</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-lbl"><span>完整削完</span></div>
+          <div class="hud-val green" id="valApples">0<small>颗</small></div>
+          <div class="hud-sub" id="valBest">最高 0.0 cm</div>
+        </div>
+      </section>
+
+      <section class="fruit-bar" id="fruitBar">
+        <button class="fruit-chip active" data-fruit="red" type="button">🍎 红富士</button>
+        <button class="fruit-chip" data-fruit="green" type="button">🍏 青苹果</button>
+        <button class="fruit-chip" data-fruit="pear" type="button">🍐 丰水梨🔒</button>
+        <button class="fruit-chip" data-fruit="peach" type="button">🍑 水蜜桃🔒</button>
+      </section>
+    </div>
+
+    <div class="toast-pill" id="toastEl">👆 手指贴着苹果匀速向右滑动削皮！</div>
+
+    <div class="bottom-hud">
+      <div class="speed-panel">
+        <div class="speed-top">
+          <span id="speedPanelTitle">🔪 滑刀速度（绿区丝滑）</span>
+          <span class="speed-status" id="speedStatus">等待滑动</span>
+        </div>
+        <div class="speed-bar-bg">
+          <div class="speed-sweet" id="speedSweetZone"></div>
+          <div class="speed-dot" id="speedDot"></div>
+        </div>
+      </div>
+      <div class="bottom-tip-row">
+        <div class="tip-badge" id="tipBadge">👆 按住屏幕左右匀速滑动 · 遇褐斑放慢速度！</div>
+        <button class="reset-btn" id="btnResetQuick" type="button">🔄 重削</button>
+      </div>
+    </div>
+
+    <!-- Settlement Modal -->
+    <div class="modal-bg" id="resultModal">
+      <div class="card-modal">
+        <div class="modal-badge" id="mBadge">果皮咔嚓断了！</div>
+        <h2 id="mTitle">就差一点点！</h2>
+        <div class="big-score" id="mScore">0.0<small>cm</small></div>
+        <div class="compare-tag" id="mCompare">相当于一根牙签</div>
+        <div class="stats-grid">
+          <div class="row"><span>完整削完果数</span><strong id="mApples">0 颗</strong></div>
+          <div class="row"><span>丝滑匀速占比</span><strong id="mPerfect">0%</strong></div>
+          <div class="row"><span>历史最长纪录</span><strong id="mBest" style="color:#dc2626;">0.0 cm</strong></div>
+          <div class="row"><span>断皮原因</span><strong id="mReason">划太快拉断了</strong></div>
+        </div>
+        <div class="revive-banner" id="reviveBanner">🩹 本局还可接皮复活！关注 UP 主享每局 1 次复活，一键三连享每局 2 次复活 + 防抖光环！</div>
+        <div class="modal-btns">
+          <button class="m-btn primary" id="btnPlayAgain" type="button">🍎 再削一颗</button>
+          <button class="m-btn gold" id="btnModalRank" type="button">🏆 全服排行</button>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn gold" id="btnModalFollow" type="button" style="background:linear-gradient(135deg,#00aeec,#0284c7);color:#fff;">🔔 关注UP·接皮复活</button>
+          <button class="m-btn comment" id="btnModalTriple" type="button" style="background:linear-gradient(135deg,#fb7299,#ec4899);color:#fff;">👍 三连·防抖+2次复活</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B站关注 UP 主解锁弹窗 -->
+    <div class="modal-bg" id="followModal">
+      <div class="card-modal">
+        <div class="modal-badge" style="background:linear-gradient(135deg,#00aeec,#0284c7);color:#fff;">🔔 B站关注专属权益</div>
+        <h2 id="followModalTitle">关注 UP 主解锁「丰水梨」+ 接皮复活</h2>
+        <div style="margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#f0f9ff,#fffbeb);border:1px solid rgba(0,174,236,.28);color:#0c4a6e;font-size:13px;line-height:1.55;font-weight:700;text-align:center;">
+          🍐 关注 UP 主即可永久解锁脆甜「丰水梨」，并获得每局 1 次「断皮续接」复活机会！
+        </div>
+        <div class="follow-steps">
+          <div>1️⃣ 点击下方 <b>「前往 UP 主主页关注」</b></div>
+          <div>2️⃣ 点个关注后返回本页，自动验证立即解锁</div>
+          <div>✨ 断皮不重来，直接保留全部长度继续冲榜～</div>
+        </div>
+        <div id="followVerifyStatus" style="min-height:18px;font-size:12px;font-weight:800;color:#dc2626;margin-bottom:8px;"></div>
+        <div class="modal-btns">
+          <button class="m-btn primary" id="btnGoFollow" type="button" style="background:linear-gradient(135deg,#fb7299,#f43f5e);">➕ 前往 UP 主主页关注</button>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn comment" id="btnVerifyFollow" type="button" style="background:linear-gradient(135deg,#00aeec,#0284c7);color:#fff;">🔓 我已关注 · 立即验证</button>
+          <button class="m-btn gold" id="btnFollowClose" type="button">先玩免费款</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B站一键三连解锁弹窗 -->
+    <div class="modal-bg" id="tripleModal">
+      <div class="card-modal">
+        <div class="modal-badge" style="background:linear-gradient(135deg,#fb7299,#f59e0b);color:#fff;">👍🪙⭐ 一键三连顶流权益</div>
+        <h2 id="tripleModalTitle">一键三连解锁「水蜜桃」+ 稳手防抖光环</h2>
+        <div style="margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff1f2,#fffbeb);border:1px solid rgba(251,114,153,.3);color:#9f1239;font-size:13px;line-height:1.55;font-weight:700;text-align:center;">
+          🍑 给配套视频完成「点赞 + 投币 + 收藏」一键三连，永久解锁 3 大冲榜神器！
+        </div>
+        <div class="follow-steps">
+          <div>🍑 <b>终极水蜜桃</b>：丝滑毛桃手感 + 蜜桃汁特效</div>
+          <div>🛡️ <b>稳手防抖光环</b>：绿区容错放宽 15%，不容易拉断</div>
+          <div>🩹 <b>每局 2 次断皮续接</b>：双倍复活机会轻松破百厘米！</div>
+        </div>
+        <div id="tripleVerifyStatus" style="min-height:18px;font-size:12px;font-weight:800;color:#dc2626;margin-bottom:8px;"></div>
+        <div class="modal-btns">
+          <button class="m-btn primary" id="btnGoTriple" type="button" style="background:linear-gradient(135deg,#fb7299,#f43f5e);">🎬 去视频页一键三连</button>
+        </div>
+        <div class="modal-btns">
+          <button class="m-btn comment" id="btnVerifyTriple" type="button" style="background:linear-gradient(135deg,#00aeec,#0284c7);color:#fff;">✨ 我已三连 · 立即验证</button>
+          <button class="m-btn gold" id="btnTripleClose" type="button">先玩免费款</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div class="modal-bg" id="rankModal">
+      <div class="card-modal">
+        <div class="rank-head">
+          <h2>🏆 B站全服最长果皮榜</h2>
+          <button class="rank-close" id="btnRankClose" type="button">关闭</button>
+        </div>
+        <div class="rank-tabs">
+          <button class="rank-tab active" id="tabRankDay" type="button">🔥 本周榜</button>
+          <button class="rank-tab" id="tabRankAll" type="button">👑 总榜 TOP30</button>
+        </div>
+        <div class="my-rank-box">
+          <div>
+            <div>我的排名：<strong id="myRankVal">加载中…</strong></div>
+            <div style="color:#9a3412;margin-top:2px;">我的最长纪录：<strong id="myBestVal">--</strong></div>
+          </div>
+          <button class="pill-btn" id="btnRefreshRank" type="button" style="background:#dc2626;border:none;">🔄 刷新</button>
+        </div>
+        <div class="rank-list" id="rankListEl">
+          <div class="rank-empty">正在读取全服榜单…</div>
+        </div>
+        <div class="rank-foot">按单局「不断皮总长度 (cm)」排名 · B站 Toy 内自动同步</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+  <script src="./bili-config.js"></script>
+  <script src="./bili-toy-bridge.js"></script>
+  <script src="./app.js?v=bili1"></script>
+</body>
+</html>
